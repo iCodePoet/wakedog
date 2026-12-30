@@ -48,7 +48,15 @@ jobs:
           test -f "$app/catalog.json" && test -f "$app/onnxruntime-LICENSE.txt" && test -f "$app/ko.lproj/Localizable.strings"
       - name: Use the app in the simulator
         working-directory: ios
-        run: xcodebuild test -quiet -scheme WakeDog -destination "$SIMULATOR" -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/app.xcresult"
+        run: |
+          xcodebuild test -quiet -scheme WakeDog -destination "$SIMULATOR" -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/app.xcresult" || {
+            # The log above only names the test. This says which check failed, and where the app crashed if it did.
+            xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/app.xcresult"
+            find ~/Library/Logs/DiagnosticReports -name 'WakeDog*.ips' | while read -r report; do
+              tail -n +2 "$report" | jq '{exception, termination, asi, lastExceptionBacktrace: [.lastExceptionBacktrace[]?.symbol], frames: [.threads[.faultingThread].frames[:40][] | .symbol]}'
+            done
+            exit 1
+          }
       - name: Collect the screenshots
         if: always()
         run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/app.xcresult" --output-path screenshots
