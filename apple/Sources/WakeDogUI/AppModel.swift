@@ -1,6 +1,9 @@
 import AVFoundation
 import Observation
 import WakeDogCore
+#if os(iOS)
+import UIKit
+#endif
 
 struct Detection: Identifiable, Equatable {
     let id: Int
@@ -10,8 +13,8 @@ struct Detection: Identifiable, Equatable {
 }
 
 @MainActor @Observable
-final class AppModel {
-    enum Phase { case stopped, starting, listening, waitingForMicrophone }
+public final class AppModel {
+    public enum Phase { case stopped, starting, listening, waitingForMicrophone }
 
     /// A download or an import that is running. An import has no word yet.
     struct ModelTask: Equatable {
@@ -29,7 +32,7 @@ final class AppModel {
     /// The result of the last download, import or deletion, when there is something to say.
     var message: String?
 
-    private(set) var phase = Phase.stopped
+    public private(set) var phase = Phase.stopped
     private(set) var microphoneName = ""
     private(set) var microphoneDenied = false
     private(set) var listeningError: String?
@@ -44,10 +47,12 @@ final class AppModel {
     @ObservationIgnored private let store: ModelStore
     @ObservationIgnored private let notifier = Notifier()
     @ObservationIgnored private var session: ListeningSession?
+    #if os(macOS)
     /// Keeps macOS from slowing the app down in the background. The Mac may still go to sleep.
     @ObservationIgnored private var activity: NSObjectProtocol?
+    #endif
 
-    init() throws {
+    public init() throws {
         guard let file = Bundle.main.url(forResource: "catalog", withExtension: "json") else {
             throw CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: "catalog.json"])
         }
@@ -65,9 +70,9 @@ final class AppModel {
 
     private var enabledWords: [ModelManifest] { words.filter { settings.word($0.id)?.enabled == true } }
 
-    var canStart: Bool { isCommonReady && !enabledWords.isEmpty }
+    public var canStart: Bool { isCommonReady && !enabledWords.isEmpty }
 
-    func start() {
+    public func start() {
         guard phase == .stopped, canStart else { return }
         phase = .starting
         listeningError = nil
@@ -80,18 +85,23 @@ final class AppModel {
                 return
             }
             notifier.requestPermission()
+            #if os(macOS)
             activity = ProcessInfo.processInfo.beginActivity(
                 options: .userInitiatedAllowingIdleSystemSleep, reason: "Listening for wake words"
             )
+            #endif
             openSession()
         }
     }
 
-    func stop() {
+    public func stop() {
         session?.stop()
         session = nil
+        #if os(macOS)
         if let activity { ProcessInfo.processInfo.endActivity(activity) }
         activity = nil
+        #endif
+        notifier.clearPaused()
         phase = .stopped
         scores = [:]
         level = 0
@@ -122,8 +132,13 @@ final class AppModel {
         switch event {
         case let .listening(microphone):
             phase = .listening
+            notifier.clearPaused()
             microphoneName = microphone
         case .waitingForMicrophone:
+            #if os(iOS)
+            let isNew = phase != .waitingForMicrophone
+            defer { if isNew, UIApplication.shared.applicationState == .background { notifyIfPaused() } }
+            #endif
             phase = .waitingForMicrophone
             scores = [:]
             level = 0
@@ -137,6 +152,13 @@ final class AppModel {
             listeningError = reason
         }
     }
+
+    #if os(iOS)
+    /// Call when the app leaves the screen. In the background, iOS may not let it continue by itself.
+    public func notifyIfPaused() {
+        if phase == .waitingForMicrophone { notifier.showPaused() }
+    }
+    #endif
 
     private func detected(_ wordId: String, _ score: Float) {
         let detection = Detection(
@@ -228,7 +250,18 @@ final class AppModel {
     }
 }
 
-/// A translated text from Localizable.strings.
-func L(_ key: String, _ values: CVarArg...) -> String {
+extension AppModel.Phase {
+    public var title: String {
+        switch self {
+        case .stopped: L("phase_stopped")
+        case .starting: L("phase_starting")
+        case .listening: L("phase_listening")
+        case .waitingForMicrophone: L("phase_waiting")
+        }
+    }
+}
+
+/// A translated text from the app's Localizable.strings, which is in apple/Resources.
+public func L(_ key: String, _ values: CVarArg...) -> String {
     String(format: NSLocalizedString(key, comment: ""), locale: .current, arguments: values)
 }

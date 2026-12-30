@@ -1,0 +1,7 @@
+// Settings that you can change for your own build without editing the project.
+WAKEDOG_BUNDLE_ID = io.github.icodepoet.wakedog
+
+// To run the app on an iPhone, create Local.xcconfig next to this file. Git ignores it. For example:
+//   DEVELOPMENT_TEAM = ABCDE12345
+//   WAKEDOG_BUNDLE_ID = com.example.wakedog
+#include? "Local.xcconfig"

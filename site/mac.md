@@ -20,7 +20,7 @@ You need Xcode 16 or later. In Terminal:
 ```sh
 git clone https://github.com/iCodePoet/wakedog.git
 cd wakedog
-scripts/fetch-onnxruntime-macos.sh    # the library that runs the models
+scripts/fetch-onnxruntime-apple.sh macos    # the library that runs the models
 cd macos
 scripts/build-app.sh
 open dist/WakeDog.app
@@ -42,4 +42,4 @@ You can also import an openWakeWord word model as an `.onnx` file, including [on
 - It keeps listening while the display is off, but not while the Mac sleeps. It continues after the Mac wakes up.
 - It does not start by itself when you log in.
 
-The source code, with its detection engine in Swift, is in [`macos/`]({{ site.repo }}/tree/main/macos).
+The source code is in [`macos/`]({{ site.repo }}/tree/main/macos), and the detection engine in Swift, shared with the iPhone app, is in [`apple/`]({{ site.repo }}/tree/main/apple).

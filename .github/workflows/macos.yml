@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, 'claude/**']
   pull_request:
-    paths: [macos/**, spec/**, scripts/fetch-models.sh, scripts/fetch-onnxruntime-macos.sh, .github/workflows/macos.yml]
+    paths: [apple/**, macos/**, spec/**, scripts/fetch-models.sh, scripts/fetch-onnxruntime-apple.sh, .github/workflows/macos.yml]
 
 permissions:
   contents: read
@@ -27,9 +27,9 @@ jobs:
       - name: Get the models for the tests
         run: scripts/fetch-models.sh
       - name: Get ONNX Runtime
-        run: scripts/fetch-onnxruntime-macos.sh
+        run: scripts/fetch-onnxruntime-apple.sh macos
       - name: Test
-        working-directory: macos
+        working-directory: apple
         run: swift test
       - name: Build the app
         working-directory: macos

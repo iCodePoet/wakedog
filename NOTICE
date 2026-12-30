@@ -10,7 +10,7 @@ other languages and follow openWakeWord's streaming detection pipeline.
 
 ONNX Runtime (https://github.com/microsoft/onnxruntime)
 Copyright (c) Microsoft Corporation. Licensed under the MIT License.
-Included in the Android, Mac, Windows and Linux apps. The Mac, Windows and Linux apps also
+Included in all of the apps. All but the Android app also
 include its list of third-party components.
 
 AndroidX, Jetpack Compose, Kotlin and kotlinx libraries

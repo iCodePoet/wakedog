@@ -18,9 +18,9 @@ Don't attach recordings of other people without their permission.
 ## Making a change
 
 1. For a larger change, open an issue first so we can agree on the approach.
-2. Run the tests for the part you changed. See [`android/README.md`](android/README.md), [`macos/README.md`](macos/README.md), [`windows/README.md`](windows/README.md), [`linux/README.md`](linux/README.md) and [`training/README.md`](training/README.md).
+2. Run the tests for the part you changed. See [`android/README.md`](android/README.md), [`apple/README.md`](apple/README.md), [`windows/README.md`](windows/README.md), [`linux/README.md`](linux/README.md) and [`training/README.md`](training/README.md).
 3. A change to the detection pipeline or the file formats also has to update [`spec/README.md`](spec/README.md), which every platform follows.
-4. App text goes in both English and Korean: `values/strings.xml` and `values-ko/strings.xml` on Android, `en.lproj` and `ko.lproj` on the Mac, `Strings.resx` and `Strings.ko.resx` in `dotnet/WakeDog.Presentation/` for Windows and Linux. If you don't speak Korean, say so in the pull request.
+4. App text goes in both English and Korean: `values/strings.xml` and `values-ko/strings.xml` on Android, `en.lproj` and `ko.lproj` in `apple/Resources/` for Mac and iPhone, `Strings.resx` and `Strings.ko.resx` in `dotnet/WakeDog.Presentation/` for Windows and Linux. If you don't speak Korean, say so in the pull request.
 
 ## Models and data
 

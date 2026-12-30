@@ -33,7 +33,7 @@ It is an unofficial port of [openWakeWord](https://github.com/dscripka/openWakeW
 
 When WakeDog hears a word, it shows a notification. It does not start another app or a voice assistant yet. On Linux, the `wakedog listen` command prints every detection, so [a script can react to it]({{ '/linux/' | relative_url }}#react-to-a-wake-word-in-a-script).
 
-This is an early preview. The automated tests use synthetic speech. Accuracy with real voices through a real microphone, and battery usage, have not been measured yet. The Mac, Windows and Linux apps are the newest and have not been tried with a real microphone.
+This is an early preview. The automated tests use synthetic speech. Accuracy with real voices through a real microphone, and battery usage, have not been measured yet. The Mac, iPhone, Windows and Linux apps are the newest and have not been tried with a real microphone.
 {: .note}
 
 ## Platforms
@@ -46,7 +46,7 @@ This is an early preview. The automated tests use synthetic speech. Accuracy wit
 | [Mac]({{ '/mac/' | relative_url }}) | Early version that you build yourself | Apple silicon, macOS 14 or later |
 | [Windows]({{ '/windows/' | relative_url }}) | Early version that you build yourself | 64-bit Windows 10 (22H2) or 11, Intel or AMD |
 | [Linux]({{ '/linux/' | relative_url }}) | Early version that you build yourself | 64-bit PC, or an ARM computer such as a Raspberry Pi 4 or 5 |
-| iOS | In progress | Not available yet |
+| [iPhone]({{ site.repo }}/blob/main/ios/README.md) | Early version that you build yourself | iOS 17 or later, and a Mac with Xcode |
 
 </div>
 
@@ -70,4 +70,4 @@ You can train a model for any English or Korean phrase. Two words, or at least t
 
 ### Can I use it in my own app?
 
-The detection engines are separate from the apps: plain Kotlin in [`android/engine`]({{ site.repo }}/tree/main/android/engine), Swift in [`macos/Sources/WakeDogCore`]({{ site.repo }}/tree/main/macos/Sources/WakeDogCore) and C# in [`dotnet/WakeDog.Core`]({{ site.repo }}/tree/main/dotnet/WakeDog.Core). They are not published as packages, so you would copy the source. If you want a different kind of engine, see the [comparison]({{ '/compare/' | relative_url }}).
+The detection engines are separate from the apps: plain Kotlin in [`android/engine`]({{ site.repo }}/tree/main/android/engine), Swift in [`apple/Sources/WakeDogCore`]({{ site.repo }}/tree/main/apple/Sources/WakeDogCore) and C# in [`dotnet/WakeDog.Core`]({{ site.repo }}/tree/main/dotnet/WakeDog.Core). They are not published as packages, so you would copy the source. If you want a different kind of engine, see the [comparison]({{ '/compare/' | relative_url }}).

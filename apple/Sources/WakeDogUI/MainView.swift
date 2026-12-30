@@ -1,17 +1,22 @@
 import SwiftUI
 import UniformTypeIdentifiers
 import WakeDogCore
+#if os(iOS)
+import UIKit
+#endif
 
-struct MainView: View {
+public struct MainView: View {
     let model: AppModel
     @State private var licenseFor: ModelManifest?
     @State private var choosingFile = false
+
+    public init(model: AppModel) { self.model = model }
 
     private var available: [ModelManifest] {
         model.catalog.words.filter { word in !model.isCommonReady || !model.words.contains { $0.id == word.id } }
     }
 
-    var body: some View {
+    public var body: some View {
         Form {
             Section { ListeningPanel(model: model) }
             ForEach(model.words) { word in
@@ -22,7 +27,7 @@ struct MainView: View {
                     AvailableRow(word: word, task: model.task) { licenseFor = word }
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Button(L("import_file")) { choosingFile = true }
+                    Button(L("import_file"), systemImage: "square.and.arrow.down") { choosingFile = true }
                         .disabled(!model.isCommonReady || model.task != nil)
                     if !model.isCommonReady { Hint(L("import_needs_download")) }
                     if let task = model.task, task.wordId == nil { Hint(L("importing")) }
@@ -37,10 +42,15 @@ struct MainView: View {
                     }
                 }
             }
-            Section { Hint(L("background_hint")) }
+            Section { Hint(L(Platform.backgroundHint)) }
         }
         .formStyle(.grouped)
+        #if os(macOS)
         .frame(minWidth: 400, minHeight: 400)
+        #else
+        // With the default style, buttons look like plain text, and a tap anywhere in a row would press the one in it.
+        .buttonStyle(.bordered)
+        #endif
         .tint(.brand)
         .fileImporter(
             isPresented: $choosingFile, allowedContentTypes: [UTType(filenameExtension: "onnx") ?? .data]
@@ -86,15 +96,15 @@ private struct ListeningPanel: View {
             }
             if model.microphoneDenied {
                 Text(L("microphone_needed")).foregroundStyle(.red)
-                Link(L("open_settings"), destination: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")!)
+                Link(L(Platform.openSettings), destination: Platform.settings)
             }
             if let error = model.listeningError { Text(L("listening_error", error)).foregroundStyle(.red) }
             if model.phase == .stopped {
                 Button(L("start")) { model.start() }
-                    .buttonStyle(.borderedProminent)
+                    .mainAction()
                     .disabled(!model.canStart)
             } else {
-                Button(L("stop")) { model.stop() }
+                Button(L("stop")) { model.stop() }.secondaryAction()
             }
         }
         .multilineTextAlignment(.center)
@@ -133,6 +143,8 @@ private struct WordCard: View {
                 Hint(L("sensitivity_hint"))
                 Spacer()
                 Button(L("delete"), role: .destructive) { confirmingDelete = true }
+                    .tint(.red)
+                    .fixedSize()
                     .disabled(model.task != nil)
             }
         }
@@ -158,7 +170,7 @@ private struct AvailableRow: View {
             if let task, task.wordId == word.id {
                 ProgressView(value: task.progress).frame(width: 100)
             } else {
-                Button(L("download"), action: onDownload).disabled(task != nil)
+                Button(L("download"), action: onDownload).fixedSize().disabled(task != nil)
             }
         }
     }
@@ -172,25 +184,13 @@ private struct LicenseSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        let license = word.license ?? common.license
+        #if os(macOS)
         VStack(alignment: .leading, spacing: 12) {
-            Text(L("license_title", word.displayName)).font(.headline)
-            Text(verbatim: "\(license.name) (\(license.id))")
-            if license.nonCommercial { Text(L("license_non_commercial")) }
-            Text(L("license_attribution", word.attribution ?? common.attribution))
-            if includesCommon { Text(L("license_common", common.attribution)) }
-            HStack(spacing: 16) {
-                if let url = license.url.flatMap(URL.init(string:)) { Link(L("license_text"), destination: url) }
-                if let url = URL(string: word.source ?? common.source) { Link(L("license_source"), destination: url) }
-            }
+            details
             HStack {
                 Spacer()
-                Button(L("cancel"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-                Button(L("license_accept")) {
-                    onAccept()
-                    dismiss()
-                }
-                .keyboardShortcut(.defaultAction)
+                cancel
+                accept
             }
             .padding(.top, 8)
         }
@@ -198,8 +198,125 @@ private struct LicenseSheet: View {
         .padding(20)
         .frame(width: 420)
         .tint(.brand)
+        #else
+        ScrollView {
+            details
+                .padding(20)
+                .padding(.top, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        // The buttons stay in view while a long license scrolls, for example with large text.
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 8) {
+                accept.mainAction()
+                cancel.secondaryAction()
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .background(.bar)
+        }
+        .presentationDetents([.fraction(0.75), .large])
+        .presentationBackground(Color(uiColor: .secondarySystemBackground))
+        .tint(.brand)
+        #endif
+    }
+
+    private var details: some View {
+        let license = word.license ?? common.license
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(L("license_title", word.displayName)).font(.title3.bold())
+            Text(verbatim: "\(license.name) (\(license.id))").foregroundStyle(.secondary)
+            if license.nonCommercial { Text(L("license_non_commercial")) }
+            Text(L("license_attribution", word.attribution ?? common.attribution))
+            if includesCommon { Text(L("license_common", common.attribution)) }
+            HStack(spacing: 16) {
+                if let url = license.url.flatMap(URL.init(string:)) { WebLink(L("license_text"), url) }
+                if let url = URL(string: word.source ?? common.source) { WebLink(L("license_source"), url) }
+            }
+        }
+    }
+
+    private var accept: some View {
+        Button(L("license_accept")) {
+            onAccept()
+            dismiss()
+        }
+        .keyboardShortcut(.defaultAction)
+    }
+
+    private var cancel: some View {
+        Button(L("cancel"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
     }
 }
+
+/// A link that opens the browser, with an icon so that it does not look like a button of the app.
+private struct WebLink: View {
+    let title: String
+    let url: URL
+
+    init(_ title: String, _ url: URL) {
+        self.title = title
+        self.url = url
+    }
+
+    var body: some View {
+        Link(destination: url) { Label(title, systemImage: "arrow.up.right.square") }.font(.callout)
+    }
+}
+
+/// What differs between the Mac and the iPhone.
+private enum Platform {
+    #if os(macOS)
+    static let backgroundHint = "background_hint_mac"
+    static let openSettings = "open_settings_mac"
+    static let settings = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")!
+    #else
+    static let backgroundHint = "background_hint_phone"
+    static let openSettings = "open_settings_phone"
+    static let settings = URL(string: UIApplication.openSettingsURLString)!
+    #endif
+}
+
+private extension View {
+    /// The button that most people want on this screen.
+    @ViewBuilder func mainAction() -> some View {
+        #if os(macOS)
+        buttonStyle(.borderedProminent)
+        #else
+        buttonStyle(WideButton(isMain: true))
+        #endif
+    }
+
+    @ViewBuilder func secondaryAction() -> some View {
+        #if os(macOS)
+        buttonStyle(.bordered)
+        #else
+        buttonStyle(WideButton(isMain: false))
+        #endif
+    }
+}
+
+#if os(iOS)
+/// A button as wide as the screen allows. The system style puts white text on the light brown of dark mode, which is hard to read.
+private struct WideButton: ButtonStyle {
+    let isMain: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let isFilled = isMain && isEnabled
+        configuration.label
+            .font(.headline)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(isFilled ? Color.onBrand : isEnabled ? .brand : .secondary)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(isFilled ? Color.brand : Color(uiColor: .tertiarySystemFill), in: .capsule)
+            .contentShape(.capsule)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+#endif
 
 /// A bar from 0 to 1 with an optional line at `mark`.
 private struct Meter: View {
@@ -235,9 +352,21 @@ private extension License {
 
 private extension Color {
     /// The same brown as the Android app, lighter on a dark background.
+    #if os(macOS)
     static let brand = Color(nsColor: NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
             ? NSColor(srgbRed: 1, green: 0.72, blue: 0.41, alpha: 1)
             : NSColor(srgbRed: 0.54, green: 0.29, blue: 0.03, alpha: 1)
     })
+    #else
+    static let brand = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 1, green: 0.72, blue: 0.41, alpha: 1)
+            : UIColor(red: 0.54, green: 0.29, blue: 0.03, alpha: 1)
+    })
+    /// Text on top of `brand`.
+    static let onBrand = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor(red: 0.18, green: 0.09, blue: 0, alpha: 1) : .white
+    })
+    #endif
 }

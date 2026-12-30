@@ -1,14 +1,12 @@
+#if os(macOS)
 import AVFoundation
 
 /// Reads the current default microphone as 16 kHz mono 16-bit audio.
 final class Microphone: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
     enum OpenError: Error { case noDevice, notUsable }
 
-    /// The id of the microphone that macOS uses by default now, or nil when there is none.
-    static var defaultDeviceID: String? { AVCaptureDevice.default(for: .audio)?.uniqueID }
-
-    let deviceID: String
     let deviceName: String
+    private let deviceID: String
     private let session = AVCaptureSession()
     private let onSamples: ([Int16]) -> Void
 
@@ -40,7 +38,16 @@ final class Microphone: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
         guard session.isRunning else { throw OpenError.notUsable }
     }
 
+    /// Whether macOS uses another microphone by default now, or none.
+    var needsReopening: Bool { deviceID != AVCaptureDevice.default(for: .audio)?.uniqueID }
+
     func close() { session.stopRunning() }
+
+    /// Called after the last microphone is closed. There is nothing to give back on a Mac.
+    static func release() {}
+
+    /// A Mac app is not interrupted, so there is nothing to observe.
+    static func observeChanges(_: @escaping @Sendable (MicrophoneChange) -> Void) -> [NSObjectProtocol] { [] }
 
     func captureOutput(_: AVCaptureOutput, didOutput buffer: CMSampleBuffer, from _: AVCaptureConnection) {
         guard let block = CMSampleBufferGetDataBuffer(buffer) else { return }
@@ -52,3 +59,4 @@ final class Microphone: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
         if status == kCMBlockBufferNoErr { onSamples(samples) }
     }
 }
+#endif

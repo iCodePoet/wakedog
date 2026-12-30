@@ -1,4 +1,5 @@
 import SwiftUI
+import WakeDogUI
 
 @main
 struct WakeDogApp: App {
@@ -67,16 +68,5 @@ private struct MenuContent: View {
             NSApp.activate()
         }
         Button(L("quit")) { NSApp.terminate(nil) }.keyboardShortcut("q")
-    }
-}
-
-extension AppModel.Phase {
-    var title: String {
-        switch self {
-        case .stopped: L("phase_stopped")
-        case .starting: L("phase_starting")
-        case .listening: L("phase_listening")
-        case .waitingForMicrophone: L("phase_waiting")
-        }
     }
 }

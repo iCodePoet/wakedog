@@ -1,0 +1,56 @@
+name: iOS
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+    paths: [apple/**, ios/**, spec/**, scripts/fetch-models.sh, scripts/fetch-onnxruntime-apple.sh, .github/workflows/ios.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  WAKEDOG_MODELS_DIR: ${{ github.workspace }}/.models
+  SIMULATOR: platform=iOS Simulator,name=iPhone 17,OS=latest
+
+jobs:
+  build:
+    name: Tests and app
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the models for the tests
+        run: scripts/fetch-models.sh
+      - name: Get ONNX Runtime
+        run: scripts/fetch-onnxruntime-apple.sh ios
+      - name: Test the engine in the simulator
+        working-directory: apple
+        env:
+          # xcodebuild passes these to the tests without the prefix.
+          TEST_RUNNER_CI: "true"
+          TEST_RUNNER_WAKEDOG_MODELS_DIR: ${{ env.WAKEDOG_MODELS_DIR }}
+        run: xcodebuild test -quiet -scheme WakeDogKit-Package -destination "$SIMULATOR" -parallel-testing-enabled NO
+      - name: Build for a real iPhone, without signing
+        working-directory: ios
+        run: |
+          xcodebuild build -quiet -scheme WakeDog -configuration Release -destination generic/platform=iOS -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          app=build/Build/Products/Release-iphoneos/WakeDog.app
+          du -sh "$app"
+          find "$app" -type f | sort
+          test -f "$app/catalog.json" && test -f "$app/onnxruntime-LICENSE.txt" && test -f "$app/ko.lproj/Localizable.strings"
+      - name: Use the app in the simulator
+        working-directory: ios
+        run: xcodebuild test -quiet -scheme WakeDog -destination "$SIMULATOR" -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/app.xcresult"
+      - name: Collect the screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/app.xcresult" --output-path screenshots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios-screenshots
+          path: screenshots

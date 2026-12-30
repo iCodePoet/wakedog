@@ -1,6 +1,6 @@
 # WakeDog shared spec v1
 
-The contract that the Android, Mac, Windows and Linux apps, the training tool and any future platform follow. Nothing in here is specific to one platform.
+The contract that the Android, Mac, iPhone, Windows and Linux apps, the training tool and any future platform follow. Nothing in here is specific to one platform.
 
 | File | Contents |
 | --- | --- |
@@ -35,7 +35,7 @@ Given the audio in `testdata/`, a new implementation must match every per-chunk 
 
 ## Model manifest
 
-A JSON file that goes with the model. The training tool must produce both the `.onnx` file and this file. The Android, Mac, Windows and Linux apps import only the `.onnx` file for now and write the manifest themselves.
+A JSON file that goes with the model. The training tool must produce both the `.onnx` file and this file. The apps import only the `.onnx` file for now and write the manifest themselves.
 
 ```json
 {

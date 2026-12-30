@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-/// The models and settings on this Mac. Calls that change something must not overlap.
+/// The models and settings on this device. Calls that change something must not overlap.
 public final class ModelStore: Sendable {
     public struct StoreError: LocalizedError {
         let reason: String

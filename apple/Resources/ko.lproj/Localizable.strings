@@ -13,7 +13,7 @@
 "microphone_level" = "마이크 소리 크기";
 "microphone_status" = "%@ · 80ms 분량 처리에 %.1fms";
 "microphone_needed" = "들으려면 마이크 권한이 필요합니다.";
-"open_settings" = "시스템 설정 열기";
+"open_settings_mac" = "시스템 설정 열기";
 "listening_error" = "듣기가 멈췄습니다: %@";
 "more_words" = "웨이크워드 추가";
 "score_idle" = "듣는 동안 실시간 점수가 여기에 표시됩니다.";
@@ -42,4 +42,8 @@
 "license_accept" = "동의하고 내려받기";
 "recent_detections" = "최근 감지";
 "no_detections" = "아직 감지된 단어가 없습니다.";
-"background_hint" = "이 창을 닫거나 화면이 꺼져도 계속 듣습니다. 멈추려면 메뉴 막대의 강아지 아이콘을 누르세요. Mac이 잠자는 동안에는 들을 수 없습니다.";
+"background_hint_mac" = "이 창을 닫거나 화면이 꺼져도 계속 듣습니다. 멈추려면 메뉴 막대의 강아지 아이콘을 누르세요. Mac이 잠자는 동안에는 들을 수 없습니다.";
+"open_settings_phone" = "설정 열기";
+"background_hint_phone" = "화면이 꺼지거나 다른 앱을 쓰는 동안에도 계속 듣습니다. 그동안 화면 위쪽에 주황색 점이 표시됩니다. 전화가 오면 잠시 멈추며, 통화가 끝난 뒤 WakeDog을 다시 열어야 할 수 있습니다. 앱을 위로 밀어 끄거나 iPhone을 재시동하면 멈춥니다.";
+"paused_title" = "듣기가 잠시 멈췄습니다";
+"paused_hint" = "다른 앱이 마이크를 쓰고 있습니다. 계속 들으려면 WakeDog을 열어 주세요.";

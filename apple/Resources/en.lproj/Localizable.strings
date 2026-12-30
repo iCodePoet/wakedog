@@ -13,7 +13,7 @@
 "microphone_level" = "Microphone level";
 "microphone_status" = "%@ · %.1f ms per 80 ms of audio";
 "microphone_needed" = "WakeDog needs the microphone permission to listen.";
-"open_settings" = "Open System Settings";
+"open_settings_mac" = "Open System Settings";
 "listening_error" = "Listening stopped: %@";
 "more_words" = "Add wake words";
 "score_idle" = "The live score appears here while listening.";
@@ -42,4 +42,8 @@
 "license_accept" = "Accept and download";
 "recent_detections" = "Recent detections";
 "no_detections" = "Nothing detected yet.";
-"background_hint" = "WakeDog keeps listening when you close this window or the display turns off. Use the dog in the menu bar to stop it. It cannot hear anything while the Mac is asleep.";
+"background_hint_mac" = "WakeDog keeps listening when you close this window or the display turns off. Use the dog in the menu bar to stop it. It cannot hear anything while the Mac is asleep.";
+"open_settings_phone" = "Open Settings";
+"background_hint_phone" = "WakeDog keeps listening when the screen turns off or you use another app. iOS shows an orange dot meanwhile. A phone call pauses it, and you may have to open WakeDog again afterwards. It stops when you swipe the app away or restart the iPhone.";
+"paused_title" = "Listening is paused";
+"paused_hint" = "Something else is using the microphone. Open WakeDog to continue listening.";
