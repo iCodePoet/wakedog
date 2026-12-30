@@ -62,3 +62,7 @@
 "language" = "언어 (Language)";
 "language_system" = "시스템 언어";
 "language_restart" = "시스템이 보여 주는 일부 문구는 WakeDog을 다시 열어야 바뀝니다.";
+"cli_usage" = "사용법:\n  WakeDog                     단어를 고르는 창 열기\n  WakeDog listen [--scores]   창 없이 듣고, 감지할 때마다 “시각 단어 점수” 출력";
+"cli_no_words" = "켜져 있는 웨이크워드가 없습니다. WakeDog을 열어 하나를 켜 주세요.";
+"cli_listening" = "%@ 마이크로 듣는 중: %@";
+"cli_microphone_needed" = "macOS가 이 터미널의 마이크 사용을 막고 있습니다. 시스템 설정 > 개인정보 보호 및 보안 > 마이크에서 켜 주세요.";

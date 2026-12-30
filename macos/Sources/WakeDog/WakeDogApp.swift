@@ -2,6 +2,14 @@ import SwiftUI
 import WakeDogUI
 
 @main
+enum Main {
+    @MainActor
+    static func main() {
+        Terminal.run(Array(CommandLine.arguments.dropFirst()))
+        WakeDogApp.main()
+    }
+}
+
 struct WakeDogApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 

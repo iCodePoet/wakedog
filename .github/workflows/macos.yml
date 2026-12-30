@@ -49,6 +49,23 @@ jobs:
           sleep 10
           pgrep -x WakeDog
           test -d "$HOME/Library/Application Support/WakeDog/models"
+      - name: Use the app in a terminal
+        # Whether the runner has a microphone and allows it can change. This checks that the app would listen.
+        run: |
+          pkill -x WakeDog
+          app="$PWD/macos/dist/WakeDog.app/Contents/MacOS/WakeDog"
+          "$app" --version | grep '^WakeDog [0-9]'
+          "$app" listen 2> listen.err && exit 1
+          grep "No wake word is turned on" listen.err
+          data="$HOME/Library/Application Support/WakeDog"
+          cp .models/hey_jarvis_v0.1.onnx "$data/models/words/hey_jarvis.onnx"
+          jq '.words[] | select(.id == "hey_jarvis")' spec/catalog.json > "$data/models/words/hey_jarvis.json"
+          echo '{"schemaVersion": 1, "words": [{"modelId": "hey_jarvis"}]}' > "$data/settings.json"
+          "$app" listen > listen.out 2> listen.err &
+          sleep 10
+          cat listen.err
+          grep -E "Listening on .* for hey_jarvis|Waiting for a microphone|does not let this terminal" listen.err
+          kill %1 || true
       - name: Zip the app
         # upload-artifact would drop the executable bit and break the signature.
         run: ditto -c -k --keepParent macos/dist/WakeDog.app WakeDog.zip

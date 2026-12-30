@@ -54,16 +54,21 @@ public final class AppModel {
     #endif
 
     public init() throws {
+        store = try Self.openStore()
+        catalog = store.catalog
+        words = store.words()
+        settings = store.loadSettings()
+    }
+
+    static func openStore() throws -> ModelStore {
         guard let file = Bundle.main.url(forResource: "catalog", withExtension: "json") else {
             throw CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: "catalog.json"])
         }
         let support = try FileManager.default.url(
             for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
         )
-        catalog = try Spec.parseCatalog(Data(contentsOf: file))
-        store = try ModelStore(directory: support.appendingPathComponent("WakeDog", isDirectory: true), catalog: catalog)
-        words = store.words()
-        settings = store.loadSettings()
+        let catalog = try Spec.parseCatalog(Data(contentsOf: file))
+        return try ModelStore(directory: support.appendingPathComponent("WakeDog", isDirectory: true), catalog: catalog)
     }
 
     // MARK: Listening

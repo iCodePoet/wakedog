@@ -62,3 +62,7 @@
 "language" = "Language";
 "language_system" = "System language";
 "language_restart" = "Some texts that come from the system only change when you open WakeDog again.";
+"cli_usage" = "Usage:\n  WakeDog                     open the window, where you choose the words\n  WakeDog listen [--scores]   listen without a window and print “time word score” for every detection";
+"cli_no_words" = "No wake word is turned on. Open WakeDog and turn one on.";
+"cli_listening" = "Listening on %@ for %@";
+"cli_microphone_needed" = "macOS does not let this terminal use the microphone. Turn it on in System Settings > Privacy & Security > Microphone.";

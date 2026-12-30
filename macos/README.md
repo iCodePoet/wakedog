@@ -19,6 +19,20 @@ The tests are in the shared package. See [`apple/README.md`](../apple/README.md#
 
 `build-app.sh` signs the app ad hoc, which means without a developer certificate. macOS ties the microphone permission to the signature, so it asks again after every ad hoc rebuild. To avoid that, set `SIGN_IDENTITY` to the name of your own certificate. Such builds are for the Mac that built them. Sharing the app needs a Developer ID certificate and notarization by Apple, which are not set up yet.
 
+## In a terminal and in scripts
+
+`WakeDog listen` runs without a window and prints the time, the word and the score of every detection. Everything else goes to the error output, so a script can read the detections:
+
+```sh
+/Applications/WakeDog.app/Contents/MacOS/WakeDog listen | while read -r time word score; do
+  echo "$word at $time"
+done
+```
+
+With `--scores` it also shows the live scores, to find a good value. You choose the words and their scores in the window. A change applies the next time it starts to listen. macOS asks for the microphone permission for your terminal app, not for WakeDog.
+
+To react to a word inside your own program instead, use [the library](../apple/README.md#use-it-in-your-app).
+
 ## Listening
 
 - WakeDog uses the default microphone from System Settings and follows it when it changes.
