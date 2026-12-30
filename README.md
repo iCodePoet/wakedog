@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>An unofficial port of <a href="https://github.com/dscripka/openWakeWord">openWakeWord</a> to Android and Windows</b><br>
+  <b>An unofficial port of <a href="https://github.com/dscripka/openWakeWord">openWakeWord</a> to Android and Windows, with macOS and iOS on the way</b><br>
   It listens for your word on the device, not in the cloud.
 </p>
 
@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://github.com/iCodePoet/wakedog/releases">Download</a> ·
+  <a href="#platforms">Platforms</a> ·
   <a href="#get-started">Get started</a> ·
   <a href="#built-on-openwakeword">Built on openWakeWord</a> ·
   <a href="#make-your-own-word">Make your own word</a> ·
@@ -22,6 +23,15 @@
 WakeDog waits for a word, the way "Hey Siri" or "Alexa" does, except that you choose the word. Use a ready-made one, or type your own and train a model for it. Audio never leaves the device, and the internet is only used to download models.
 
 The detection comes from [openWakeWord](https://github.com/dscripka/openWakeWord), a Python framework by [David Scripka](https://github.com/dscripka). WakeDog rewrites that part for each platform and puts an app around it, so you can use openWakeWord models without Python.
+
+## Platforms
+
+| Platform | Status | You need | How to get it | Keeps listening |
+| --- | --- | --- | --- | --- |
+| **Android** | ✅ Preview | Android 8.0 or later | [Download the APK](https://github.com/iCodePoet/wakedog/releases) | With the screen off |
+| **Windows** | 🧪 Early version | 64-bit Windows 10 (22H2) or 11, Intel or AMD | [Build it yourself](windows/README.md#build-and-test) | With the window closed or the display off, but not while the PC sleeps |
+| **macOS** | 🚧 In progress | Apple silicon, macOS 14 or later | Not available yet | Planned: with the window closed |
+| **iOS** | 🚧 In progress | iPhone with iOS 17 or later | Not available yet | Planned: with the screen off, within the limits of iOS |
 
 ## How it works
 
@@ -68,13 +78,13 @@ openWakeWord's code and its models have different licenses, and the models are f
 
 ## Get started
 
-You need a phone with Android 8.0 or later.
+On a phone with Android 8.0 or later:
 
 1. Download the APK from [Releases](https://github.com/iCodePoet/wakedog/releases) and open it on the phone. Android asks you to allow installing apps from this source.
 2. In the app, download a wake word.
 3. Tap **Start listening** and say the word.
 
-There is also an app for Windows. It is newer than the Android app and has no release yet, so you [build it yourself](windows/README.md#build-and-test).
+On Windows, there is no download yet. Follow the [build instructions](windows/README.md#build-and-test), then download a word and start listening in the same way.
 
 ## Make your own word
 
