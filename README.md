@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>An unofficial port of <a href="https://github.com/dscripka/openWakeWord">openWakeWord</a> to Android and Windows, with macOS and iOS on the way</b><br>
+  <b>An unofficial port of <a href="https://github.com/dscripka/openWakeWord">openWakeWord</a> to Android and Windows, with macOS, iOS and Linux on the way</b><br>
   It listens for your word on the device, not in the cloud.
 </p>
 
@@ -32,6 +32,7 @@ The detection comes from [openWakeWord](https://github.com/dscripka/openWakeWord
 | **Windows** | 🧪 Early version | 64-bit Windows 10 (22H2) or 11, Intel or AMD | [Build it yourself](windows/README.md#build-and-test) | With the window closed or the display off, but not while the PC sleeps |
 | **macOS** | 🚧 In progress | Apple silicon, macOS 14 or later | Not available yet | Planned: with the window closed |
 | **iOS** | 🚧 In progress | iPhone with iOS 17 or later | Not available yet | Planned: with the screen off, within the limits of iOS |
+| **Linux** | 🚧 In progress | To be decided | Not available yet | To be decided |
 
 ## How it works
 
