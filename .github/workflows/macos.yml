@@ -1,0 +1,43 @@
+name: macOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: [macos/**, spec/**, scripts/fetch-models.sh, scripts/fetch-onnxruntime-macos.sh, .github/workflows/macos.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  WAKEDOG_MODELS_DIR: ${{ github.workspace }}/.models
+
+jobs:
+  build:
+    name: Tests and app
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the models for the tests
+        run: scripts/fetch-models.sh
+      - name: Get ONNX Runtime
+        run: scripts/fetch-onnxruntime-macos.sh
+      - name: Test
+        working-directory: macos
+        run: swift test
+      - name: Build the app
+        working-directory: macos
+        run: scripts/build-app.sh
+      - name: Zip the app
+        # upload-artifact would drop the executable bit and break the signature.
+        run: ditto -c -k --keepParent macos/dist/WakeDog.app WakeDog.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac-app
+          path: WakeDog.zip
+          if-no-files-found: error

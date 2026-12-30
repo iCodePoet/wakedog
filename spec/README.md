@@ -1,6 +1,6 @@
 # WakeDog shared spec v1
 
-The contract that the Android app, the training tool and any future platform follow. Nothing in here is specific to one platform.
+The contract that the Android and Mac apps, the training tool and any future platform follow. Nothing in here is specific to one platform.
 
 | File | Contents |
 | --- | --- |
@@ -35,7 +35,7 @@ Given the audio in `testdata/`, a new implementation must match every per-chunk 
 
 ## Model manifest
 
-A JSON file that goes with the model. The training tool must produce both the `.onnx` file and this file. The first Android version imports only the `.onnx` file and writes the manifest itself.
+A JSON file that goes with the model. The training tool must produce both the `.onnx` file and this file. The Android and Mac apps import only the `.onnx` file for now and write the manifest themselves.
 
 ```json
 {
@@ -72,6 +72,6 @@ A lower `threshold` is more sensitive.
 ## Model licenses
 
 - **Word models** (hey jarvis and others): the openWakeWord README lists them as CC BY-NC-SA 4.0. It explains that this is because the training data includes data with unclear licensing.
-- **Mel and embedding models**: the README says that Google's speech_embedding, which the embedding model comes from, is Apache 2.0, but it also describes all included models as CC BY-NC-SA 4.0. It gives no separate license for the mel model. Because this is unclear, WakeDog treats both under the stricter CC BY-NC-SA 4.0 and keeps them out of the repository and the APK.
+- **Mel and embedding models**: the README says that Google's speech_embedding, which the embedding model comes from, is Apache 2.0, but it also describes all included models as CC BY-NC-SA 4.0. It gives no separate license for the mel model. Because this is unclear, WakeDog treats both under the stricter CC BY-NC-SA 4.0 and keeps them out of the repository and the app packages.
 
 As a result, **even a word model that you trained yourself is hard to use commercially for now.** Its own license may be permissive, but it still needs the mel and embedding models. For commercial use, ask the original authors, or convert the models directly from Google's original.
