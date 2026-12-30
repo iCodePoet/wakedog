@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>WakeDog.Tests</RootNamespace>
+    <!-- A field in TestFiles.cs that these tests do not use. -->
+    <NoWarn>$(NoWarn);CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="../WakeDog/WakeDog.csproj" />
+    <!-- For the catalog that TestFiles.cs reads. -->
+    <ProjectReference Include="../WakeDog.Presentation/WakeDog.Presentation.csproj" />
+    <Compile Include="../WakeDog.Core.Tests/TestFiles.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../windows/native/*.dll" Condition="$([MSBuild]::IsOSPlatform('Windows'))" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="$(OnnxRuntimeVersion)" Condition="!$([MSBuild]::IsOSPlatform('Windows'))" />
+  </ItemGroup>
+</Project>

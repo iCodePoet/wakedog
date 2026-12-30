@@ -1,10 +1,12 @@
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 
 namespace WakeDog;
 
 /// <summary>The default microphone from the Windows sound settings.</summary>
+[SupportedOSPlatform("windows")]
 internal sealed class WasapiMicrophoneSource : IMicrophoneSource
 {
     private const int AccessDenied = unchecked((int)0x80070005);

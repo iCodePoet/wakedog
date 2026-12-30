@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>WakeDog</RootNamespace>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <Using Include="WakeDog.Core" />
@@ -9,5 +10,10 @@
     <!-- Tells Text.cs which languages there are. -->
     <Translation Include="Strings.*.resx" />
     <AssemblyMetadata Include="@(Translation->'%(Filename)')" Value="translation" />
+    <!-- The apps, which are called WakeDog on Windows and wakedog on Linux, and the tests. -->
+    <InternalsVisibleTo Include="WakeDog" />
+    <InternalsVisibleTo Include="wakedog" />
+    <InternalsVisibleTo Include="WakeDog.Core.Tests" />
+    <InternalsVisibleTo Include="WakeDog.App.Tests" />
   </ItemGroup>
 </Project>

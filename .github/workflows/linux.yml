@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, 'claude/**']
   pull_request:
-    paths: [linux/**, dotnet/**, spec/**, scripts/fetch-models.sh, .github/workflows/linux.yml]
+    paths: [linux/**, dotnet/**, windows/src/WakeDog/WasapiMicrophoneSource.cs, examples/dotnet/**, spec/**, VERSION, scripts/fetch-models.sh, scripts/fetch-onnxruntime-windows.sh, .github/workflows/linux.yml]
 
 permissions:
   contents: read
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    name: Tests and app (${{ matrix.arch }})
+    name: Tests, packages and app (${{ matrix.arch }})
     strategy:
       fail-fast: false
       matrix:
@@ -38,6 +38,19 @@ jobs:
       - name: Test the engine
         working-directory: dotnet
         run: dotnet test WakeDog.Core.Tests
+      - name: Test the package
+        working-directory: dotnet
+        run: dotnet test WakeDog.Tests
+      - name: Build the packages and listen with the example
+        run: |
+          scripts/fetch-onnxruntime-windows.sh
+          dotnet/check-packages.sh
+      - uses: actions/upload-artifact@v7
+        if: matrix.arch == 'x64'
+        with:
+          name: nuget
+          path: dotnet/dist/*.nupkg
+          if-no-files-found: error
       - name: Test the app
         working-directory: linux
         run: dotnet test tests/WakeDog.App.Tests
@@ -63,3 +76,31 @@ jobs:
         with:
           name: linux-${{ matrix.arch }}-screenshots
           path: linux/screenshots
+
+  windows-package:
+    name: Packages on Windows
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/download-artifact@v8
+        with:
+          name: nuget
+          path: packages
+      - name: Get a word model
+        run: scripts/fetch-models.sh
+      - name: Build and start the example
+        # The server has no microphone, so this shows that the models load and that it says what is missing.
+        run: |
+          cd examples/dotnet
+          dotnet nuget add source "$(cygpath -w "$GITHUB_WORKSPACE/packages")" --name new
+          dotnet build -o app
+          (sleep 10; echo) | app/WakeDogExample.exe ../../.models/hey_jarvis_v0.1.onnx | tee output.txt
+          grep -q '^WaitingForMicrophone' output.txt

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Package.props" />
+  <PropertyGroup>
+    <Description>Listens to the microphone and runs your code when somebody says your wake word. On the device and offline, with openWakeWord models, on Windows and Linux.</Description>
+    <!-- MIT is for ONNX Runtime, which is in the package. -->
+    <PackageLicenseExpression>Apache-2.0 AND MIT</PackageLicenseExpression>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../WakeDog.Core/WakeDog.Core.csproj" />
+    <PackageReference Include="NAudio.Wasapi" Version="3.4.0" />
+    <!-- Only to take its Linux files. As a dependency, it would bring Microsoft's Windows build, see below. -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="$(OnnxRuntimeVersion)" ExcludeAssets="all" PrivateAssets="all" GeneratePathProperty="true" />
+    <Using Include="WakeDog.Core" />
+    <!-- The same microphones as in the apps. -->
+    <Compile Include="../../linux/src/WakeDog/Audio/*.cs;../../windows/src/WakeDog/WasapiMicrophoneSource.cs" LinkBase="Audio" />
+    <InternalsVisibleTo Include="WakeDog.Tests" />
+  </ItemGroup>
+
+  <!-- The library that runs the models. See "ONNX Runtime" in windows/README.md and linux/README.md for where it comes from. -->
+  <ItemGroup>
+    <None Include="../../windows/native/onnxruntime.dll" Pack="true" PackagePath="runtimes/win-x64/native/" />
+    <None Include="$(PkgMicrosoft_ML_OnnxRuntime)/runtimes/linux-x64/native/libonnxruntime.so" Pack="true" PackagePath="runtimes/linux-x64/native/" />
+    <None Include="$(PkgMicrosoft_ML_OnnxRuntime)/runtimes/linux-arm64/native/libonnxruntime.so" Pack="true" PackagePath="runtimes/linux-arm64/native/" />
+    <None Include="../../windows/native/onnxruntime-licenses.txt" Pack="true" PackagePath="licenses/windows/" />
+    <None Include="$(PkgMicrosoft_ML_OnnxRuntime)/LICENSE;$(PkgMicrosoft_ML_OnnxRuntime)/ThirdPartyNotices.txt" Pack="true" PackagePath="licenses/linux/" />
+  </ItemGroup>
+  <Target Name="CheckNativeFiles" BeforeTargets="GenerateNuspec">
+    <Error Condition="!Exists('../../windows/native/onnxruntime.dll')" Text="Run scripts/fetch-onnxruntime-windows.sh first." />
+  </Target>
+</Project>

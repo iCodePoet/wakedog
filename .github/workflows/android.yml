@@ -4,9 +4,9 @@ name: Android
 on:
   push:
     branches: [main, 'claude/**']
-    paths-ignore: [site/**, training/**, apple/**, macos/**, ios/**, windows/**, linux/**, dotnet/**, scripts/fetch-onnxruntime-apple.sh, scripts/fetch-onnxruntime-windows.sh, .github/workflows/training.yml, .github/workflows/macos.yml, .github/workflows/ios.yml, .github/workflows/pages.yml, .github/workflows/windows.yml, .github/workflows/linux.yml]
+    paths-ignore: [site/**, training/**, apple/**, macos/**, ios/**, windows/**, linux/**, dotnet/**, examples/dotnet/**, scripts/fetch-onnxruntime-apple.sh, scripts/fetch-onnxruntime-windows.sh, .github/workflows/training.yml, .github/workflows/macos.yml, .github/workflows/ios.yml, .github/workflows/pages.yml, .github/workflows/windows.yml, .github/workflows/linux.yml]
   pull_request:
-    paths-ignore: [site/**, training/**, apple/**, macos/**, ios/**, windows/**, linux/**, dotnet/**, scripts/fetch-onnxruntime-apple.sh, scripts/fetch-onnxruntime-windows.sh, .github/workflows/training.yml, .github/workflows/macos.yml, .github/workflows/ios.yml, .github/workflows/pages.yml, .github/workflows/windows.yml, .github/workflows/linux.yml]
+    paths-ignore: [site/**, training/**, apple/**, macos/**, ios/**, windows/**, linux/**, dotnet/**, examples/dotnet/**, scripts/fetch-onnxruntime-apple.sh, scripts/fetch-onnxruntime-windows.sh, .github/workflows/training.yml, .github/workflows/macos.yml, .github/workflows/ios.yml, .github/workflows/pages.yml, .github/workflows/windows.yml, .github/workflows/linux.yml]
 
 permissions:
   contents: read

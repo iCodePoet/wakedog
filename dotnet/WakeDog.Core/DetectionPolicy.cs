@@ -4,7 +4,7 @@ namespace WakeDog.Core;
 /// Turns a stream of scores for one word into separate detections. One spoken word stays above the
 /// threshold for several chunks, so after a detection the word is ignored for <c>cooldownMs</c>.
 /// </summary>
-public sealed class DetectionPolicy(int triggerFrames, int cooldownMs)
+internal sealed class DetectionPolicy(int triggerFrames, int cooldownMs)
 {
     private readonly int _triggerFrames = Math.Max(1, triggerFrames);
     private readonly int _cooldownMs = Math.Max(0, cooldownMs);

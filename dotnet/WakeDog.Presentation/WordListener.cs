@@ -35,7 +35,7 @@ public sealed class WordListener : IDisposable
     public WakeSettings Settings { get; set; }
 
     /// <param name="engine">The listener disposes it.</param>
-    public WordListener(WakeWordEngine engine, IEnumerable<ModelManifest> words, WakeSettings settings)
+    internal WordListener(WakeWordEngine engine, IEnumerable<ModelManifest> words, WakeSettings settings)
     {
         _engine = engine;
         Settings = settings;

@@ -1,0 +1,22 @@
+<Project>
+  <!-- What the two NuGet packages have in common. -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../VERSION').Trim())</Version>
+    <Authors>The WakeDog contributors</Authors>
+    <PackageProjectUrl>https://github.com/iCodePoet/wakedog</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/iCodePoet/wakedog</RepositoryUrl>
+    <PackageTags>wake-word;wakeword;hotword;keyword-spotting;openwakeword;voice;speech;offline</PackageTags>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- What the name says already has no comment. -->
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)../LICENSE;$(MSBuildThisFileDirectory)../NOTICE" Pack="true" PackagePath="/" />
+    <None Include="README.nuget.md" Pack="true" PackagePath="README.md" />
+    <None Include="$(MSBuildThisFileDirectory)../linux/src/WakeDog/Assets/wakedog.png" Pack="true" PackagePath="icon.png" />
+  </ItemGroup>
+</Project>

@@ -1,8 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Package.props" />
+  <PropertyGroup>
+    <Description>Finds wake words in audio that your app already has, on the device and offline, with openWakeWord models. To listen to the microphone, install the WakeDog package instead.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+  </PropertyGroup>
   <ItemGroup>
     <!-- Only the C# part. Each app brings the library itself. -->
     <PackageReference Include="Microsoft.ML.OnnxRuntime.Managed" Version="$(OnnxRuntimeVersion)" />
     <EmbeddedResource Include="../../spec/models/*.onnx" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!-- Everything in the WakeDog.Core namespace is internal. These are the package with the microphone, the apps and the tests. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="WakeDog" />
+    <InternalsVisibleTo Include="wakedog" />
+    <InternalsVisibleTo Include="WakeDog.Presentation" />
+    <InternalsVisibleTo Include="WakeDog.Tests" />
     <InternalsVisibleTo Include="WakeDog.Core.Tests" />
+    <InternalsVisibleTo Include="WakeDog.App.Tests" />
   </ItemGroup>
 </Project>

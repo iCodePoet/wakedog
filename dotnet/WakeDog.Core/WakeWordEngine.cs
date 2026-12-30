@@ -2,9 +2,6 @@ using Microsoft.ML.OnnxRuntime;
 
 namespace WakeDog.Core;
 
-/// <summary>The file is not a wake word model that this app can run. The message says why.</summary>
-public sealed class InvalidModelException(string message) : Exception(message);
-
 /// <summary>
 /// Streaming wake word detection with openWakeWord models.
 ///
@@ -14,7 +11,7 @@ public sealed class InvalidModelException(string message) : Exception(message);
 ///
 /// Not thread-safe: use one instance from one thread at a time.
 /// </summary>
-public sealed class WakeWordEngine : IDisposable
+internal sealed class WakeWordEngine : IDisposable
 {
     public const int SampleRate = 16_000;
     public const int ChunkSamples = 1_280;
@@ -39,12 +36,22 @@ public sealed class WakeWordEngine : IDisposable
 
     /// <param name="words">Maps a word id to its .onnx file. The two models that every word needs are built in.</param>
     public WakeWordEngine(IReadOnlyDictionary<string, string> words)
+        : this(words.Select(word => (word.Key, (Func<OnnxModel>)(() => new OnnxModel(word.Value)))))
+    {
+    }
+
+    public WakeWordEngine(IEnumerable<(string Id, byte[] Model)> words)
+        : this(words.Select(word => (word.Id, (Func<OnnxModel>)(() => new OnnxModel(word.Model)))))
+    {
+    }
+
+    private WakeWordEngine(IEnumerable<(string Id, Func<OnnxModel> Open)> words)
     {
         try
         {
             _melspectrogram = new OnnxModel(BuiltIn("melspectrogram.onnx"));
             _embedding = new OnnxModel(BuiltIn("embedding_model.onnx"));
-            foreach (var (id, path) in words) _words[id] = new WordModel(path);
+            foreach (var (id, open) in words) _words[id] = new WordModel(open());
         }
         catch
         {
@@ -131,7 +138,7 @@ public sealed class WakeWordEngine : IDisposable
     /// <exception cref="InvalidModelException">It is not. The message says why.</exception>
     public static void ValidateWordModel(string path)
     {
-        using var model = new WordModel(path);
+        using var model = new WordModel(new OnnxModel(path));
         var score = model.Score(new float[model.Frames * EmbeddingSize]);
         if (score is not (>= 0 and <= 1))
             throw new InvalidModelException($"The model's output is {score}, not a score from 0 to 1");
@@ -218,9 +225,10 @@ internal sealed class WordModel : IDisposable
 
     public int Frames { get; }
 
-    public WordModel(string path)
+    /// <param name="model">This disposes it.</param>
+    public WordModel(OnnxModel model)
     {
-        _model = new OnnxModel(path);
+        _model = model;
         try
         {
             if (_model.Inputs.Count != 1) throw new InvalidModelException($"Expected one input, found {_model.Inputs.Count}");

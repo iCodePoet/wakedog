@@ -170,7 +170,7 @@ public sealed class AppModel : Observable, IDisposable
     public event Action<Detection>? Detected;
 
     /// <param name="onUiThread">Runs something on the UI thread a moment later, from any thread.</param>
-    public AppModel(string folder, IMicrophoneSource microphones, Action<Action> onUiThread)
+    internal AppModel(string folder, IMicrophoneSource microphones, Action<Action> onUiThread)
     {
         _folder = folder;
         LanguageChoice.Load(folder);
