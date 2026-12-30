@@ -1,4 +1,5 @@
 import Foundation
+import WakeDogCore
 
 public struct WordScore: Equatable, Sendable {
     public var now: Float

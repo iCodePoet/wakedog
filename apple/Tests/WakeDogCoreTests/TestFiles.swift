@@ -1,6 +1,7 @@
 import Foundation
 import XCTest
 @testable import WakeDogCore
+@testable import WakeDogUI
 
 /// The shared reference files in spec/ and the models from scripts/fetch-models.sh.
 enum TestFiles {

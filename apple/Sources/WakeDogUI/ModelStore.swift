@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import WakeDogCore
 
 /// The models and settings on this device. Calls that change something must not overlap.
 public final class ModelStore: Sendable {

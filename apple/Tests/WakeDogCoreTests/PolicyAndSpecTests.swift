@@ -1,6 +1,7 @@
 import Foundation
 import XCTest
 @testable import WakeDogCore
+@testable import WakeDogUI
 
 final class DetectionPolicyTests: XCTestCase {
     private func detections(_ policy: DetectionPolicy, _ scores: Float...) -> [Int] {

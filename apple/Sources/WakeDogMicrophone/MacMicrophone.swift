@@ -1,8 +1,13 @@
 #if os(macOS)
 import AVFoundation
 
+extension MicrophoneSystem {
+    /// A Mac app is not interrupted and has nothing to give back.
+    package static let device = MicrophoneSystem { try MacMicrophone(queue: $0, onSamples: $1) }
+}
+
 /// Reads the current default microphone as 16 kHz mono 16-bit audio.
-final class Microphone: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
+final class MacMicrophone: NSObject, Microphone, AVCaptureAudioDataOutputSampleBufferDelegate {
     enum OpenError: Error { case noDevice, notUsable }
 
     let deviceName: String
@@ -11,7 +16,7 @@ final class Microphone: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
     private let onSamples: ([Int16]) -> Void
 
     /// Starts right away. `onSamples` is called on `queue`.
-    init(queue: DispatchQueue, onSamples: @escaping ([Int16]) -> Void) throws {
+    init(queue: DispatchQueue, onSamples: @escaping @Sendable ([Int16]) -> Void) throws {
         guard let device = AVCaptureDevice.default(for: .audio) else { throw OpenError.noDevice }
         deviceID = device.uniqueID
         deviceName = device.localizedName
@@ -42,12 +47,6 @@ final class Microphone: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
     var needsReopening: Bool { deviceID != AVCaptureDevice.default(for: .audio)?.uniqueID }
 
     func close() { session.stopRunning() }
-
-    /// Called after the last microphone is closed. There is nothing to give back on a Mac.
-    static func release() {}
-
-    /// A Mac app is not interrupted, so there is nothing to observe.
-    static func observeChanges(_: @escaping @Sendable (MicrophoneChange) -> Void) -> [NSObjectProtocol] { [] }
 
     func captureOutput(_: AVCaptureOutput, didOutput buffer: CMSampleBuffer, from _: AVCaptureConnection) {
         guard let block = CMSampleBufferGetDataBuffer(buffer) else { return }

@@ -1,6 +1,8 @@
 // swift-tools-version: 5.10
 import PackageDescription
 
+// What the Mac and the iPhone app are built from. Other apps use the Package.swift at the top of the repository,
+// which has the same targets without WakeDogUI. Keep the two in step.
 let package = Package(
     name: "WakeDogKit",
     platforms: [.macOS(.v14), .iOS(.v17)],
@@ -22,7 +24,9 @@ let package = Package(
         ),
         // Models has copies of the files in spec/models, because a package cannot use files from outside.
         .target(name: "WakeDogCore", dependencies: ["COnnxRuntime"], resources: [.copy("Models")]),
-        .target(name: "WakeDogUI", dependencies: ["WakeDogCore"]),
-        .testTarget(name: "WakeDogCoreTests", dependencies: ["WakeDogCore"]),
+        .target(name: "WakeDogMicrophone", dependencies: ["WakeDogCore"]),
+        .target(name: "WakeDog", dependencies: ["WakeDogCore", "WakeDogMicrophone"]),
+        .target(name: "WakeDogUI", dependencies: ["WakeDogCore", "WakeDogMicrophone"]),
+        .testTarget(name: "WakeDogCoreTests", dependencies: ["WakeDogCore", "WakeDogUI", "WakeDog"]),
     ]
 )

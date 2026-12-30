@@ -1,6 +1,7 @@
 import Foundation
 import XCTest
 @testable import WakeDogCore
+@testable import WakeDogUI
 
 /// Runs the real models. Get them with scripts/fetch-models.sh; without them these are skipped.
 final class WakeWordEngineTests: XCTestCase {

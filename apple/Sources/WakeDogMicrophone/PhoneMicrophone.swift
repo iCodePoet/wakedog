@@ -3,19 +3,28 @@ import AVFoundation
 import UIKit
 import WakeDogCore
 
+extension MicrophoneSystem {
+    package static let device = {
+        var system = MicrophoneSystem { try PhoneMicrophone(queue: $0, onSamples: $1) }
+        system.release = { PhoneMicrophone.release() }
+        system.observeChanges = { PhoneMicrophone.observeChanges($0) }
+        return system
+    }()
+}
+
 /// Reads the iPhone's current microphone as 16 kHz mono 16-bit audio.
 ///
 /// iOS lets an app record in the background for as long as its audio session stays active, but the
 /// session can only be activated while the app is on screen. So it stays active when the
 /// microphone is reopened, and only `release()` ends it.
-final class Microphone {
+final class PhoneMicrophone: Microphone {
     enum OpenError: Error { case notUsable }
 
     let deviceName: String
     private let engine = AVAudioEngine()
 
     /// Starts right away. `onSamples` is called on `queue`.
-    init(queue: DispatchQueue, onSamples: @escaping ([Int16]) -> Void) throws {
+    init(queue: DispatchQueue, onSamples: @escaping @Sendable ([Int16]) -> Void) throws {
         let session = AVAudioSession.sharedInstance()
         // Without these options, music from other apps would stop, or move to the earpiece or to
         // the low quality that Bluetooth headphones use for calls.
@@ -55,7 +64,7 @@ final class Microphone {
         engine.stop()
     }
 
-    /// Ends the audio session after the last microphone is closed.
+    /// Ends the audio session.
     static func release() {
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }

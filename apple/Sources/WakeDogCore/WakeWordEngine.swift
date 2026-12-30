@@ -7,10 +7,10 @@ import Foundation
 /// however many words are active. The steps are described in spec/README.md.
 ///
 /// Not thread-safe: use one instance from one queue.
-public final class WakeWordEngine {
-    public static let sampleRate = 16_000
-    public static let chunkSamples = 1_280
-    public static let chunkMilliseconds = 80
+package final class WakeWordEngine {
+    package static let sampleRate = 16_000
+    package static let chunkSamples = 1_280
+    package static let chunkMilliseconds = 80
 
     static let embeddingSize = 96
     private static let rawContext = 480
@@ -31,7 +31,7 @@ public final class WakeWordEngine {
     private var historyCount = 0
 
     /// `words` maps a word id to its .onnx file. The two models that every word needs are built in.
-    public init(words: [String: URL]) throws {
+    package init(words: [String: URL]) throws {
         melspectrogram = try OnnxSession(Self.builtIn("melspectrogram"))
         embedding = try OnnxSession(Self.builtIn("embedding_model"))
         self.words = try words.mapValues(WordModel.init)
@@ -52,7 +52,7 @@ public final class WakeWordEngine {
     }
 
     /// Forgets all audio heard so far.
-    public func reset() {
+    package func reset() {
         raw.removeAll(keepingCapacity: true)
         for i in mel.indices { mel[i] = 1 }
         historyCount = 0
@@ -60,7 +60,7 @@ public final class WakeWordEngine {
 
     /// Feeds `chunkSamples` samples of 16 kHz mono audio and returns the score of each word.
     /// A word scores 0 until enough audio has been heard to fill its input.
-    public func process(_ chunk: ArraySlice<Int16>) throws -> [String: Float] {
+    package func process(_ chunk: ArraySlice<Int16>) throws -> [String: Float] {
         precondition(chunk.count == Self.chunkSamples, "Expected \(Self.chunkSamples) samples, got \(chunk.count)")
         // Keep the last 30 ms of the previous chunk, since each melspectrogram frame looks back.
         raw.removeFirst(max(0, raw.count - Self.rawContext))
@@ -98,7 +98,7 @@ public final class WakeWordEngine {
 
     /// Opens `url`, checks that it is a word model this engine can run, and runs it once.
     /// Throws `InvalidModelError` with a readable reason when it is not.
-    public static func validateWordModel(at url: URL) throws {
+    package static func validateWordModel(at url: URL) throws {
         let model = try WordModel(url)
         let score = try model.score([Float](repeating: 0, count: model.frames * embeddingSize)[...])
         guard (0...1).contains(score) else {

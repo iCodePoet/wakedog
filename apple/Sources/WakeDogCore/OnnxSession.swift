@@ -1,12 +1,6 @@
 import COnnxRuntime
 import Foundation
 
-public struct InvalidModelError: LocalizedError, Equatable {
-    public let reason: String
-    public init(_ reason: String) { self.reason = reason }
-    public var errorDescription: String? { reason }
-}
-
 /// One loaded ONNX model with one float input. Not thread-safe.
 final class OnnxSession {
     private let handle: OpaquePointer
