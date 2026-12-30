@@ -2,8 +2,11 @@
   <Project Path="../dotnet/WakeDog.Core/WakeDog.Core.csproj" />
   <Project Path="../dotnet/WakeDog.Presentation/WakeDog.Presentation.csproj" />
   <Project Path="src/WakeDog/WakeDog.csproj" />
-  <Project Path="../dotnet/WakeDog/WakeDog.csproj" />
   <Project Path="../dotnet/WakeDog.Core.Tests/WakeDog.Core.Tests.csproj" />
-  <Project Path="../dotnet/WakeDog.Tests/WakeDog.Tests.csproj" />
   <Project Path="tests/WakeDog.App.Tests/WakeDog.App.Tests.csproj" />
+  <!-- In a folder, because a solution cannot have two projects with the same name next to each other. -->
+  <Folder Name="/Package/">
+    <Project Path="../dotnet/WakeDog/WakeDog.csproj" />
+    <Project Path="../dotnet/WakeDog.Tests/WakeDog.Tests.csproj" />
+  </Folder>
 </Solution>
