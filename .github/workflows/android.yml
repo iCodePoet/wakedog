@@ -1,0 +1,131 @@
+name: Android
+
+# The training tool has its own workflow and is not part of the app.
+on:
+  push:
+    branches: [main]
+    paths-ignore: [training/**, .github/workflows/training.yml]
+  pull_request:
+    paths-ignore: [training/**, .github/workflows/training.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  WAKEDOG_MODELS_DIR: ${{ github.workspace }}/.models
+
+jobs:
+  build:
+    name: Tests and APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.apk.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Get the models for the tests
+        run: scripts/fetch-models.sh
+      - name: Test, lint and build
+        working-directory: android
+        run: ./gradlew --stacktrace :engine:test :app:lintPreview :app:assemblePreview
+      - name: Name the APK
+        id: apk
+        working-directory: android
+        run: |
+          version="$(./gradlew -q :app:printVersion | tail -1)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          mkdir -p ../dist
+          cp app/build/outputs/apk/preview/app-preview.apk "../dist/wakedog-$version-preview.apk"
+          cd ../dist && sha256sum ./*.apk | tee SHA256SUMS.txt && ls -l
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk
+          path: dist
+          if-no-files-found: error
+
+  emulator:
+    name: App on an emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Make room for the emulator, which needs over 7 GB
+        # The runner comes with several NDKs, and this app has no native code of its own.
+        run: |
+          sudo rm -rf "$ANDROID_HOME/ndk"
+          df -h /home/runner
+      - name: Build before the emulator starts
+        working-directory: android
+        run: ./gradlew :app:assemblePreview :app:assemblePreviewAndroidTest -Pwakedog.abis=x86_64
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 20
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-boot-timeout: 300
+          working-directory: android
+          script: bash ../scripts/emulator-test.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: emulator
+          path: |
+            screenshots
+            android/app/build/reports/androidTests
+
+  # Publishes the app version from build.gradle.kts once it reaches main, if it has no release yet.
+  release:
+    name: GitHub release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build, emulator]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: v${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check whether this version is already released
+        id: check
+        run: |
+          if gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -Fxq "$TAG"; then
+            echo "$TAG is already released"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v8
+        if: steps.check.outputs.new
+        with:
+          name: apk
+          path: dist
+      - uses: actions/download-artifact@v8
+        if: steps.check.outputs.new
+        with:
+          name: emulator
+          path: emulator
+      - name: Publish
+        if: steps.check.outputs.new
+        run: |
+          gh release create "$TAG" dist/* emulator/screenshots/*.png --target "$GITHUB_SHA" --prerelease \
+            --title "WakeDog $TAG" --notes-file "docs/releases/$TAG.md"

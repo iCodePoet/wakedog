@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">WakeDog</string>
+    <string name="channel_listening">Listening</string>
+    <string name="channel_detected">Wake word detected</string>
+    <string name="notification_listening">Listening for wake words</string>
+    <string name="notification_detected">Heard “%1$s”</string>
+    <string name="notification_score">Score %1$.2f</string>
+    <string name="start">Start listening</string>
+    <string name="stop">Stop</string>
+    <string name="phase_starting">Starting…</string>
+    <string name="phase_listening">Listening…</string>
+    <string name="phase_stopped">Not listening</string>
+    <string name="detected">“%1$s” detected!</string>
+    <string name="enable_a_word">Turn on at least one wake word below.</string>
+    <string name="download_first">Download a wake word below first.</string>
+    <string name="microphone_level">Microphone level · %1$.1f ms per 80 ms of audio</string>
+    <string name="silenced">Another app is using the microphone, so nothing can be heard.</string>
+    <string name="listening_error">Listening stopped: %1$s</string>
+    <string name="microphone_needed">WakeDog needs the microphone permission to listen. You can allow it in the app settings.</string>
+    <string name="words">Wake words</string>
+    <string name="score_idle">The live score appears here while listening.</string>
+    <string name="score_now">Now %1$.2f · highest in the last second %2$.2f</string>
+    <string name="score_short" translatable="false">%1$.2f</string>
+    <string name="sensitivity">Sensitivity (detects at a score of %1$.2f)</string>
+    <string name="sensitivity_hint">Right: detects more easily, with more false alarms.</string>
+    <string name="delete">Delete</string>
+    <string name="download">Download</string>
+    <string name="download_failed">Download failed: %1$s</string>
+    <string name="import_file">Import an .onnx file</string>
+    <string name="import_needs_download">Download any wake word first. That also gets the two shared models that every word needs.</string>
+    <string name="importing">Checking the model…</string>
+    <string name="import_done">Added “%1$s”</string>
+    <string name="import_failed">Import failed: %1$s</string>
+    <string name="not_a_word_model">this is not an openWakeWord word model (%1$s)</string>
+    <string name="no_file_picker">This device has no file picker.</string>
+    <string name="imported">Imported file · check its license yourself</string>
+    <string name="non_commercial">%1$s · non-commercial use only</string>
+    <string name="license_title">License of “%1$s”</string>
+    <string name="license_non_commercial">You may only use this model for non-commercial purposes. If you share it, credit the author and keep the same license.</string>
+    <string name="license_attribution">Author: %1$s</string>
+    <string name="license_common">The two shared models that every word needs are downloaded too, under the same terms. Author: %1$s</string>
+    <string name="license_text">License text</string>
+    <string name="license_source">Source</string>
+    <string name="license_accept">Accept and download</string>
+    <string name="cancel">Cancel</string>
+    <string name="recent_detections">Recent detections</string>
+    <string name="no_detections">Nothing detected yet.</string>
+    <string name="screen_off_title">Listening with the screen off</string>
+    <string name="screen_off_hint">WakeDog keeps listening when the screen turns off. If your phone stops it after a while, exclude WakeDog from battery optimization. After a reboot, open the app and start listening again.</string>
+    <string name="battery_settings">Open battery optimization settings</string>
+</resources>

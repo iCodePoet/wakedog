@@ -1,0 +1,27 @@
+name: Training
+
+on:
+  push:
+    branches: [main]
+    paths: [training/**, spec/**, .github/workflows/training.yml]
+  pull_request:
+    paths: [training/**, spec/**, .github/workflows/training.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Training tool tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: training/requirements.txt
+      # The CPU build of PyTorch is far smaller than the default one.
+      - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r training/requirements.txt pytest
+      - run: python -m pytest -q training/tests

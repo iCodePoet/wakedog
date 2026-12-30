@@ -1,0 +1,77 @@
+# WakeDog shared spec v1
+
+The contract that the Android app, the training tool and any future platform follow. Nothing in here is specific to one platform.
+
+| File | Contents |
+| --- | --- |
+| `catalog.json` | Models that the app can download directly |
+| `testdata/` | Synthetic speech, and reference scores computed in Python |
+
+## Terms
+
+- **Mel spectrogram**: a table of how strong each pitch range is over time. Speech models read this table instead of the raw waveform.
+- **Embedding**: 96 numbers that summarize a short stretch of sound. Sounds that are alike get similar numbers.
+- **Word model**: a small model that looks at the most recent embeddings and gives a score from 0 to 1 for how likely it is that the word was just said. There is one per word.
+
+## Detection pipeline (`openwakeword-v1`)
+
+The input is 16 kHz, mono, 16-bit audio, processed in chunks of 80 ms (1,280 samples).
+
+1. Put the previous 480 samples in front of the current 1,280. The first chunk has nothing before it, so use it as is. Convert the samples to floats at their 16-bit integer scale, without normalizing them to -1 to 1.
+2. Feed them to the mel model as `[1, samples]` and apply `value / 10 + 2` to every output value. Each frame has 32 bins, and every 80 ms gives 8 frames (the first chunk gives 5).
+3. Feed the latest 76 frames to the embedding model as `[1, 76, 32, 1]` to get 96 numbers. At the start, all 76 frames are filled with 1.
+4. Feed the latest N embeddings to the word model as `[1, N, 96]` to get one score. Read N from the word model's input shape. Until there are N embeddings, the score is 0.
+5. The word is detected when `triggerFrames` chunks in a row score `threshold` or higher. The same word is then not detected again for `cooldownMs`.
+
+Steps 1 to 3 are shared by all words, so compute them only once.
+
+Given the audio in `testdata/`, a new implementation must match every per-chunk score in `golden_scores.json` to within 0.001. The test audio was made with espeak-ng.
+
+## Word model file
+
+- ONNX format, in a single file
+- One input: float32 `[1, N, 96]`, where N is a fixed number from 1 to 256
+- One output: a single float32 value from 0 to 1
+
+## Model manifest
+
+A JSON file that goes with the model. The training tool must produce both the `.onnx` file and this file. The first Android version imports only the `.onnx` file and writes the manifest itself.
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "hey_claude",
+  "displayName": "hey claude",
+  "language": "en",
+  "pipeline": "openwakeword-v1",
+  "file": { "name": "hey_claude.onnx", "sha256": "…", "sizeBytes": 123456, "url": "https://…" },
+  "recommendedThreshold": 0.5,
+  "license": { "id": "Apache-2.0", "name": "Apache License 2.0", "url": "https://…", "nonCommercial": false },
+  "attribution": "Author name",
+  "source": "https://…"
+}
+```
+
+- `id`: 1 to 64 lowercase English letters, digits and underscores. It is also used as a file name.
+- `file.url`, `language`, `license`, `attribution` and `source` are optional. For a model you trained yourself, take the licenses of the speech synthesizer and the training data into account when you fill in `license`.
+- Ignore unknown fields. Raise `schemaVersion` only for changes that alter the meaning, and reject unknown versions.
+
+## Settings file
+
+```json
+{
+  "schemaVersion": 1,
+  "words": [{ "modelId": "hey_jarvis", "enabled": true, "threshold": 0.5 }],
+  "triggerFrames": 1,
+  "cooldownMs": 2000
+}
+```
+
+A lower `threshold` is more sensitive.
+
+## Model licenses
+
+- **Word models** (hey jarvis and others): the openWakeWord README lists them as CC BY-NC-SA 4.0. It explains that this is because the training data includes data with unclear licensing.
+- **Mel and embedding models**: the README says that Google's speech_embedding, which the embedding model comes from, is Apache 2.0, but it also describes all included models as CC BY-NC-SA 4.0. It gives no separate license for the mel model. Because this is unclear, WakeDog treats both under the stricter CC BY-NC-SA 4.0 and keeps them out of the repository and the APK.
+
+As a result, **even a word model that you trained yourself is hard to use commercially for now.** Its own license may be permissive, but it still needs the mel and embedding models. For commercial use, ask the original authors, or convert the models directly from Google's original.

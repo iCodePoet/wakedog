@@ -1,0 +1,44 @@
+# WakeDog for Android
+
+Runs on Android 8.0 (API 26) and later.
+
+- `engine/`: the detection engine. It is plain Kotlin with no Android dependency, so you can test it directly on a computer.
+- `app/`: the screen, model downloads and imports, and the microphone service.
+
+## Build and test
+
+```sh
+scripts/fetch-models.sh                  # download the models for the tests (non-commercial license, not in this repository)
+cd android
+./gradlew :engine:test                   # engine tests
+./gradlew :app:assemblePreview           # APK: app/build/outputs/apk/preview/
+./gradlew :app:connectedPreviewAndroidTest -Pwakedog.abis=x86_64   # emulator tests
+```
+
+The `preview` build is signed with a test key that is public in this repository (`app/preview.keystore`), so that a new APK installs straight over the previous one. Anyone can sign with the same key, so it must not be used for a production release. Create a separate key for that and keep it outside the repository. The preview app ID also ends in `.preview` to keep it apart from a production app.
+
+## Releases
+
+1. Raise `appVersion` and `versionCode` in `app/build.gradle.kts`.
+2. Describe the changes in `docs/releases/v<version>.md`.
+3. Merge to main. If that version has no release yet, the workflow runs the tests, then creates the tag and the GitHub release and uploads the APK.
+
+## Listening with the screen off
+
+The app listens in a microphone foreground service, which is a service that runs with a permanent notification. Android limits it as follows.
+
+- A service that uses the microphone **has to start while the app is visible**. From Android 14, starting it in the background is an error. ([Documentation](https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start))
+- **It cannot start by itself after a reboot.** Apps that target Android 14 or later may not start a microphone service from the boot broadcast. ([Documentation](https://developer.android.com/about/versions/15/changes/foreground-service-types))
+- For the same reason, the app does not restart itself if the system stops the service. Open the app and start listening again.
+- While another app uses the microphone, WakeDog may receive silence instead of sound. The screen says so when this happens (Android 10 and later).
+
+The app keeps the CPU awake while it listens, which uses battery. The actual usage has not been measured yet.
+
+## Turning off ONNX Runtime usage data
+
+The official Android build of ONNX Runtime, the library that runs the models, sends usage data to Microsoft by default ([details](https://github.com/microsoft/onnxruntime/blob/main/docs/Privacy.md)). WakeDog prevents this in two ways.
+
+- `WakeDogApp` sets `ORT_DISABLE_TELEMETRY=1` before the library loads.
+- `AndroidManifest.xml` removes the components that send the data and the network state permission.
+
+Check that both still work when you upgrade ONNX Runtime. The emulator tests cover both settings.
