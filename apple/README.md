@@ -6,6 +6,9 @@ A Swift package that [the Mac app](../macos/) and [the iPhone app](../ios/) are 
 
 Runs your code when somebody says your wake word. It listens on the device, without the internet or an account.
 
+> [!NOTE]
+> The package is not published yet. Until then, the steps below do not work.
+
 1. In Xcode, choose **File** > **Add Package Dependencies…**, enter `https://github.com/iCodePoet/wakedog` and add **WakeDog** to your app.
 2. Drag your word model into the project, for example `my_word.onnx`.
 3. In the target's **Info** tab, add **Privacy - Microphone Usage Description** with a text for the user. For a Mac app with the sandbox or the hardened runtime, also turn on **Audio Input** under **Signing & Capabilities**.

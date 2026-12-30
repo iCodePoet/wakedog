@@ -1,0 +1,34 @@
+name: ONNX Runtime for the Swift package
+
+# Makes the release that Package.swift downloads ONNX Runtime from. Start it by hand, once for every version of
+# ONNX Runtime, before the first commit that needs it is tagged.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Pack
+        run: scripts/pack-onnxruntime-apple.sh dist
+      - name: Compare with Package.swift
+        run: |
+          for zip in dist/*.zip; do
+            sum="$(sha256sum "$zip" | cut -d ' ' -f 1)"
+            grep -A1 "/$(basename "$zip")\"" Package.swift | grep -q "checksum: \"$sum\"" ||
+              { echo "Package.swift does not have $sum for $zip"; exit 1; }
+          done
+      - name: Publish
+        run: |
+          tag="$(grep -o 'onnxruntime-[0-9.]*[0-9]' Package.swift | sort -u)"
+          # Fails if the release exists. Its files must never change, because apps already use them.
+          gh release create "$tag" dist/*.zip --target "$GITHUB_SHA" --latest=false --title "ONNX Runtime ${tag#*-} for the Swift package" \
+            --notes "Microsoft's builds for Mac and iPhone, repacked by [a script](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/scripts/pack-onnxruntime-apple.sh). Swift Package Manager downloads them by itself. This is not a WakeDog app."

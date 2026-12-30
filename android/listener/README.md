@@ -2,6 +2,9 @@
 
 Runs your code when somebody says your wake word. It listens on the device, without the internet or an account.
 
+> [!NOTE]
+> The package is not published yet. Until then, its name below does not work.
+
 ```kotlin
 dependencies {
     implementation("io.github.icodepoet:wakedog:0.2.0")

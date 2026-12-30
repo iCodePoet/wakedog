@@ -24,6 +24,7 @@
   <a href="#get-started">Get started</a> ·
   <a href="#built-on-openwakeword">Built on openWakeWord</a> ·
   <a href="#make-your-own-word">Make your own word</a> ·
+  <a href="#use-it-in-your-own-app">Use it in your app</a> ·
   <a href="https://github.com/iCodePoet/wakedog-models">Shared words</a> ·
   <a href="#questions-and-answers">Questions</a> ·
   <a href="https://icodepoet.github.io/wakedog/">Website</a>
@@ -118,15 +119,40 @@ Copy the `.onnx` file from `output/` to your phone or computer and import it in 
 
 Made a word that works for you? [Share it](https://github.com/iCodePoet/wakedog-models/blob/main/CONTRIBUTING.md) with a pull request, which you can send from the browser.
 
+## Use it in your own app
+
+WakeDog's detection is also a library, so your app can do something when somebody says a word. You give it a word model and a few lines of code, and it takes care of the microphone:
+
+```kotlin
+val listener = WakeWordListener(context, WakeWord.fromAsset(context, "my_word.onnx")) { detection ->
+    // Your code goes here.
+}
+listener.start()
+```
+
+| For | Language | Package | Guide | Example |
+| --- | --- | --- | --- | --- |
+| **Android** | Kotlin | Gradle: `io.github.icodepoet:wakedog` | [Guide](android/listener/README.md) | [examples/android](examples/android) |
+| **iOS and macOS** | Swift | Swift package: this repository | [Guide](apple/README.md#use-it-in-your-app) | [examples/apple](examples/apple) |
+| **Windows and Linux** | C# | NuGet: `WakeDog` | [Guide](dotnet/README.md) | [examples/dotnet](examples/dotnet) |
+| **Any language** on macOS, Windows and Linux | | The command `wakedog listen`, which prints every detection | [macOS](macos/README.md#in-a-terminal-and-in-scripts), [Windows](windows/README.md#in-a-terminal-and-in-scripts), [Linux](linux/README.md#in-a-terminal) | |
+
+Every library also has a `WakeWordDetector`, which takes audio that your app already has and leaves the microphone to you.
+
+> [!NOTE]
+> The packages are not published yet. Until then, the package names above do not work.
+
+The libraries are free for commercial use too, under the Apache License 2.0. They contain no words, and every word model has its own license. Those you train yourself allow commercial use, and [openWakeWord's ready-made ones](#license) do not.
+
 ## Questions and answers
 
 **Does it work offline?** Yes. You need the internet once, to download a wake word. After that, detection runs without a connection, an account or an access key.
 
 **Which custom wake words can I make?** Any English or Korean phrase. Two words, or at least three syllables, work better than a short single word.
 
-**Does it start a voice assistant?** Not yet. It shows a notification when it hears the word. On Linux, [`wakedog listen`](linux/README.md#in-a-terminal) prints every detection, so a script can react to it.
+**Does it start a voice assistant?** Not yet. The app shows a notification when it hears the word. To do something else, [use the library or the command](#use-it-in-your-own-app).
 
-**Can I use the detection in my own app?** The engines are separate from the apps, in [Kotlin](android/engine), [Swift](apple/Sources/WakeDogCore) and [C#](dotnet/WakeDog.Core). They are not published as packages, so you would copy the source. They include the two models that every word needs. Check the license of each word you use, since the ready-made ones are for non-commercial use only.
+**Can I use the detection in my own app?** Yes, also in a commercial one. See [Use it in your own app](#use-it-in-your-own-app).
 
 **Is it an alternative to Porcupine?** For personal projects on the platforms above, it can be. The website [compares WakeDog with Porcupine, openWakeWord, sherpa-onnx and microWakeWord](https://icodepoet.github.io/wakedog/compare/), and says when another one fits better.
 
@@ -134,13 +160,14 @@ Made a word that works for you? [Share it](https://github.com/iCodePoet/wakedog-
 
 | Folder | Contents |
 | --- | --- |
-| [`android/`](android/) | The Android app and the detection engine, with build and release instructions |
+| [`android/`](android/) | The Android app and the library for Kotlin, with build and release instructions |
 | [`macos/`](macos/) | The Mac app, with build instructions |
 | [`ios/`](ios/) | The iPhone app, with build instructions |
-| [`apple/`](apple/) | The same detection engine in Swift, and the screens that the Mac and iPhone apps share |
+| [`apple/`](apple/) | The library for Swift, and the screens that the Mac and iPhone apps share |
 | [`windows/`](windows/) | The Windows app, with build instructions |
 | [`linux/`](linux/) | The Linux app and command, with build instructions |
-| [`dotnet/`](dotnet/) | The same detection engine in C#, shared by the Windows and Linux apps |
+| [`dotnet/`](dotnet/) | The library for C#, and what the Windows and Linux apps share |
+| [`examples/`](examples/) | A small app for each library |
 | [`training/`](training/) | The tool that builds a model from a word you type |
 | [`spec/`](spec/) | The model and settings formats, model catalog and reference test scores shared by every platform |
 | [`site/`](site/) | The [website](https://icodepoet.github.io/wakedog/) |

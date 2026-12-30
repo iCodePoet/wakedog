@@ -1,0 +1,111 @@
+name: Publish the libraries
+
+# Publishes the version in VERSION to Maven Central and NuGet. Start it by hand on the tag of that version.
+# See docs/releasing.md. Neither place lets anyone change or delete a version afterwards.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish for real. Without this, everything is built and checked, and nothing leaves GitHub.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-libraries
+
+env:
+  WAKEDOG_MODELS_DIR: ${{ github.workspace }}/.models
+
+jobs:
+  check:
+    name: Version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that this is the tag of the version
+        if: inputs.publish
+        run: |
+          [ "$GITHUB_REF" = "refs/tags/v$(cat VERSION)" ] || { echo "Start this on the tag v$(cat VERSION), not on $GITHUB_REF"; exit 1; }
+      - name: Check that the Swift package can get ONNX Runtime
+        run: |
+          grep -o 'https://[^"]*\.zip' Package.swift | while read -r url; do
+            curl --fail --silent --show-error --location --output library.zip "$url"
+            sum="$(sha256sum library.zip | cut -d ' ' -f 1)"
+            grep -A1 -F "$url" Package.swift | grep -q "$sum" || { echo "$url has another SHA-256: $sum"; exit 1; }
+          done
+
+  maven:
+    name: Maven Central
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ inputs.publish && 'publish' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Get the models for the tests
+        run: scripts/fetch-models.sh
+      - name: Test
+        working-directory: android
+        run: ./gradlew :engine:test :listener:lintRelease
+      - name: Check the packages
+        run: android/check-packages.sh
+      - name: Publish
+        if: inputs.publish
+        working-directory: android
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          [ -n "$ORG_GRADLE_PROJECT_signingInMemoryKey" ] || { echo "The secret SIGNING_KEY is missing"; exit 1; }
+          ./gradlew :engine:publishToMavenCentral :listener:publishToMavenCentral
+
+  nuget:
+    name: NuGet
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: ${{ inputs.publish && 'publish' || '' }}
+    permissions:
+      contents: read
+      id-token: write # NuGet recognizes this workflow by it, so there is no key to keep.
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Get what the tests need
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends pulseaudio pulseaudio-utils libasound2t64
+          scripts/fetch-models.sh
+          scripts/fetch-onnxruntime-windows.sh
+      - name: Test and check the packages
+        run: |
+          (cd dotnet && dotnet test WakeDog.Tests)
+          dotnet/check-packages.sh
+      - name: Sign in to NuGet
+        id: login
+        if: inputs.publish
+        uses: NuGet/login@v1
+        with:
+          user: iCodePoet
+      - name: Publish
+        if: inputs.publish
+        env:
+          KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          # WakeDog needs WakeDog.Core, so that one goes first.
+          for name in WakeDog.Core WakeDog; do
+            dotnet nuget push "dotnet/dist/$name.$(cat VERSION).nupkg" --api-key "$KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          done

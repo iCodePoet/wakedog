@@ -71,4 +71,4 @@ You can train a model for any English or Korean phrase. Two words, or at least t
 
 ### Can I use it in my own app?
 
-The detection engines are separate from the apps: plain Kotlin in [`android/engine`]({{ site.repo }}/tree/main/android/engine), Swift in [`apple/Sources/WakeDogCore`]({{ site.repo }}/tree/main/apple/Sources/WakeDogCore) and C# in [`dotnet/WakeDog.Core`]({{ site.repo }}/tree/main/dotnet/WakeDog.Core). They are not published as packages, so you would copy the source. If you want a different kind of engine, see the [comparison]({{ '/compare/' | relative_url }}).
+Yes, also in a commercial one. There are libraries for Android (Kotlin), iOS and macOS (Swift), and Windows and Linux (C#), and a command that prints every detection for scripts in any language. See [Use it in your own app]({{ site.repo }}#use-it-in-your-own-app). If you want a different kind of engine, see the [comparison]({{ '/compare/' | relative_url }}).
