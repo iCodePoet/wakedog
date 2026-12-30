@@ -17,10 +17,11 @@
   <a href="#get-started">Get started</a> ·
   <a href="#built-on-openwakeword">Built on openWakeWord</a> ·
   <a href="#make-your-own-word">Make your own word</a> ·
-  <a href="#contributing">Contribute</a>
+  <a href="#questions-and-answers">Questions</a> ·
+  <a href="https://icodepoet.github.io/wakedog/">Website</a>
 </p>
 
-WakeDog waits for a word, the way "Hey Siri" or "Alexa" does, except that you choose the word. Use a ready-made one, or type your own and train a model for it. Audio never leaves the device, and the internet is only used to download models.
+WakeDog is free, open source and offline wake word detection. It waits for a word, the way "Hey Siri" or "Alexa" does, except that you choose the word. Use a ready-made one, or type your own and train a model for it. Audio never leaves the device, and the internet is only used to download models.
 
 The detection comes from [openWakeWord](https://github.com/dscripka/openWakeWord), a Python framework by [David Scripka](https://github.com/dscripka). WakeDog rewrites that part for each platform and puts an app around it, so you can use openWakeWord models without Python.
 
@@ -100,6 +101,18 @@ python -m wakedog_train "hey claude" --language en
 
 Copy the `.onnx` file from `output/` to your phone or computer and import it in the app. The [training guide](training/README.md) covers Korean words, download size, training time and test results.
 
+## Questions and answers
+
+**Does it work offline?** Yes. You need the internet once, to download a wake word. After that, detection runs without a connection, an account or an access key.
+
+**Which custom wake words can I make?** Any English or Korean phrase. Two words, or at least three syllables, work better than a short single word.
+
+**Does it start a voice assistant?** Not yet. It shows a notification when it hears the word. On Linux, [`wakedog listen`](linux/README.md#in-a-terminal) prints every detection, so a script can react to it.
+
+**Can I use the detection in my own app?** The engines are separate from the apps, in [Kotlin](android/engine), [Swift](macos/Sources/WakeDogCore) and [C#](dotnet/WakeDog.Core). They are not published as packages, so you would copy the source. The models are for non-commercial use only.
+
+**Is it an alternative to Porcupine?** For personal projects on the platforms above, it can be. The website [compares WakeDog with Porcupine, openWakeWord, sherpa-onnx and microWakeWord](https://icodepoet.github.io/wakedog/compare/), and says when another one fits better.
+
 ## What's in this repository
 
 | Folder | Contents |
@@ -111,6 +124,7 @@ Copy the `.onnx` file from `output/` to your phone or computer and import it in 
 | [`dotnet/`](dotnet/) | The same detection engine in C#, shared by the Windows and Linux apps |
 | [`training/`](training/) | The tool that builds a model from a word you type |
 | [`spec/`](spec/) | The model and settings formats, model catalog and reference test scores shared by every platform |
+| [`site/`](site/) | The [website](https://icodepoet.github.io/wakedog/) |
 | [`assets/mascot/`](assets/mascot/) | The WakeDog mascot and icons |
 
 ## Contributing
