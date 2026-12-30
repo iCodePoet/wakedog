@@ -56,6 +56,21 @@ A JSON file that goes with the model. The training tool must produce both the `.
 - `file.url`, `language`, `license`, `attribution` and `source` are optional. For a model you trained yourself, take the licenses of the speech synthesizer and the training data into account when you fill in `license`.
 - Ignore unknown fields. Raise `schemaVersion` only for changes that alter the meaning, and reject unknown versions.
 
+## List of shared models
+
+People share models in [WakeDog models](https://github.com/iCodePoet/wakedog-models). Its list, at `https://raw.githubusercontent.com/iCodePoet/wakedog-models/main/index.json`, is updated automatically:
+
+```json
+{ "schemaVersion": 1, "words": [ … ] }
+```
+
+Every entry in `words` is a manifest with `file.url`, `language`, `license` and `attribution` filled in, plus `quality` with the test results. [Its README](https://github.com/iCodePoet/wakedog-models#for-developers) describes `quality`. Because others wrote these models, an app has to:
+
+- skip entries it can't read instead of rejecting the whole list
+- show who made the model, its license and its results before downloading it
+- accept only `https` addresses, stop at `sizeBytes`, and compare the SHA-256
+- check the model as it does an imported file before using it
+
 ## Settings file
 
 ```json

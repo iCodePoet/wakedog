@@ -15,6 +15,8 @@ Include your phone or computer model, Android, macOS, Windows or Linux version, 
 
 ## Models and data
 
+To share a wake word, add it to [WakeDog models](https://github.com/iCodePoet/wakedog-models/blob/main/CONTRIBUTING.md) instead of this repository.
+
 Don't add model files or recordings to the repository unless their license clearly allows it. The openWakeWord models are for non-commercial use only and must stay out of the repository and the app packages.
 
 By contributing, you agree that your contribution is licensed under the [Apache License 2.0](LICENSE).

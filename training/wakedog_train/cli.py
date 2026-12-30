@@ -210,4 +210,5 @@ Done: {path} ({report['minutes']} minutes)
   similar phrases          {report['similarPhraseFalseRate']:.1%} triggered it by mistake
   real people talking      {speech['count']} false alarms in {speech['hours']} hours
   noise and music          {noise['count']} false alarms in {noise['hours']} hours
-This says nothing about your own voice and microphone yet. Try it on your phone."""
+This says nothing about your own voice and microphone yet. Try it on your phone.
+If it works well, share it: https://github.com/iCodePoet/wakedog-models/blob/main/CONTRIBUTING.md"""

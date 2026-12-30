@@ -17,6 +17,7 @@
   <a href="#get-started">Get started</a> ·
   <a href="#built-on-openwakeword">Built on openWakeWord</a> ·
   <a href="#make-your-own-word">Make your own word</a> ·
+  <a href="https://github.com/iCodePoet/wakedog-models">Shared words</a> ·
   <a href="#questions-and-answers">Questions</a> ·
   <a href="https://icodepoet.github.io/wakedog/">Website</a>
 </p>
@@ -101,6 +102,12 @@ python -m wakedog_train "hey claude" --language en
 
 Copy the `.onnx` file from `output/` to your phone or computer and import it in the app. The [training guide](training/README.md) covers Korean words, download size, training time and test results.
 
+## Use words that others made
+
+[**WakeDog models**](https://github.com/iCodePoet/wakedog-models) is a collection of wake words that people trained and shared, such as "헤이 클로드". Its table shows how well each one did in the same test, so you can decide which to try. For now, download the `.onnx` file there and import it in the app.
+
+Made a word that works for you? [Share it](https://github.com/iCodePoet/wakedog-models/blob/main/CONTRIBUTING.md) with a pull request, which you can send from the browser.
+
 ## Questions and answers
 
 **Does it work offline?** Yes. You need the internet once, to download a wake word. After that, detection runs without a connection, an account or an access key.
@@ -135,4 +142,5 @@ Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Re
 
 - **Code**: this repository is under the [Apache License 2.0](LICENSE), the same license as openWakeWord's code. See [NOTICE](NOTICE) for credits.
 - **openWakeWord's models**: **CC BY-NC-SA 4.0 (non-commercial use only)**. They are not included in this repository or in the apps. The apps show their license first, then download them from where openWakeWord publishes them.
+- **Shared words**: each model in [WakeDog models](https://github.com/iCodePoet/wakedog-models) has its own license, shown in its table.
 - **Your own words**: every word, including one you train yourself, also needs the two shared openWakeWord models, so treat them as non-commercial too. See [Model licenses](spec/README.md#model-licenses).

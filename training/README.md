@@ -55,6 +55,10 @@ python -m wakedog_train.score output/hey_claude.onnx my_voice.wav
 | `<id>.json` | The manifest described in the [shared spec](../spec/README.md). The app does not read it yet, so set the recommended threshold (`recommendedThreshold`) in the app yourself |
 | `<id>.report.json` | Test results |
 
+## Sharing your model
+
+If the word works for you, others may want it too. Add it to [WakeDog models](https://github.com/iCodePoet/wakedog-models), the shared collection. Its [guide](https://github.com/iCodePoet/wakedog-models/blob/main/CONTRIBUTING.md) explains which files to send. Every model there is measured again with the same test, so your report file is not needed.
+
 ## Test results
 
 Made with the default settings. The voices, speech and noise in this table were not used in training.
