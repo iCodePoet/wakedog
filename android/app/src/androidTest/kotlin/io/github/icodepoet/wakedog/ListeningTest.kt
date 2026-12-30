@@ -1,8 +1,10 @@
 package io.github.icodepoet.wakedog
 
 import android.Manifest
+import android.app.Notification
 import android.app.NotificationManager
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
@@ -22,12 +24,14 @@ import io.github.icodepoet.wakedog.listen.AudioSource
 import io.github.icodepoet.wakedog.listen.ListeningPhase
 import io.github.icodepoet.wakedog.listen.ListeningService
 import io.github.icodepoet.wakedog.listen.MicrophoneSource
+import io.github.icodepoet.wakedog.listen.Notifications
 import io.github.icodepoet.wakedog.spec.WordSetting
 import io.github.icodepoet.wakedog.ui.MainActivity
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -37,6 +41,7 @@ import org.junit.runner.RunWith
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.Locale
 
 /**
  * Runs the whole app with the real models, downloaded the way a user would. A recording takes the
@@ -154,6 +159,56 @@ class ListeningTest {
         runBlocking { app.models.delete(word.id) }
     }
 
+    @Test
+    fun changesTheLanguageWhileListening() {
+        app.audioSource = { Recording("weather_synth.wav") }
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { ListeningService.start(it) }
+            waitUntil("listening") { app.monitor.state.value.phase == ListeningPhase.LISTENING }
+
+            // On Android 13 and later, downloadHeyJarvis() already chose English.
+            val before = AppLanguage.choice(app)
+            tap(before?.let(AppLanguage::name) ?: app.getString(R.string.language_device))
+            waitUntil("the languages are listed") { find("한국어") != null }
+            screenshot("4-languages")
+            tap("한국어")
+            waitUntil("the screen is in Korean") { find("언어 (Language)") != null }
+            screenshot("5-korean")
+            assertEquals("ko", AppLanguage.choice(app))
+            waitUntil("the notification is in Korean") { listeningNotification() == "웨이크워드를 듣는 중" }
+            assertEquals(ListeningPhase.LISTENING, app.monitor.state.value.phase)
+
+            scenario.onActivity { AppLanguage.choose(it, null) }
+            waitUntil("the screen is in the device's language") { find("언어 (Language)") == null && find("Language") != null }
+            assertEquals(null, AppLanguage.choice(app))
+            waitUntil("the notification is too") { listeningNotification() == "Listening for wake words" }
+        }
+    }
+
+    private fun listeningNotification(): String? = app.getSystemService(NotificationManager::class.java)
+        .activeNotifications.find { it.id == Notifications.LISTENING_ID }
+        ?.notification?.extras?.getString(Notification.EXTRA_TITLE)
+
+    private fun tap(text: String) {
+        val bounds = scrollTo(text)
+        shell("input tap ${bounds.centerX()} ${bounds.centerY()}")
+    }
+
+    @Test
+    fun listsEveryTranslation() {
+        fun start(language: Locale) =
+            app.createConfigurationContext(Configuration().apply { setLocale(language) }).getString(R.string.start)
+        val listed = AppLanguage.all(app).map { Locale.forLanguageTag(it).language }
+        // Libraries bring many languages that the app itself is not translated to.
+        for (tag in app.assets.locales) {
+            val language = Locale.forLanguageTag(tag)
+            if (start(language) != start(Locale.ENGLISH)) {
+                assertTrue("$tag is missing in locales_config.xml", language.language in listed)
+            }
+        }
+        for (tag in listed - "en") assertNotEquals(tag, start(Locale.ENGLISH), start(Locale.forLanguageTag(tag)))
+    }
+
     private fun showSharedWords() {
         val button = app.getString(R.string.shared_show)
         repeat(NETWORK_TRIES) {
@@ -161,6 +216,8 @@ class ListeningTest {
             shell("input tap ${bounds.centerX()} ${bounds.centerY()}")
             SystemClock.sleep(1000)
             waitUntil("the list arrived") { find(app.getString(R.string.shared_loading)) == null }
+            // If it failed, the button comes back, but not at the very same moment.
+            SystemClock.sleep(1000)
             if (find(button) == null) return
             screenshot("no-list")
             SystemClock.sleep(NETWORK_PAUSE_MS)
@@ -185,16 +242,29 @@ class ListeningTest {
     private fun scrollTo(text: String): Rect {
         val screen = app.resources.displayMetrics
         val middle = screen.widthPixels / 2
+        var last = Rect()
         repeat(12) {
+            closeErrorDialog()
             val bounds = Rect()
             find(text)?.getBoundsInScreen(bounds)
-            // Not at the very bottom, where the system's navigation bar is.
-            if (!bounds.isEmpty && bounds.bottom < screen.heightPixels * 0.85) return bounds
+            // Not at the very bottom, where the system's navigation bar is, unless the page ends there.
+            if (!bounds.isEmpty && (bounds.bottom < screen.heightPixels * 0.85 || bounds == last)) return bounds
+            last = bounds
             shell("input swipe $middle ${screen.heightPixels * 7 / 10} $middle ${screen.heightPixels * 4 / 10} 300")
             SystemClock.sleep(1000)
         }
         screenshot("not-found")
-        throw AssertionError("There is no \"$text\" on the screen")
+        val front = instrumentation.uiAutomation.rootInActiveWindow?.packageName
+        throw AssertionError("There is no \"$text\" on the screen, which shows $front")
+    }
+
+    /** On a slow emulator, Android can say on top of the app that its home screen is not responding. */
+    private fun closeErrorDialog() {
+        if (find("responding") == null) return
+        val bounds = Rect()
+        find("Close app")?.getBoundsInScreen(bounds) ?: return
+        shell("input tap ${bounds.centerX()} ${bounds.centerY()}")
+        SystemClock.sleep(1000)
     }
 
     /** Compose does not support the system's own search by text, so this looks at every item on the screen. */

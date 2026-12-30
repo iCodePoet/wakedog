@@ -28,6 +28,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
@@ -57,11 +59,13 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.icodepoet.wakedog.AppLanguage
 import io.github.icodepoet.wakedog.R
 import io.github.icodepoet.wakedog.listen.Detection
 import io.github.icodepoet.wakedog.listen.ListeningPhase
@@ -78,7 +82,7 @@ import java.util.Date
 private const val HIGHLIGHT_MS = 3_000L
 
 @Composable
-fun MainScreen(viewModel: MainViewModel) {
+fun MainScreen(viewModel: MainViewModel, onLanguage: (String?) -> Unit) {
     val context = LocalContext.current
     val listening by viewModel.listening.collectAsStateWithLifecycle()
     val detections by viewModel.detections.collectAsStateWithLifecycle()
@@ -203,6 +207,7 @@ fun MainScreen(viewModel: MainViewModel) {
                 items(detections, key = { "detection-${it.number}" }) { DetectionRow(it) }
 
                 item { BatteryHint() }
+                item { LanguageRow(onLanguage) }
                 item { Spacer(Modifier.height(24.dp)) }
             }
         }
@@ -477,6 +482,39 @@ private fun BatteryHint() {
                 }
             },
         ) { Text(stringResource(R.string.battery_settings)) }
+    }
+}
+
+@Composable
+private fun LanguageRow(onChoose: (String?) -> Unit) {
+    val context = LocalContext.current
+    // The screen starts again when the language changes, so these cannot get old.
+    val choice = remember { AppLanguage.choice(context) }
+    val languages = remember { listOf(null) + AppLanguage.all(context) }
+    val device = stringResource(R.string.language_device)
+    var open by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.language), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+        Box {
+            OutlinedButton(onClick = { open = true }) { Text(choice?.let(AppLanguage::name) ?: device) }
+            DropdownMenu(open, onDismissRequest = { open = false }) {
+                for (language in languages) {
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                language?.let(AppLanguage::name) ?: device,
+                                fontWeight = if (language == choice) FontWeight.Bold else null,
+                            )
+                        },
+                        onClick = {
+                            open = false
+                            if (language != choice) onChoose(language)
+                        },
+                        modifier = Modifier.semantics { selected = language == choice },
+                    )
+                }
+            }
+        }
     }
 }
 

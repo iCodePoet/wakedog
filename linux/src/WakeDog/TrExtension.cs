@@ -1,7 +1,9 @@
+using Avalonia.Data;
+
 namespace WakeDog;
 
-/// <summary>A text in XAML: <c>{local:Tr start}</c>.</summary>
+/// <summary>A text in XAML that changes with the language: <c>{local:Tr start}</c>.</summary>
 public sealed class TrExtension(string key)
 {
-    public string ProvideValue() => Text.Get(key);
+    public BindingBase ProvideValue() => new ReflectionBinding($"[{key}]") { Source = TextSource.Current, Mode = BindingMode.OneWay };
 }

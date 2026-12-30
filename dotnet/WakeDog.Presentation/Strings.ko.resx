@@ -4,6 +4,9 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="language_name"><value>한국어</value></data>
+  <data name="language"><value>언어 (Language)</value></data>
+  <data name="language_system"><value>시스템 언어</value></data>
   <data name="open"><value>WakeDog 열기</value></data>
   <data name="quit"><value>WakeDog 종료</value></data>
   <data name="start"><value>듣기 시작</value></data>
@@ -82,10 +85,12 @@
   wakedog download 단어       라이선스를 보여 준 뒤 단어를 내려받습니다 (--accept-license: 묻지 않고 동의)
   wakedog import 파일.onnx    openWakeWord 단어 모델을 추가합니다
   wakedog set 단어 값         on, off 또는 감지할 점수(0.05~0.95, 낮을수록 민감)
-  wakedog delete 단어         단어를 삭제합니다</value></data>
+  wakedog delete 단어         단어를 삭제합니다
+  wakedog language [코드]     이 문구에 쓸 수 있는 언어를 보거나 하나를 고릅니다 (“system”은 시스템 언어)</value></data>
   <data name="cli_in_use" xml:space="preserve"><value>WakeDog이 이미 열려 있습니다. 그 창에서 바꾸거나 먼저 종료해 주세요.</value></data>
   <data name="cli_shared_hint" xml:space="preserve"><value>추가하려면 “wakedog download 단어”를 실행하세요.</value></data>
   <data name="cli_unknown_word" xml:space="preserve"><value>“{0}” 단어를 찾지 못했습니다. “wakedog words”로 확인하세요.</value></data>
+  <data name="cli_unknown_language" xml:space="preserve"><value>“{0}” 언어가 없습니다. “wakedog language”로 확인하세요.</value></data>
   <data name="cli_no_words" xml:space="preserve"><value>켜져 있는 웨이크워드가 없습니다. 예: wakedog download hey_jarvis</value></data>
   <data name="cli_listening" xml:space="preserve"><value>{0} 마이크로 듣는 중: {1}</value></data>
   <data name="cli_installed" xml:space="preserve"><value>설치됨:</value></data>

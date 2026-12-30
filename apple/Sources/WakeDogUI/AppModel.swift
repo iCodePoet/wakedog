@@ -285,8 +285,3 @@ extension AppModel.Phase {
         }
     }
 }
-
-/// A translated text from the app's Localizable.strings, which is in apple/Resources.
-public func L(_ key: String, _ values: CVarArg...) -> String {
-    String(format: NSLocalizedString(key, comment: ""), locale: .current, arguments: values)
-}

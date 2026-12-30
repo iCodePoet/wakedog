@@ -6,6 +6,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using WakeDog.Core;
 using WakeDog.Tests;
 
@@ -36,6 +37,7 @@ public sealed class AppTests : IDisposable
     {
         _model?.Dispose();
         _folder.Dispose();
+        Text.Language = null;
     }
 
     private (AppModel, MainWindow) Open(RecordingSource source, params string[] installed)
@@ -229,6 +231,53 @@ public sealed class AppTests : IDisposable
         Assert.Equal("“hey jarvis” 감지", model.Title);
         Screenshot(window, "detected-ko");
     }
+
+    [AvaloniaFact]
+    public async Task ChangesTheLanguageWhileListening()
+    {
+        var (model, window) = Open(new RecordingSource("hey_jarvis_synth.wav"), "hey_jarvis");
+        model.Start();
+        await WaitUntil("a word was heard", () => model.Detections.Count > 0);
+
+        var box = window.FindControl<ComboBox>("LanguageBox")!;
+        Assert.Equal(["System language", "English", "한국어"], model.Languages.Select(item => item.Name));
+        Assert.Same(model.Languages[0], box.SelectedItem);
+        box.SelectedItem = model.Languages.Single(item => item.Code == "ko");
+        Dispatcher.UIThread.RunJobs();
+        var texts = Texts(window);
+        Assert.Contains("중지", texts);
+        Assert.Contains("언어 (Language)", texts);
+        Assert.Contains("한국어", texts);
+        Assert.DoesNotContain("Stop", texts);
+        Assert.True(model.IsListening);
+        window.FindControl<ScrollViewer>("Page")!.ScrollToEnd();
+        Screenshot(window, "language-ko");
+
+        // The next start uses it too, whatever the system's language is.
+        model.Dispose();
+        window.Close();
+        Text.Language = null;
+        (model, window) = Open(new RecordingSource("weather_synth.wav"));
+        Assert.Contains("듣기 시작", Texts(window));
+
+        model.Language = model.Languages[0];
+        Dispatcher.UIThread.RunJobs();
+        Assert.Contains("Start listening", Texts(window));
+        Assert.Same(model.Languages[0], window.FindControl<ComboBox>("LanguageBox")!.SelectedItem);
+        Assert.Contains("System language", Texts(window));
+
+        static List<string?> Texts(Window window) =>
+            [.. window.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text)];
+    }
+
+    [Theory]
+    [InlineData("ko_KR.UTF-8", "ko")]
+    [InlineData("ko", "ko")]
+    [InlineData("en_GB@euro", "en")]
+    [InlineData("kok_IN", null)]
+    [InlineData("C.UTF-8", null)]
+    [InlineData(null, null)]
+    public void FindsTheSystemLanguage(string? locale, string? language) => Assert.Equal(language, SystemLanguage.Find(locale));
 
     [Fact]
     public void OnlyOneCanChangeTheFolder()

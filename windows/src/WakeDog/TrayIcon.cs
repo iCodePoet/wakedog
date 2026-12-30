@@ -11,8 +11,10 @@ internal sealed class TrayIcon : IDisposable
     private readonly Icon _listening = Load("WakeDog.ico");
     private readonly Icon _idle = Load("Idle.ico");
     private readonly ToolStripMenuItem _status = new() { Enabled = false };
-    private readonly ToolStripMenuItem _start = new(Text.Get("start"));
-    private readonly ToolStripMenuItem _stop = new(Text.Get("stop"));
+    private readonly ToolStripMenuItem _start = new();
+    private readonly ToolStripMenuItem _stop = new();
+    private readonly ToolStripMenuItem _open = new();
+    private readonly ToolStripMenuItem _quit = new();
     private readonly NotifyIcon _icon;
     private bool _explained;
 
@@ -21,12 +23,10 @@ internal sealed class TrayIcon : IDisposable
         _model = model;
         _start.Click += (_, _) => model.Start();
         _stop.Click += (_, _) => model.Stop();
+        _open.Click += (_, _) => open();
+        _quit.Click += (_, _) => quit();
         var menu = new ContextMenuStrip();
-        menu.Items.AddRange([
-            _status, _start, _stop, new ToolStripSeparator(),
-            new ToolStripMenuItem(Text.Get("open"), null, (_, _) => open()),
-            new ToolStripMenuItem(Text.Get("quit"), null, (_, _) => quit()),
-        ]);
+        menu.Items.AddRange([_status, _start, _stop, new ToolStripSeparator(), _open, _quit]);
         _icon = new NotifyIcon { ContextMenuStrip = menu };
         _icon.MouseClick += (_, click) => { if (click.Button == MouseButtons.Left) open(); };
         _icon.BalloonTipClicked += (_, _) => open();
@@ -44,7 +44,8 @@ internal sealed class TrayIcon : IDisposable
 
     private void OnModelChanged(object? sender, PropertyChangedEventArgs change)
     {
-        if (change.PropertyName is nameof(AppModel.Phase) or nameof(AppModel.CanStart)) Refresh();
+        // Without a name, everything changed, such as the language.
+        if (change.PropertyName is null or nameof(AppModel.Phase) or nameof(AppModel.CanStart)) Refresh();
     }
 
     private void Refresh()
@@ -52,6 +53,10 @@ internal sealed class TrayIcon : IDisposable
         _icon.Icon = _model.IsListening ? _listening : _idle;
         _icon.Text = $"WakeDog · {_model.PhaseTitle}";
         _status.Text = _model.PhaseTitle;
+        _start.Text = Text.Get("start");
+        _stop.Text = Text.Get("stop");
+        _open.Text = Text.Get("open");
+        _quit.Text = Text.Get("quit");
         _start.Visible = _model.IsStopped;
         _start.Enabled = _model.CanStart;
         _stop.Visible = _model.IsRunning;

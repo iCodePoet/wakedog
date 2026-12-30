@@ -60,5 +60,32 @@ final class AppFlowTests: XCTestCase {
 
         app.buttons["Stop"].tap()
         XCTAssertTrue(app.staticTexts["Not listening"].waitForExistence(timeout: 10))
+
+        choose("한국어", from: "Language")
+        XCTAssertTrue(picker("언어 (Language)").waitForExistence(timeout: 10))
+        keepScreenshot("5-language")
+        // The choice wins over the device's language, here the one in launchArguments, also after a restart.
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["듣기 시작"].waitForExistence(timeout: 20))
+        keepScreenshot("6-korean")
+        choose("시스템 언어", from: "언어 (Language)")
+        XCTAssertTrue(picker("Language").waitForExistence(timeout: 10))
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["Start listening"].waitForExistence(timeout: 20))
+    }
+
+    private func picker(_ title: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+    }
+
+    private func choose(_ language: String, from title: String) {
+        let picker = picker(title)
+        for _ in 0 ..< 8 where !(picker.exists && picker.isHittable) { app.swipeUp() }
+        picker.tap()
+        let item = app.buttons[language].firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 10), "\(language) is not listed")
+        item.tap()
     }
 }

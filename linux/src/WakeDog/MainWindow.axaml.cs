@@ -16,7 +16,8 @@ public sealed partial class MainWindow : Window
         set
         {
             field = value;
-            BackgroundHint.Text = Text.Get(value ? "background_hint_linux" : "background_hint_no_tray");
+            TrayHint.IsVisible = value;
+            NoTrayHint.IsVisible = !value;
         }
     }
 
@@ -34,6 +35,7 @@ public sealed partial class MainWindow : Window
         HasTray = false;
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
+        LanguageBox.AddHandler(PointerWheelChangedEvent, OnLanguageWheel, RoutingStrategies.Tunnel);
     }
 
     /// <summary>Shows the window, also when it was hidden or minimized.</summary>
@@ -85,6 +87,15 @@ public sealed partial class MainWindow : Window
             FileTypeFilter = [new FilePickerFileType(Text.Get("import_filter")) { Patterns = ["*.onnx"] }],
         });
         if (files.FirstOrDefault()?.TryGetLocalPath() is { } path) await _model.ImportAsync(path);
+    }
+
+    /// <summary>Scrolls the page. Without this, the wheel would change the language after the user chose one.</summary>
+    private void OnLanguageWheel(object? sender, PointerWheelEventArgs e)
+    {
+        if (LanguageBox.IsDropDownOpen) return;
+        e.Handled = true;
+        if (e.Delta.Y > 0) Page.LineUp();
+        else if (e.Delta.Y < 0) Page.LineDown();
     }
 
     private static string? DroppedModel(DragEventArgs e) => e.DataTransfer.TryGetFiles()?

@@ -17,17 +17,26 @@ import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import io.github.icodepoet.wakedog.AppLanguage
 import io.github.icodepoet.wakedog.R
 import io.github.icodepoet.wakedog.ui.MainActivity
 
 class Notifications(private val context: Context) {
+    private val texts: Context get() = AppLanguage.wrap(context)
+
     init {
+        createChannels()
+    }
+
+    /** Android shows the names of the channels in its settings. Doing this again only changes the names. */
+    fun createChannels() {
+        val texts = texts
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(LISTENING, context.getString(R.string.channel_listening), NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(LISTENING, texts.getString(R.string.channel_listening), NotificationManager.IMPORTANCE_LOW),
         )
         manager.createNotificationChannel(
-            NotificationChannel(DETECTED, context.getString(R.string.channel_detected), NotificationManager.IMPORTANCE_HIGH)
+            NotificationChannel(DETECTED, texts.getString(R.string.channel_detected), NotificationManager.IMPORTANCE_HIGH)
                 // vibrate() below does it, so that it also works without the notification permission.
                 .apply {
                     enableVibration(false)
@@ -36,15 +45,16 @@ class Notifications(private val context: Context) {
         )
     }
 
-    fun listening(words: String): Notification = NotificationCompat.Builder(context, LISTENING)
+    /** @param words What it listens for, or null while it starts. */
+    fun listening(words: String?): Notification = NotificationCompat.Builder(context, LISTENING)
         .setSmallIcon(R.drawable.ic_notification)
-        .setContentTitle(context.getString(R.string.notification_listening))
-        .setContentText(words)
+        .setContentTitle(texts.getString(R.string.notification_listening))
+        .setContentText(words ?: texts.getString(R.string.phase_starting))
         .setOngoing(true)
         .setSilent(true)
         .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
         .setContentIntent(openApp())
-        .addAction(0, context.getString(R.string.stop), stopService())
+        .addAction(0, texts.getString(R.string.stop), stopService())
         .build()
 
     fun showDetection(detection: Detection) {
@@ -53,10 +63,11 @@ class Notifications(private val context: Context) {
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
         if (!allowed) return
+        val texts = texts
         val notification = NotificationCompat.Builder(context, DETECTED)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.notification_detected, detection.displayName))
-            .setContentText(context.getString(R.string.notification_score, detection.score))
+            .setContentTitle(texts.getString(R.string.notification_detected, detection.displayName))
+            .setContentText(texts.getString(R.string.notification_score, detection.score))
             .setWhen(detection.timeMillis)
             .setShowWhen(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)

@@ -18,15 +18,55 @@ public sealed class TextTests
             data => string.Join(' ', Regex.Matches(data.Element("value")!.Value, @"\{.+?\}").Select(match => match.Value).Order()));
 
     [Fact]
-    public void BothLanguagesHaveEveryTextThatTheAppsUse()
+    public void EveryLanguageHasEveryTextThatTheAppsUse()
     {
         var english = Placeholders("Strings.resx");
-        Assert.Equal(english, Placeholders("Strings.ko.resx"));
+        Assert.All(Directory.GetFiles(Source, "Strings.*.resx"), file => Assert.Equal(english, Placeholders(file)));
 
         var code = string.Join('\n', Users.SelectMany(Directory.GetFiles)
             .Where(file => file.EndsWith(".cs") || file.EndsWith(".xaml") || file.EndsWith(".axaml")).Select(File.ReadAllText));
         var used = Regex.Matches(code, """(?:local:Tr |Text\.Get\(")([a-z_]+)""").Select(match => match.Groups[1].Value);
         Assert.All(used, key => Assert.Contains(key, english.Keys));
         Assert.All(english.Keys, key => Assert.Matches($@"local:Tr {key}\}}|""{key}""", code));
+    }
+
+    [Fact]
+    public void ListsEveryTranslation()
+    {
+        var files = Directory.GetFiles(Source, "Strings.*.resx").Select(file => Path.GetFileName(file).Split('.')[1]);
+        Assert.Equal(files.Order(StringComparer.Ordinal).Prepend("en"), Text.Languages);
+        Assert.Equal("English", Text.LanguageName("en"));
+        Assert.Equal("한국어", Text.LanguageName("ko"));
+    }
+
+    [Fact]
+    public void RemembersTheChosenLanguage()
+    {
+        using var folder = new TemporaryFolder();
+        try
+        {
+            LanguageChoice.Save(folder.Path, "ko");
+            Assert.Equal("듣기 시작", Text.Get("start"));
+            Assert.Equal("점수 0.50", Text.Get("score", 0.5));
+            LanguageChoice.Save(folder.Path, "en");
+            Assert.Equal("Start listening", Text.Get("start"));
+
+            Text.Language = null;
+            LanguageChoice.Load(folder.Path);
+            Assert.Equal("en", Text.Language);
+
+            LanguageChoice.Save(folder.Path, null);
+            LanguageChoice.Load(folder.Path);
+            Assert.Null(Text.Language);
+
+            // Such as a file from a version that had another translation.
+            File.WriteAllText(Path.Combine(folder.Path, "language"), "tlh");
+            LanguageChoice.Load(folder.Path);
+            Assert.Null(Text.Language);
+        }
+        finally
+        {
+            Text.Language = null;
+        }
     }
 }

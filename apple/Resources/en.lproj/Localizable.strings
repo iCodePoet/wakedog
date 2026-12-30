@@ -61,3 +61,6 @@
 "background_hint_phone" = "WakeDog keeps listening when the screen turns off or you use another app. iOS shows an orange dot meanwhile. A phone call pauses it, and you may have to open WakeDog again afterwards. It stops when you swipe the app away or restart the iPhone.";
 "paused_title" = "Listening is paused";
 "paused_hint" = "Something else is using the microphone. Open WakeDog to continue listening.";
+"language" = "Language";
+"language_system" = "System language";
+"language_restart" = "Some texts that come from the system only change when you open WakeDog again.";

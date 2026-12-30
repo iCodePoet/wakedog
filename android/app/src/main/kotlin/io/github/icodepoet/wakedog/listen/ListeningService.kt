@@ -1,11 +1,13 @@
 package io.github.icodepoet.wakedog.listen
 
 import android.Manifest
+import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -15,7 +17,6 @@ import android.os.Process
 import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import io.github.icodepoet.wakedog.R
 import io.github.icodepoet.wakedog.engine.DetectionPolicy
 import io.github.icodepoet.wakedog.engine.WakeWordEngine
 import io.github.icodepoet.wakedog.spec.ModelManifest
@@ -36,6 +37,9 @@ class ListeningService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private var worker: Worker? = null
 
+    /** The words in the notification, or null while it starts. */
+    private var shownWords: String? = null
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
@@ -52,6 +56,10 @@ class ListeningService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        if (intent?.action == ACTION_LANGUAGE) {
+            if (worker != null) showLanguage() else stopSelf()
+            return START_NOT_STICKY
+        }
         if (worker != null) return START_NOT_STICKY
         try {
             val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -60,7 +68,7 @@ class ListeningService : Service() {
                 0
             }
             ServiceCompat.startForeground(
-                this, Notifications.LISTENING_ID, notifications.listening(getString(R.string.phase_starting)), type,
+                this, Notifications.LISTENING_ID, notifications.listening(shownWords), type,
             )
         } catch (e: Exception) {
             // Android refuses when the app is not visible or has no microphone permission.
@@ -85,6 +93,20 @@ class ListeningService : Service() {
         wakeDog.monitor.update { ListeningState(error = it.error) }
         super.onDestroy()
     }
+
+    /** The device's settings changed, which can be the language of the device or of this app. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (worker != null) showLanguage()
+    }
+
+    private fun showLanguage() {
+        notifications.createChannels()
+        updateNotification()
+    }
+
+    private fun updateNotification() = getSystemService(NotificationManager::class.java)
+        .notify(Notifications.LISTENING_ID, notifications.listening(shownWords))
 
     private fun fail(error: Throwable) {
         wakeDog.monitor.set(ListeningState(error = error.message ?: error.javaClass.simpleName))
@@ -140,11 +162,8 @@ class ListeningService : Service() {
             val words = manifests.map { Word(it, settings.value) }
             main.post {
                 if (!stopped) {
-                    ContextCompat.getSystemService(this@ListeningService, android.app.NotificationManager::class.java)
-                        ?.notify(
-                            Notifications.LISTENING_ID,
-                            notifications.listening(manifests.joinToString { it.displayName }),
-                        )
+                    shownWords = manifests.joinToString { it.displayName }
+                    updateNotification()
                 }
             }
             WakeWordEngine(
@@ -189,6 +208,7 @@ class ListeningService : Service() {
 
     companion object {
         const val ACTION_STOP = "io.github.icodepoet.wakedog.STOP"
+        private const val ACTION_LANGUAGE = "io.github.icodepoet.wakedog.LANGUAGE"
         private const val TAG = "ListeningService"
 
         /** Call while the app is visible and has the microphone permission. */
@@ -197,6 +217,12 @@ class ListeningService : Service() {
 
         fun stop(context: Context) {
             context.stopService(Intent(context, ListeningService::class.java))
+        }
+
+        /** Call while the app is visible, after the app itself changed the language. */
+        fun showLanguage(context: Context) {
+            if (context.wakeDog.monitor.state.value.phase == ListeningPhase.STOPPED) return
+            context.startService(Intent(context, ListeningService::class.java).setAction(ACTION_LANGUAGE))
         }
 
         fun hasMicrophonePermission(context: Context): Boolean =

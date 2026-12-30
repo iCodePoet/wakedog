@@ -54,6 +54,14 @@ echo hello > "$temp/bad.onnx"
 "$wakedog" import "$temp/bad.onnx" 2> /dev/null && fail "it imports a file that is not a model"
 "$wakedog" delete my_word
 
+echo "== Language"
+"$wakedog" language ko > /dev/null
+"$wakedog" words | grep -q '^설치됨' || fail "the Korean texts"
+"$wakedog" language nothing 2> /dev/null && fail "it accepts an unknown language"
+LC_ALL=ko_KR.UTF-8 "$wakedog" language system | grep -q '^\* system *시스템 언어$' || fail "the system language"
+# The detections below look the same in every language.
+"$wakedog" words | grep -q '^Installed' || fail "the English texts"
+
 echo "== PulseAudio"
 pulseaudio --daemonize --exit-idle-time=-1 -n --load=module-native-protocol-unix --load="module-null-sink sink_name=speaker" 2> "$temp/pulse.err"
 start_listening pulse

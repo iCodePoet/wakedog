@@ -12,7 +12,8 @@ internal static class Program
     [STAThread]
     private static int Main(string[] arguments)
     {
-        Language.UseSystemLanguage();
+        SystemLanguage.Use();
+        LanguageChoice.Load(Folder);
         return arguments.Length > 0 ? new Commands(Folder).Run(arguments) : OpenWindow();
     }
 

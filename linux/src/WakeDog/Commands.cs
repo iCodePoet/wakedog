@@ -26,6 +26,8 @@ internal sealed class Commands(string folder)
                 ["import", var file] => Change(store => Import(store, file)),
                 ["set", var word, var value] => Change(store => Set(store, word, value)),
                 ["delete", var word] => Change(store => Delete(store, word)),
+                ["language"] => ListLanguages(),
+                ["language", var language] => Change(_ => SetLanguage(language)),
                 ["--version"] => Say($"WakeDog {typeof(Commands).Assembly.GetName().Version?.ToString(3)}"),
                 ["--help" or "-h" or "help"] => Say(Text.Get("cli_usage")),
                 _ => Complain(Text.Get("cli_usage"), WrongUsage),
@@ -155,6 +157,26 @@ internal sealed class Commands(string folder)
         store.Save(store.LoadSettings().Without(word.Id));
         store.Delete(word.Id);
         return Say(Text.Get("cli_deleted", word.Id));
+    }
+
+    // Language
+
+    private static int ListLanguages()
+    {
+        foreach (var (code, name) in Text.Languages.Select(code => (code, Text.LanguageName(code))).Prepend(("system", Text.Get("language_system"))))
+            Say($"{(code == (Text.Language ?? "system") ? '*' : ' ')} {code,-8} {name}");
+        return Done;
+    }
+
+    private int SetLanguage(string language)
+    {
+        if (language != "system" && !Text.Languages.Contains(language))
+        {
+            Complain(Text.Get("cli_unknown_language", language));
+            return WrongUsage;
+        }
+        LanguageChoice.Save(folder, language == "system" ? null : language);
+        return ListLanguages();
     }
 
     // Listening

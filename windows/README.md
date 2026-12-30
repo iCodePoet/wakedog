@@ -30,6 +30,8 @@ The app is not signed with a certificate, so Windows SmartScreen may warn about 
 - It does not start by itself when you sign in.
 - If Windows blocks the microphone, turn on **Settings > Privacy & security > Microphone**, including **Let desktop apps access your microphone**.
 
+The app uses the language of Windows if it is translated to it, and English otherwise. You can choose another one at the bottom of the window.
+
 Models and settings are in `%LOCALAPPDATA%\WakeDog`. To remove WakeDog, quit it and delete that folder and the app's folder.
 
 ## ONNX Runtime

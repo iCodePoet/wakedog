@@ -113,11 +113,28 @@ public sealed class AvailableItem(ModelManifest word) : Observable
 
     /// <summary>What a screen reader calls this item.</summary>
     public override string ToString() => DisplayName;
+
+    /// <summary>Shows the texts again after the language changed.</summary>
+    public void Refresh() => Changed();
+}
+
+/// <summary>A choice in the list of languages.</summary>
+/// <param name="code">Null for the system's language.</param>
+public sealed class LanguageItem(string? code) : Observable
+{
+    public string? Code => code;
+    public string Name => code is null ? Text.Get("language_system") : Text.LanguageName(code);
+
+    /// <summary>What a screen reader calls this item.</summary>
+    public override string ToString() => Name;
+
+    /// <summary>Shows the name again after the language changed.</summary>
+    public void Refresh() => Changed();
 }
 
 public sealed record Detection(string DisplayName, float Score, DateTime Time)
 {
-    public string Details => $"{Time:T} · {Score:0.00}";
+    public string Details => string.Create(Text.Format, $"{Time:T} · {Score:0.00}");
 
     /// <summary>What a screen reader calls this item.</summary>
     public override string ToString() => $"{DisplayName} · {Details}";
@@ -128,6 +145,7 @@ public sealed class AppModel : Observable, IDisposable
 {
     private const int MaxDetections = 50;
 
+    private readonly string _folder;
     private readonly ModelStore _store;
     private readonly IMicrophoneSource _microphones;
     private readonly Action<Action> _onUiThread;
@@ -154,6 +172,8 @@ public sealed class AppModel : Observable, IDisposable
     /// <param name="onUiThread">Runs something on the UI thread a moment later, from any thread.</param>
     public AppModel(string folder, IMicrophoneSource microphones, Action<Action> onUiThread)
     {
+        _folder = folder;
+        LanguageChoice.Load(folder);
         _store = new ModelStore(folder, BuiltInCatalog);
         _microphones = microphones;
         _onUiThread = onUiThread;
@@ -203,6 +223,36 @@ public sealed class AppModel : Observable, IDisposable
 
     /// <summary>Newest first.</summary>
     public ObservableCollection<Detection> Detections { get; } = [];
+
+    // Language
+
+    public IReadOnlyList<LanguageItem> Languages { get; } =
+        [new LanguageItem(null), .. Text.Languages.Select(code => new LanguageItem(code))];
+
+    /// <summary>The user's choice. Changing it changes every text at once.</summary>
+    public LanguageItem Language
+    {
+        get => Languages.First(item => item.Code == Text.Language);
+        set
+        {
+            // A list can say for a moment that nothing is selected.
+            if (value is null || value.Code == Text.Language) return;
+            try
+            {
+                LanguageChoice.Save(_folder, value.Code);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                Message = error.Message;
+            }
+            foreach (var item in Languages) item.Refresh();
+            foreach (var item in Words) item.Refresh();
+            foreach (var item in Available) item.Refresh();
+            // These never change by themselves, so the list only shows them again when they are replaced.
+            for (var i = 0; i < Detections.Count; i++) Detections[i] = Detections[i] with { };
+            Changed();
+        }
+    }
 
     // Listening
 

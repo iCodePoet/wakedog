@@ -3,6 +3,8 @@
 set -uo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root/android"
+# A slow emulator can show that its home screen is not responding, on top of the app.
+adb shell settings put global hide_error_dialogs 1
 timeout 600 ./gradlew :app:connectedPreviewAndroidTest -Pwakedog.abis=x86_64
 status=$?
 mkdir -p "$root/screenshots"

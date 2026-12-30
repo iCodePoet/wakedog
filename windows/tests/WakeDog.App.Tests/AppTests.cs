@@ -28,6 +28,7 @@ public sealed class AppTests : IDisposable
             _window?.StaysOpen = false;
             _window?.Close();
             _model?.Dispose();
+            Text.Language = null;
         });
         _folder.Dispose();
     }
@@ -190,6 +191,37 @@ public sealed class AppTests : IDisposable
         _ui.WaitUntil("a word was heard", () => model.Detections.Count > 0);
         Assert.Equal("“hey jarvis” 감지", _ui.Run(() => model.Title));
         _ui.Screenshot(window, "detected-ko");
+    }
+
+    [Fact]
+    public void ChangesTheLanguageWhileListening()
+    {
+        var (model, window) = Open(new RecordingSource("hey_jarvis_synth.wav"), "hey_jarvis");
+        var tray = _ui.Run(() => new TrayIcon(model, open: () => { }, quit: () => { }));
+        _ui.Run(model.Start);
+        _ui.WaitUntil("a word was heard", () => model.Detections.Count > 0);
+        _ui.Run(() =>
+        {
+            Assert.Equal(["System language", "English", "한국어"], model.Languages.Select(item => item.Name));
+            Assert.Same(model.Languages[0], window.LanguageBox.SelectedItem);
+            window.LanguageBox.SelectedItem = model.Languages.Single(item => item.Code == "ko");
+        });
+        _ui.WaitUntil("the window is in Korean", () => (string)window.StopButton.Content == "중지");
+        Assert.True(_ui.Run(() => model.IsListening));
+        _ui.Run(window.LanguageBox.BringIntoView);
+        _ui.Screenshot(window, "language-ko");
+        _ui.Run(tray.Dispose);
+
+        // The next start uses it too, whatever the system's language is.
+        _ui.Run(() =>
+        {
+            Text.Language = null;
+            LanguageChoice.Load(_folder.Path);
+            Assert.Equal("듣기 시작", Text.Get("start"));
+            model.Language = model.Languages[0];
+        });
+        _ui.WaitUntil("the window is in the system's language", () => (string)window.StopButton.Content == "Stop");
+        Assert.Same(model.Languages[0], _ui.Run(() => window.LanguageBox.SelectedItem));
     }
 
     /// <summary>See "ONNX Runtime" in windows/README.md.</summary>

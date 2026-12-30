@@ -4,7 +4,7 @@
     <RootNamespace>WakeDog</RootNamespace>
     <AssemblyName>wakedog</AssemblyName>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <!-- Works without the ICU library, which small systems do not have. Language.cs picks the language. -->
+    <!-- Works without the ICU library, which small systems do not have. SystemLanguage.cs picks the language. -->
     <InvariantGlobalization>true</InvariantGlobalization>
     <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
     <!-- The windows are only made in code, with their model. -->

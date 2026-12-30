@@ -63,4 +63,6 @@
     <string name="screen_off_title">Listening with the screen off</string>
     <string name="screen_off_hint">WakeDog keeps listening when the screen turns off. If your phone stops it after a while, exclude WakeDog from battery optimization. After a reboot, open the app and start listening again.</string>
     <string name="battery_settings">Open battery optimization settings</string>
+    <string name="language">Language</string>
+    <string name="language_device">Device language</string>
 </resources>

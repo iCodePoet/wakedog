@@ -144,6 +144,15 @@
                         </ItemsControl>
                     </StackPanel>
                 </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,16,0,8">
+                    <DockPanel>
+                        <ComboBox x:Name="LanguageBox" DockPanel.Dock="Right" MinWidth="180" Margin="12,0,0,0"
+                                  ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" DisplayMemberPath="Name"
+                                  PreviewMouseWheel="OnLanguageWheel" AutomationProperties.Name="{local:Tr language}" />
+                        <TextBlock Style="{StaticResource Body}" VerticalAlignment="Center" Text="{local:Tr language}" />
+                    </DockPanel>
+                </Border>
                 <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="{local:Tr background_hint_windows}" />
             </StackPanel>
         </ScrollViewer>

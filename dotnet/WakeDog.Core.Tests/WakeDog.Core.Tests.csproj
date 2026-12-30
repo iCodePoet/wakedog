@@ -10,6 +10,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
     <Using Include="Xunit" />
     <ProjectReference Include="../WakeDog.Core/WakeDog.Core.csproj" />
+    <ProjectReference Include="../WakeDog.Presentation/WakeDog.Presentation.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="../../windows/native/*.dll" Condition="$([MSBuild]::IsOSPlatform('Windows'))" CopyToOutputDirectory="PreserveNewest" />

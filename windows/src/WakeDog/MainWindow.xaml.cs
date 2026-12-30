@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
+using System.Windows.Input;
 using Microsoft.Win32;
 
 namespace WakeDog;
@@ -63,6 +64,15 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog { Filter = $"{Text.Get("import_filter")} (*.onnx)|*.onnx" };
         if (dialog.ShowDialog(this) == true) await _model.ImportAsync(dialog.FileName);
+    }
+
+    /// <summary>Scrolls the page. Without this, the wheel would change the language after the user chose one.</summary>
+    private void OnLanguageWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (LanguageBox.IsDropDownOpen) return;
+        e.Handled = true;
+        ((UIElement)LanguageBox.Parent).RaiseEvent(
+            new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = MouseWheelEvent });
     }
 
     private static string? DroppedModel(DragEventArgs e) => (e.Data.GetData(DataFormats.FileDrop) as string[])?

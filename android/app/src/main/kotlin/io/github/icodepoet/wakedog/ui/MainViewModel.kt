@@ -1,10 +1,12 @@
 package io.github.icodepoet.wakedog.ui
 
 import android.app.Application
+import android.content.Context
 import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.icodepoet.wakedog.AppLanguage
 import io.github.icodepoet.wakedog.R
 import io.github.icodepoet.wakedog.engine.InvalidModelException
 import io.github.icodepoet.wakedog.spec.ModelManifest
@@ -23,6 +25,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val models = app.wakeDog.models
     private val settingsStore = app.wakeDog.settings
     private val monitor = app.wakeDog.monitor
+    private val texts: Context get() = AppLanguage.wrap(getApplication())
 
     val catalog = models.catalog
     val commonReady = models.commonReady
@@ -57,14 +60,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val found = models.sharedWords()
                 _shared.value = found
                 if (found.all { new -> words.value.any { it.id == new.id } }) {
-                    _message.value = getApplication<Application>().getString(R.string.shared_none)
+                    _message.value = texts.getString(R.string.shared_none)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.w("MainViewModel", "No list of shared words", e)
-                _message.value = getApplication<Application>()
-                    .getString(R.string.shared_failed, e.message ?: e.javaClass.simpleName)
+                _message.value = texts.getString(R.string.shared_failed, e.message ?: e.javaClass.simpleName)
             } finally {
                 _loadingShared.value = false
             }
@@ -74,7 +76,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun import(uri: Uri) = runTask(ModelTask(null, null), R.string.import_failed) {
         val word = models.import(uri)
         settingsStore.update { it.with(WordSetting(word.id, threshold = word.recommendedThreshold)) }
-        _message.value = getApplication<Application>().getString(R.string.import_done, word.displayName)
+        _message.value = texts.getString(R.string.import_done, word.displayName)
     }
 
     fun delete(word: ModelManifest) {
@@ -111,9 +113,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 throw e
             } catch (e: Exception) {
                 Log.w("MainViewModel", "Model task failed", e)
-                val app = getApplication<Application>()
-                val reason = if (e is InvalidModelException) app.getString(R.string.not_a_word_model, e.message) else e.message
-                _message.value = app.getString(failure, reason ?: e.javaClass.simpleName)
+                val texts = texts
+                val reason = if (e is InvalidModelException) texts.getString(R.string.not_a_word_model, e.message) else e.message
+                _message.value = texts.getString(failure, reason ?: e.javaClass.simpleName)
             } finally {
                 _task.value = null
             }

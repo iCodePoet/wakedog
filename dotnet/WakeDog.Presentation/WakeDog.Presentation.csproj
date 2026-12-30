@@ -6,5 +6,8 @@
     <Using Include="WakeDog.Core" />
     <ProjectReference Include="../WakeDog.Core/WakeDog.Core.csproj" />
     <EmbeddedResource Include="../../spec/catalog.json" LogicalName="catalog.json" />
+    <!-- Tells Text.cs which languages there are. -->
+    <Translation Include="Strings.*.resx" />
+    <AssemblyMetadata Include="@(Translation->'%(Filename)')" Value="translation" />
   </ItemGroup>
 </Project>

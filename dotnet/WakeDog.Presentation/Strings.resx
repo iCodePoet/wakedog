@@ -4,6 +4,9 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="language_name"><value>English</value></data>
+  <data name="language"><value>Language</value></data>
+  <data name="language_system"><value>System language</value></data>
   <data name="open"><value>Open WakeDog</value></data>
   <data name="quit"><value>Quit WakeDog</value></data>
   <data name="start"><value>Start listening</value></data>
@@ -82,10 +85,12 @@
   wakedog download WORD       show the license, then download the word (--accept-license: accept without asking)
   wakedog import FILE.onnx    add an openWakeWord word model
   wakedog set WORD VALUE      on, off, or the score that counts as heard (0.05 to 0.95, lower is more sensitive)
-  wakedog delete WORD         delete the word</value></data>
+  wakedog delete WORD         delete the word
+  wakedog language [CODE]     list the languages of these texts, or choose one (“system” for the system language)</value></data>
   <data name="cli_in_use" xml:space="preserve"><value>WakeDog is already open. Change it there, or quit it first.</value></data>
   <data name="cli_shared_hint" xml:space="preserve"><value>To add one, run “wakedog download WORD”.</value></data>
   <data name="cli_unknown_word" xml:space="preserve"><value>There is no word “{0}”. See “wakedog words”.</value></data>
+  <data name="cli_unknown_language" xml:space="preserve"><value>There is no language “{0}”. See “wakedog language”.</value></data>
   <data name="cli_no_words" xml:space="preserve"><value>No wake word is turned on. For example: wakedog download hey_jarvis</value></data>
   <data name="cli_listening" xml:space="preserve"><value>Listening on {0} for {1}</value></data>
   <data name="cli_installed" xml:space="preserve"><value>Installed:</value></data>

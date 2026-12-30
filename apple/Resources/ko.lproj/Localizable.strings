@@ -61,3 +61,6 @@
 "background_hint_phone" = "화면이 꺼지거나 다른 앱을 쓰는 동안에도 계속 듣습니다. 그동안 화면 위쪽에 주황색 점이 표시됩니다. 전화가 오면 잠시 멈추며, 통화가 끝난 뒤 WakeDog을 다시 열어야 할 수 있습니다. 앱을 위로 밀어 끄거나 iPhone을 재시동하면 멈춥니다.";
 "paused_title" = "듣기가 잠시 멈췄습니다";
 "paused_hint" = "다른 앱이 마이크를 쓰고 있습니다. 계속 들으려면 WakeDog을 열어 주세요.";
+"language" = "언어 (Language)";
+"language_system" = "시스템 언어";
+"language_restart" = "시스템이 보여 주는 일부 문구는 WakeDog을 다시 열어야 바뀝니다.";

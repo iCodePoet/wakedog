@@ -34,6 +34,10 @@ The app listens in a microphone foreground service, which is a service that runs
 
 The app keeps the CPU awake while it listens, which uses battery. The actual usage has not been measured yet.
 
+## Language
+
+The app uses the language of the phone if it is translated to it, and English otherwise. You can choose another one at the bottom of the screen. Android 13 and later keep this choice, so it is the same one as in the system settings. On older versions, `AppLanguage.kt` keeps and applies it.
+
 ## Turning off ONNX Runtime usage data
 
 The official Android build of ONNX Runtime, the library that runs the models, sends usage data to Microsoft by default ([details](https://github.com/microsoft/onnxruntime/blob/main/docs/Privacy.md)). WakeDog prevents this in two ways.

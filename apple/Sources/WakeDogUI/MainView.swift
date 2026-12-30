@@ -38,11 +38,12 @@ public struct MainView: View {
                 if model.detections.isEmpty { Hint(L("no_detections")) }
                 ForEach(model.detections) { detection in
                     LabeledContent(detection.displayName) {
-                        Text(verbatim: "\(detection.date.formatted(date: .omitted, time: .standard)) · \(String(format: "%.2f", detection.score))")
+                        Text(verbatim: detection.details)
                             .monospacedDigit()
                     }
                 }
             }
+            Section { LanguagePicker() }
             Section { Hint(L(Platform.backgroundHint)) }
         }
         .formStyle(.grouped)
@@ -72,6 +73,18 @@ public struct MainView: View {
             model.message ?? "",
             isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })
         ) {}
+    }
+}
+
+private struct LanguagePicker: View {
+    private let language = AppLanguage.current
+
+    var body: some View {
+        Picker(L("language"), selection: Binding(get: { language.choice }, set: { language.choose($0) })) {
+            Text(L("language_system")).tag(String?.none)
+            ForEach(AppLanguage.all, id: \.self) { Text(verbatim: AppLanguage.name($0)).tag(String?.some($0)) }
+        }
+        if language.needsRestart { Hint(L("language_restart")) }
     }
 }
 
@@ -365,6 +378,15 @@ private struct Hint: View {
     let text: String
     init(_ text: String) { self.text = text }
     var body: some View { Text(text).font(.callout).foregroundStyle(.secondary) }
+}
+
+private extension Detection {
+    /// The time and the score.
+    var details: String {
+        let locale = AppLanguage.current.locale
+        let time = date.formatted(Date.FormatStyle(date: .omitted, time: .standard, locale: locale))
+        return "\(time) · \(String(format: "%.2f", locale: locale, score))"
+    }
 }
 
 private extension License {

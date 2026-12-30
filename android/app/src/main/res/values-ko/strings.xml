@@ -61,4 +61,6 @@
     <string name="screen_off_title">화면을 끄고 듣기</string>
     <string name="screen_off_hint">화면이 꺼져도 계속 듣습니다. 시간이 지나 저절로 멈춘다면 배터리 최적화 대상에서 WakeDog을 제외해 주세요. 폰을 다시 켠 뒤에는 앱을 열어 듣기를 다시 시작해야 합니다.</string>
     <string name="battery_settings">배터리 최적화 설정 열기</string>
+    <string name="language">언어 (Language)</string>
+    <string name="language_device">기기 언어</string>
 </resources>

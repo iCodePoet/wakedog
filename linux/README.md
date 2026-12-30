@@ -41,6 +41,7 @@ wakedog words                            # what is installed
 wakedog shared                           # words that others shared, with their test results
 wakedog set hey_jarvis 0.4               # the score that counts as heard, or: on, off
 wakedog listen --scores                  # live scores, to find a good value
+wakedog language en                      # the language of the texts, or: system
 ```
 
 `wakedog listen` prints the time, the word and the score. Everything else goes to the error output, so a script can read the detections:
@@ -50,6 +51,8 @@ wakedog listen | while read -r time word score; do
   echo "$word at $time"
 done
 ```
+
+The detections look the same in every language.
 
 A change to the words or scores applies the next time `wakedog listen` starts.
 

@@ -18,9 +18,19 @@ final class LocalizationTests: XCTestCase {
         return try Dictionary(uniqueKeysWithValues: entries.map { ($0[0], try matches(#"(%[.0-9]*[@a-z])"#, in: $0[1]).map { $0[0] }) })
     }
 
-    func testBothLanguagesHaveEveryTextThatTheAppsUse() throws {
+    func testEveryLanguageHasEveryTextThatTheAppsUse() throws {
         let english = try strings("en")
-        XCTAssertEqual(try strings("ko"), english)
+        let languages = try FileManager.default.contentsOfDirectory(atPath: repository.appendingPathComponent("apple/Resources").path)
+            .filter { $0.hasSuffix(".lproj") }
+        XCTAssertGreaterThan(languages.count, 1)
+        for language in languages {
+            XCTAssertEqual(try strings(String(language.dropLast(".lproj".count))), english, language)
+            // The question about the microphone, which only the system shows.
+            for app in ["macos/Resources", "ios/WakeDog"] {
+                let file = repository.appendingPathComponent("\(app)/\(language)/InfoPlist.strings")
+                XCTAssertTrue(FileManager.default.fileExists(atPath: file.path), file.path)
+            }
+        }
 
         let sources = ["apple/Sources/WakeDogUI", "macos/Sources/WakeDog", "ios/WakeDog"]
         let code = try sources.flatMap {

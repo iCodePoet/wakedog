@@ -12,8 +12,10 @@ internal sealed class TrayIcon : IDisposable
     private readonly WindowIcon _listening = Load("listening.png");
     private readonly WindowIcon _idle = Load("idle.png");
     private readonly NativeMenuItem _status = new() { IsEnabled = false };
-    private readonly NativeMenuItem _start = new(Text.Get("start"));
-    private readonly NativeMenuItem _stop = new(Text.Get("stop"));
+    private readonly NativeMenuItem _start = new();
+    private readonly NativeMenuItem _stop = new();
+    private readonly NativeMenuItem _open = new();
+    private readonly NativeMenuItem _quit = new();
     private readonly Avalonia.Controls.TrayIcon _icon;
 
     public TrayIcon(AppModel model, Action open, Action quit)
@@ -21,13 +23,11 @@ internal sealed class TrayIcon : IDisposable
         _model = model;
         _start.Click += (_, _) => model.Start();
         _stop.Click += (_, _) => model.Stop();
-        var openItem = new NativeMenuItem(Text.Get("open"));
-        openItem.Click += (_, _) => open();
-        var quitItem = new NativeMenuItem(Text.Get("quit"));
-        quitItem.Click += (_, _) => quit();
+        _open.Click += (_, _) => open();
+        _quit.Click += (_, _) => quit();
         _icon = new Avalonia.Controls.TrayIcon
         {
-            Menu = new NativeMenu { Items = { _status, _start, _stop, new NativeMenuItemSeparator(), openItem, quitItem } },
+            Menu = new NativeMenu { Items = { _status, _start, _stop, new NativeMenuItemSeparator(), _open, _quit } },
         };
         _icon.Clicked += (_, _) => open();
         Refresh();
@@ -40,7 +40,8 @@ internal sealed class TrayIcon : IDisposable
 
     private void OnModelChanged(object? sender, PropertyChangedEventArgs change)
     {
-        if (change.PropertyName is nameof(AppModel.Phase) or nameof(AppModel.CanStart)) Refresh();
+        // Without a name, everything changed, such as the language.
+        if (change.PropertyName is null or nameof(AppModel.Phase) or nameof(AppModel.CanStart)) Refresh();
     }
 
     private void Refresh()
@@ -48,6 +49,10 @@ internal sealed class TrayIcon : IDisposable
         _icon.Icon = _model.IsListening ? _listening : _idle;
         _icon.ToolTipText = $"WakeDog · {_model.PhaseTitle}";
         _status.Header = _model.PhaseTitle;
+        _start.Header = Text.Get("start");
+        _stop.Header = Text.Get("stop");
+        _open.Header = Text.Get("open");
+        _quit.Header = Text.Get("quit");
         _start.IsVisible = _model.IsStopped;
         _start.IsEnabled = _model.CanStart;
         _stop.IsVisible = _model.IsRunning;

@@ -22,9 +22,10 @@ cp "$binary" "$app/Contents/MacOS/"
 cp "$library" "$app/Contents/Frameworks/"
 cp Resources/Info.plist "$app/Contents/"
 cp -R Resources/AppIcon.icns Resources/MenuBar*.png "$app/Contents/Resources/"
-for language in en ko; do
-  cp -R "Resources/$language.lproj" "$app/Contents/Resources/"
-  cp "../apple/Resources/$language.lproj/Localizable.strings" "$app/Contents/Resources/$language.lproj/"
+for texts in ../apple/Resources/*.lproj; do
+  language="$(basename "$texts")"
+  cp -R "Resources/$language" "$app/Contents/Resources/"
+  cp "$texts/Localizable.strings" "$app/Contents/Resources/$language/"
 done
 cp ../LICENSE ../NOTICE "$frameworks"/licenses/* "$app/Contents/Resources/licenses/"
 cp ../spec/catalog.json "$app/Contents/Resources/"

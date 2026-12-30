@@ -7,6 +7,10 @@ A Swift package that [the Mac app](../macos/) and [the iPhone app](../ios/) are 
 - `Sources/WakeDogUI/`: the main screen, listening, the microphone of each platform and the notifications
 - `Resources/`: the app text in English and Korean, which both apps copy
 
+## Language
+
+The apps use the language of the device if they are translated to it, and English otherwise. The user can choose another one at the bottom of the main screen. The choice is kept where the system settings keep the language of a single app, so both always agree. `AppLanguage.swift` makes the texts change at once. Without it, they would only change after a restart. On the iPhone, the questions about the microphone and notifications stay in the language of the device, also when the user chooses the language in the system settings.
+
 ## Test
 
 You need Xcode 16 or later. On a Mac with Apple silicon:
