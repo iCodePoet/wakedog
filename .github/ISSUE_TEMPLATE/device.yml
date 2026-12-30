@@ -1,0 +1,47 @@
+name: I tried it on my device
+description: Tell us how WakeDog did on a real phone or computer, good or bad
+title: "Tried on: "
+labels: [device test]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device and system
+      placeholder: Pixel 8, Android 16
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: WakeDog version, or commit if you built it yourself
+      placeholder: 0.1.1
+    validations:
+      required: true
+  - type: input
+    id: heard
+    attributes:
+      label: Which word did you say, and how often did it hear you?
+      placeholder: hey jarvis, 17 of 20, from 2 m away
+    validations:
+      required: true
+  - type: input
+    id: alarms
+    attributes:
+      label: How often did it go off by mistake?
+      placeholder: 2 times in 5 hours, with the TV on
+  - type: input
+    id: battery
+    attributes:
+      label: On a phone or laptop, how much battery did it use?
+      placeholder: From 90% to 78% in 8 hours, with the screen off
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: What was confusing or broken? Please don't attach recordings of people.
+  - type: checkboxes
+    id: credit
+    attributes:
+      label: Credit
+      options:
+        - label: Show my GitHub picture with the contributors in the README

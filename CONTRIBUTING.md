@@ -2,9 +2,18 @@
 
 Thank you for helping with WakeDog. Please write issues, pull requests, comments and documentation in English.
 
-## Reporting a problem
+## Ways to help
 
-Include your phone or computer model, Android, macOS, Windows or Linux version, WakeDog version and the wake word you used. For a missed word or a false alarm, the score shown in the app helps a lot. Don't attach recordings of other people without their permission.
+| If you have | You can |
+| --- | --- |
+| 10 minutes and a phone or computer | Say a wake word 20 times and [report how often it was heard](https://github.com/iCodePoet/wakedog/issues/new?template=device.yml), good or bad |
+| A word in mind | [Ask for it](https://github.com/iCodePoet/wakedog-models/issues/new?template=request.yml), or [make and share it](https://github.com/iCodePoet/wakedog-models/blob/main/CONTRIBUTING.md) |
+| Found a bug | [Report it](https://github.com/iCodePoet/wakedog/issues/new?template=bug.yml). For a missed word or a false alarm, the score shown in the app helps a lot |
+| Time to write code or text | Pick a [good first issue](https://github.com/iCodePoet/wakedog/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), and leave a comment so that nobody else starts on it too |
+
+Your GitHub picture then appears [in the README](README.md#contributors). For a report, that happens only if you tick the box in the form. If you would rather not be shown, say so in an issue.
+
+Don't attach recordings of other people without their permission.
 
 ## Making a change
 

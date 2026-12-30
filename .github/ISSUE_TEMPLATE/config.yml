@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask for a wake word
+    url: https://github.com/iCodePoet/wakedog-models/issues/new?template=request.yml
+    about: Say which word you would like, and someone may make it. You don't need to know how.
+  - name: Tell how a shared wake word did
+    url: https://github.com/iCodePoet/wakedog-models/issues/new?template=how-it-works.yml
+    about: Say the word 20 times and count. This is one of the most useful things you can do.

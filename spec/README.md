@@ -48,12 +48,14 @@ A JSON file that goes with the model. The training tool must produce both the `.
   "recommendedThreshold": 0.5,
   "license": { "id": "Apache-2.0", "name": "Apache License 2.0", "url": "https://…", "nonCommercial": false },
   "attribution": "Author name",
+  "contributor": "octocat",
   "source": "https://…"
 }
 ```
 
 - `id`: 1 to 64 lowercase English letters, digits and underscores. It is also used as a file name.
-- `file.url`, `language`, `license`, `attribution` and `source` are optional. For a model you trained yourself, take the licenses of the speech synthesizer and the training data into account when you fill in `license`.
+- `file.url`, `language`, `license`, `attribution`, `contributor` and `source` are optional. For a model you trained yourself, take the licenses of the speech synthesizer and the training data into account when you fill in `license`.
+- `contributor` is the GitHub name of the person who shares the model, without the `@`. Leave it out to stay unnamed.
 - Ignore unknown fields. Raise `schemaVersion` only for changes that alter the meaning, and reject unknown versions.
 
 ## List of shared models

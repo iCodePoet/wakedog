@@ -1,0 +1,30 @@
+name: Something is broken
+description: The app, the training tool or the website doesn't do what it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the steps to make it happen again, and the error message if there is one.
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Where?
+      options: [Android, macOS, Windows, Linux, iOS, Training tool, Website or documentation]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Device, system and WakeDog version
+      placeholder: Galaxy S24, Android 16, WakeDog 0.1.1
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Screenshots or logs
+      description: This is public. Remove names, folder paths and anything else that is private.

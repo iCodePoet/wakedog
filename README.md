@@ -8,7 +8,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/iCodePoet/wakedog/actions/workflows/android.yml"><img src="https://github.com/iCodePoet/wakedog/actions/workflows/android.yml/badge.svg?branch=main" alt="Android build status"></a>
+  <a href="https://github.com/iCodePoet/wakedog/actions/workflows/android.yml?query=branch%3Amain"><img src="https://github.com/iCodePoet/wakedog/actions/workflows/android.yml/badge.svg?branch=main" alt="Android build status"></a>
+  <a href="https://github.com/iCodePoet/wakedog/actions/workflows/macos.yml?query=branch%3Amain"><img src="https://github.com/iCodePoet/wakedog/actions/workflows/macos.yml/badge.svg?branch=main" alt="macOS build status"></a>
+  <a href="https://github.com/iCodePoet/wakedog/actions/workflows/windows.yml?query=branch%3Amain"><img src="https://github.com/iCodePoet/wakedog/actions/workflows/windows.yml/badge.svg?branch=main" alt="Windows build status"></a>
+  <a href="https://github.com/iCodePoet/wakedog/actions/workflows/linux.yml?query=branch%3Amain"><img src="https://github.com/iCodePoet/wakedog/actions/workflows/linux.yml/badge.svg?branch=main" alt="Linux build status"></a>
+  <br>
+  <a href="https://github.com/iCodePoet/wakedog/releases"><img src="https://img.shields.io/github/v/release/iCodePoet/wakedog?include_prereleases&amp;label=release" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-Apache_2.0-blue" alt="Code license: Apache 2.0"></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="Pull requests welcome"></a>
 </p>
 
 <p align="center">
@@ -136,7 +143,18 @@ Made a word that works for you? [Share it](https://github.com/iCodePoet/wakedog-
 
 ## Contributing
 
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Reports of how well WakeDog works on real phones and computers with real voices are especially useful.
+You don't have to write code. Say a wake word 20 times and [tell us how often it heard you](https://github.com/iCodePoet/wakedog/issues/new?template=device.yml), [ask for a word](https://github.com/iCodePoet/wakedog-models/issues/new?template=request.yml), or [share one you made](https://github.com/iCodePoet/wakedog-models/blob/main/CONTRIBUTING.md). Nobody has measured WakeDog with real voices yet, so your numbers would be among the first.
+
+If you do write code, start with a [good first issue](https://github.com/iCodePoet/wakedog/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### Contributors
+
+Thank you to everyone who has written code, shared a wake word or tested with their own voice:
+
+<!-- contributors:start -->
+<a href="https://github.com/iCodePoet"><img src="https://avatars.githubusercontent.com/u/29420674?s=128&amp;v=4" width="64" height="64" alt="iCodePoet" title="iCodePoet"></a>
+<a href="https://github.com/iCodePoet/wakedog/blob/main/CONTRIBUTING.md"><img src="https://raw.githubusercontent.com/iCodePoet/wakedog/main/assets/contributors/you.svg" width="64" height="64" alt="You?" title="You?"></a>
+<!-- contributors:end -->
 
 ## License
 

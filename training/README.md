@@ -37,6 +37,7 @@ Open [`train.ipynb`](train.ipynb) in [Colab](https://colab.research.google.com) 
 | `--id` | File name in `a-z`, `0-9` and `_`. Required when the word has other letters |
 | `--say "hey clawed"` | Another spelling, for when the voice mispronounces the word |
 | `--negative "hey cloud"` | A phrase that sets it off by mistake. Can be repeated |
+| `--contributor octocat` | Your GitHub name, to be shown as the maker if you share the model |
 | `--clips`, `--steps` | How many recordings to make and how long to train |
 
 ### Checking with a recording

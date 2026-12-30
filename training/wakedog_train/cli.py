@@ -24,6 +24,7 @@ def main() -> None:
     parser.add_argument("--negative", action="append", default=[], help="a similar phrase that must not trigger. Can be repeated")
     parser.add_argument("--negative-language", action="append", choices=sorted(sources.FLEURS_LOCALES),
                         help="language of ordinary speech that must not trigger. Default: the word's language and English")
+    parser.add_argument("--contributor", help="your GitHub name, to be shown as the maker if you share the model")
     parser.add_argument("--clips", type=int, default=2000, help="how many times to speak the wake word (default 2000)")
     parser.add_argument("--steps", type=int, default=1500, help="training steps for each model (default 1500)")
     parser.add_argument("--seed", type=int, default=0)
@@ -32,6 +33,8 @@ def main() -> None:
     model_id = args.id or re.sub(r"[^a-z0-9]+", "_", args.phrase.lower()).strip("_")
     if not re.fullmatch(r"[a-z0-9_]{1,64}", model_id) or (not args.id and not args.phrase.isascii()):
         parser.error("choose a file name in a-z, 0-9 and _ with --id, such as --id hey_claude_ko")
+    if args.contributor and not re.fullmatch(r"[A-Za-z0-9](?:-?[A-Za-z0-9]){0,38}", args.contributor):
+        parser.error("--contributor must be a GitHub name, such as octocat")
     if args.clips < 100 or args.steps < 100:
         parser.error("--clips and --steps must be at least 100")
     build(args, model_id)
@@ -193,6 +196,7 @@ def manifest(model_id: str, args, path: Path, threshold: float) -> dict:
         "attribution": "Trained with WakeDog. Embeddings: openWakeWord (David Scripka) and Google. "
                        "Voice: Supertonic 3 (Supertone). Real speech: FLEURS (Google, CC BY 4.0). "
                        "Noise: Speech Commands (Google, CC BY 4.0).",
+        **({"contributor": args.contributor} if args.contributor else {}),
     }
 
 

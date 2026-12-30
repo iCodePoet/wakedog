@@ -132,7 +132,8 @@ def test_training_and_export(tmp_path):
     path = tmp_path / "test_word.onnx"
     model.export(trained, 16, path)
     cli.verify_export(path, trained, held, 16)
-    written = cli.manifest("test_word", SimpleNamespace(phrase="test word", language="en"), path, threshold)
+    written = cli.manifest("test_word", SimpleNamespace(phrase="test word", language="en", contributor="octocat"), path, threshold)
+    assert written["contributor"] == "octocat"
     assert written["file"]["sha256"] == sources.sha256(path)
     assert written["pipeline"] == json.loads(sources.CATALOG.read_text(encoding="utf-8"))["common"]["pipeline"]
 

@@ -2,3 +2,4 @@
 .DS_Store
 screenshots/
 dist/
+__pycache__/
