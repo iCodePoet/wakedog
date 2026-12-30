@@ -3,7 +3,8 @@
 </p>
 
 <p align="center">
-  <b>An open-source wake word app for Android, Mac and Windows that listens on the device, not in the cloud.</b>
+  <b>An unofficial port of <a href="https://github.com/dscripka/openWakeWord">openWakeWord</a> to Android, Mac and Windows</b><br>
+  It listens for your word on the device, not in the cloud.
 </p>
 
 <p align="center">
@@ -13,11 +14,14 @@
 <p align="center">
   <a href="https://github.com/iCodePoet/wakedog/releases">Download</a> ·
   <a href="#get-started">Get started</a> ·
+  <a href="#built-on-openwakeword">Built on openWakeWord</a> ·
   <a href="#make-your-own-word">Make your own word</a> ·
   <a href="#contributing">Contribute</a>
 </p>
 
-WakeDog waits for a word, the way "Hey Siri" or "Alexa" does, except that you choose the word. Use a ready-made [openWakeWord](https://github.com/dscripka/openWakeWord) model, or type your own word and train a model for it. Audio never leaves the device, and the internet is only used to download models.
+WakeDog waits for a word, the way "Hey Siri" or "Alexa" does, except that you choose the word. Use a ready-made one, or type your own and train a model for it. Audio never leaves the device, and the internet is only used to download models.
+
+The detection comes from [openWakeWord](https://github.com/dscripka/openWakeWord), a Python framework by [David Scripka](https://github.com/dscripka). WakeDog rewrites that part for each platform and puts an app around it, so you can use openWakeWord models without Python.
 
 ## How it works
 
@@ -30,7 +34,7 @@ WakeDog waits for a word, the way "Hey Siri" or "Alexa" does, except that you ch
   <tr>
     <td align="center" valign="top"><b>1. Give it a word</b><br>Download one, or train your own</td>
     <td align="center" valign="top"><b>2. It dozes and listens</b><br>Even with the screen off, or the window closed on a computer</td>
-    <td align="center" valign="top"><b>3. It perks up</b><br>You get a notification, with a vibration or a sound</td>
+    <td align="center" valign="top"><b>3. It perks up</b><br>You get a notification</td>
   </tr>
 </table>
 
@@ -47,25 +51,36 @@ WakeDog waits for a word, the way "Hey Siri" or "Alexa" does, except that you ch
 - **Tuning**: a live score and adjustable sensitivity for each word
 
 > [!NOTE]
-> This is an early preview. The automated tests use synthetic speech on an emulator. Accuracy with real voices through a phone's microphone, and battery usage, have not been measured yet. The Mac and Windows apps are newer still: they have no download yet, and you build them yourself.
+> This is an early preview. The automated tests use synthetic speech. Accuracy with real voices through a real microphone, and battery usage, have not been measured yet. The Mac and Windows apps are the newest: so far only automated tests have run them, and nobody has tried them with a real microphone.
+
+## Built on openWakeWord
+
+| | From openWakeWord | Made for WakeDog |
+| --- | --- | --- |
+| **Detection** | The method: sound becomes a spectrogram, then embeddings, then a score for each word | Engines that follow it, written in Kotlin, Swift and C#. Tests compare all three with the same reference scores |
+| **Models** | The two models that every word shares, and the ready-made words. The shared embedding model is based on Google's speech_embedding ([paper](https://arxiv.org/abs/2002.01322)) | None of the ready-made ones |
+| **Your own words** | The idea of training only a small word model, from synthetic speech | A [training tool](training/README.md) with its own code and voices, which also handles Korean |
+| **Apps** | | The Android, Mac and Windows apps |
+
+WakeDog is an independent project. It is not affiliated with or endorsed by openWakeWord or its author, so please report problems with WakeDog [here](https://github.com/iCodePoet/wakedog/issues) and not to them. To detect wake words in a Python program, use openWakeWord itself.
+
+openWakeWord's code and its models have different licenses, and the models are for non-commercial use only. See [License](#license).
 
 ## Get started
 
-### Android
+| Platform | What you need | How to get it |
+| --- | --- | --- |
+| **Android** | Android 8.0 or later | [Download the APK](https://github.com/iCodePoet/wakedog/releases) |
+| **Mac** | Apple silicon, macOS 14 or later | [Build it yourself](macos/README.md#build-and-test) |
+| **Windows** | 64-bit Windows 10 (22H2) or Windows 11, Intel or AMD | [Build it yourself](windows/README.md#build-and-test) |
 
-You need a phone with Android 8.0 or later.
+On Android:
 
-1. Download the APK from [Releases](https://github.com/iCodePoet/wakedog/releases) and open it on the phone. Android asks you to allow installing apps from this source.
+1. Open the downloaded APK on the phone. Android asks you to allow installing apps from this source.
 2. In the app, download a wake word.
 3. Tap **Start listening** and say the word.
 
-### Mac
-
-You need a Mac with Apple silicon and macOS 14 or later. Follow the [Mac build instructions](macos/README.md#build-and-test).
-
-### Windows
-
-You need a PC with 64-bit Windows 10 (version 22H2) or Windows 11. Follow the [Windows build instructions](windows/README.md#build-and-test).
+The Mac and Windows apps work the same way once you have built them. They have no download yet.
 
 ## Make your own word
 
@@ -93,10 +108,10 @@ Copy the `.onnx` file from `output/` to your phone or computer and import it in 
 
 ## Contributing
 
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Reports of how well WakeDog works on real phones with real voices are especially useful.
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Reports of how well WakeDog works on real phones and computers with real voices are especially useful.
 
 ## License
 
-- The code in this repository is under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for credits.
-- The official openWakeWord models are under **CC BY-NC-SA 4.0 (non-commercial use only)**. They are not included in this repository or in the apps. The apps show their license first, then download them from where openWakeWord publishes them.
-- Every word, including one you train yourself, also needs the two shared openWakeWord models, so treat it as non-commercial too. See [Model licenses](spec/README.md#model-licenses).
+- **Code**: this repository is under the [Apache License 2.0](LICENSE), the same license as openWakeWord's code. See [NOTICE](NOTICE) for credits.
+- **openWakeWord's models**: **CC BY-NC-SA 4.0 (non-commercial use only)**. They are not included in this repository or in the apps. The apps show their license first, then download them from where openWakeWord publishes them.
+- **Your own words**: every word, including one you train yourself, also needs the two shared openWakeWord models, so treat them as non-commercial too. See [Model licenses](spec/README.md#model-licenses).

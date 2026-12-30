@@ -2,7 +2,7 @@ name: macOS
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
   pull_request:
     paths: [macos/**, spec/**, scripts/fetch-models.sh, scripts/fetch-onnxruntime-macos.sh, .github/workflows/macos.yml]
 
@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: macos-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   WAKEDOG_MODELS_DIR: ${{ github.workspace }}/.models

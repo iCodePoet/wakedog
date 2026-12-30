@@ -2,7 +2,7 @@ name: Training
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
     paths: [training/**, spec/**, .github/workflows/training.yml]
   pull_request:
     paths: [training/**, spec/**, .github/workflows/training.yml]
