@@ -1,0 +1,74 @@
+using WakeDog.Core;
+
+namespace WakeDog.Tests;
+
+public sealed class ModelStoreTests : IDisposable
+{
+    private readonly TemporaryFolder _folder = new();
+    private readonly ModelStore _store;
+
+    public ModelStoreTests() => _store = new ModelStore(_folder.File("data"), TestFiles.Catalog);
+
+    public void Dispose() => _folder.Dispose();
+
+    [Fact]
+    public void ImportsListsAndDeletesAWord()
+    {
+        TestFiles.RequireModels();
+        var source = _folder.File("Hey_Jarvis.onnx");
+        File.Copy(TestFiles.WordModel("hey_jarvis"), source);
+        File.SetAttributes(source, FileAttributes.ReadOnly);
+
+        var word = _store.Import(source);
+        File.SetAttributes(source, FileAttributes.Normal);
+        Assert.Equal("hey_jarvis_2", word.Id); // The catalog's id stays free for the download.
+        Assert.Equal("Hey Jarvis", word.DisplayName);
+        Assert.Equal(TestFiles.Word("hey_jarvis").File.Sha256, word.File.Sha256);
+        Assert.Equal([word], _store.Words());
+        WakeWordEngine.ValidateWordModel(_store.WordModel(word.Id));
+
+        _store.Delete(word.Id);
+        Assert.Empty(_store.Words());
+    }
+
+    [Fact]
+    public void AFailedImportLeavesNothingBehind()
+    {
+        var source = _folder.File("notes.onnx");
+        File.WriteAllText(source, "hello");
+        Assert.Throws<InvalidModelException>(() => _store.Import(source));
+        Assert.Empty(Directory.GetFiles(_folder.File("data"), "*", SearchOption.AllDirectories));
+    }
+
+    [Fact]
+    public async Task ADamagedDownloadIsNotInstalled()
+    {
+        TestFiles.RequireModels(); // Means that this computer may use the network for tests.
+        var word = TestFiles.Word("hey_rhasspy");
+        word = word with { File = word.File with { Sha256 = new string('0', 64) } };
+        var catalog = TestFiles.Catalog with { Common = TestFiles.Catalog.Common with { Files = [] } };
+        var store = new ModelStore(_folder.File("other"), catalog);
+        await Assert.ThrowsAsync<ModelStoreException>(() =>
+            store.DownloadAsync(word, cancel: TestContext.Current.CancellationToken));
+        Assert.Empty(Directory.GetFiles(_folder.File("other"), "*", SearchOption.AllDirectories));
+    }
+
+    [Fact]
+    public async Task DownloadsAWordWithTheSharedModels()
+    {
+        TestFiles.RequireModels();
+        Assert.False(_store.IsCommonReady);
+        await _store.DownloadAsync(TestFiles.Word("hey_rhasspy"), cancel: TestContext.Current.CancellationToken);
+        Assert.True(_store.IsCommonReady);
+        Assert.Equal([TestFiles.Word("hey_rhasspy")], _store.Words());
+    }
+
+    [Fact]
+    public void SettingsSurviveSaving()
+    {
+        Assert.Equal(WakeSettings.Default, _store.LoadSettings());
+        _store.Save(WakeSettings.Default.With(new WordSetting { ModelId = "a", Enabled = false, Threshold = 0.35 }));
+        var word = Assert.Single(_store.LoadSettings().Words);
+        Assert.Equal(new WordSetting { ModelId = "a", Enabled = false, Threshold = 0.35 }, word);
+    }
+}

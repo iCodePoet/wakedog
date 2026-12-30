@@ -7,6 +7,7 @@ dir="${WAKEDOG_MODELS_DIR:-$root/.models}"
 mkdir -p "$dir"
 python3 - "$root/spec/catalog.json" <<'PY' | while IFS=$'\t' read -r name url sha; do
 import json, sys
+sys.stdout.reconfigure(newline="\n")  # Windows would add carriage returns.
 c = json.load(open(sys.argv[1]))
 for f in [x["file"] for x in c["common"]["files"] + c["words"]]:
     print(f["name"], f["url"], f["sha256"], sep="\t")

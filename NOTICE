@@ -9,12 +9,23 @@ The streaming detection pipeline follows openWakeWord's implementation.
 
 ONNX Runtime (https://github.com/microsoft/onnxruntime)
 Copyright (c) Microsoft Corporation. Licensed under the MIT License.
-Included in the Android and Mac apps. The Mac app also includes its list of
-third-party components.
+Included in the Android, Mac and Windows apps. The Mac and Windows apps also
+include its list of third-party components.
 
 AndroidX, Jetpack Compose, Kotlin and kotlinx libraries
 Copyright The Android Open Source Project and JetBrains s.r.o.
 Licensed under the Apache License, Version 2.0. Included in the Android app.
+
+.NET (https://github.com/dotnet)
+Copyright (c) .NET Foundation and Contributors. Licensed under the MIT License.
+Included in the Windows app.
+
+NAudio (https://github.com/naudio/NAudio)
+Copyright (c) Mark Heath. Licensed under the MIT License. Included in the Windows app.
+
+Microsoft Visual C++ Runtime
+Copyright (c) Microsoft Corporation. Included in the Windows app as redistributable
+files under the Microsoft Visual Studio license terms.
 
 Not included in this repository or in the app packages: the openWakeWord models.
 The apps download them from the openWakeWord project after showing their license,

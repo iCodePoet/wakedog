@@ -11,6 +11,6 @@ WakeDog is a puppy that dozes with its ears down and lifts one ear when it hears
 | `icon.svg` | App icon. Square, so round the corners where the platform doesn't |
 | `glyph.svg`, `glyph-ears-down.svg` | One color, for menu bars and other small sizes |
 
-The Android icons in `android/app/src/main/res/drawable/` are the same shapes as vector drawables. When you change the mascot, update them too.
+The Android icons in `android/app/src/main/res/drawable/` are the same shapes as vector drawables. The Windows icons in `windows/src/WakeDog/Assets/` are pictures of `icon.svg` and of the head in `wakedog-listening.svg` on gray. When you change the mascot, update them too.
 
 These drawings were made for this project and are under the same [Apache License 2.0](../../LICENSE) as the code.

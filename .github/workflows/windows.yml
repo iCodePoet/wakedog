@@ -1,0 +1,66 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: [windows/**, spec/**, scripts/fetch-models.sh, scripts/fetch-onnxruntime-windows.sh, .github/workflows/windows.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Tests and app
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Get the models for the tests
+        run: scripts/fetch-models.sh
+      - name: Get ONNX Runtime
+        run: scripts/fetch-onnxruntime-windows.sh
+      - name: Test the engine
+        working-directory: windows
+        run: dotnet test tests/WakeDog.Core.Tests
+      - name: Test the app
+        working-directory: windows
+        run: dotnet test tests/WakeDog.App.Tests
+      - name: Build the app
+        working-directory: windows
+        run: dotnet publish src/WakeDog -c Release -o dist/WakeDog
+      - name: Check that the app starts and stays open
+        shell: pwsh
+        working-directory: windows
+        run: |
+          $app = Start-Process dist/WakeDog/WakeDog.exe -PassThru
+          Start-Sleep 10
+          if ($app.HasExited) { throw "WakeDog ended with code $($app.ExitCode)" }
+          $app.Refresh()
+          if ($app.MainWindowTitle -ne 'WakeDog') { throw "No window, found '$($app.MainWindowTitle)'" }
+          if (-not (Test-Path "$env:LOCALAPPDATA\WakeDog\models")) { throw 'The data folder is missing' }
+          # A second start only shows the first one's window.
+          $second = Start-Process dist/WakeDog/WakeDog.exe -PassThru
+          if (-not $second.WaitForExit(20000)) { throw 'A second copy kept running' }
+          Stop-Process $app
+      - uses: actions/upload-artifact@v7
+        with:
+          name: WakeDog-windows-x64
+          path: windows/dist/WakeDog
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-screenshots
+          path: windows/screenshots
