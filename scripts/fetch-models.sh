@@ -11,8 +11,8 @@ c = json.load(open(sys.argv[1]))
 for f in [x["file"] for x in c["common"]["files"] + c["words"]]:
     print(f["name"], f["url"], f["sha256"], sep="\t")
 PY
-  if [ ! -f "$dir/$name" ] || ! echo "$sha  $dir/$name" | sha256sum --check --status 2>/dev/null; then
+  if [ ! -f "$dir/$name" ] || ! echo "$sha  $dir/$name" | shasum -a 256 -c --status - 2>/dev/null; then
     curl --fail --silent --show-error --location --retry 3 --output "$dir/$name" "$url"
-    echo "$sha  $dir/$name" | sha256sum --check
+    echo "$sha  $dir/$name" | shasum -a 256 -c -
   fi
 done
