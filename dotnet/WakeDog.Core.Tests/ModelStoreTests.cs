@@ -64,6 +64,29 @@ public sealed class ModelStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task ADownloadThatIsNotAWakeWordIsNotInstalled()
+    {
+        TestFiles.RequireModels();
+        // A real download with the right SHA-256, but it is one of the shared models.
+        var word = TestFiles.Word("hey_rhasspy") with { Id = "not_a_word", File = TestFiles.Catalog.Common.Files[0].File };
+        await Assert.ThrowsAsync<InvalidModelException>(() =>
+            _store.DownloadAsync(word, cancel: TestContext.Current.CancellationToken));
+        Assert.Empty(_store.Words());
+        Assert.False(File.Exists(_store.WordModel("not_a_word")));
+    }
+
+    [Fact]
+    public async Task DownloadsASharedWord()
+    {
+        TestFiles.RequireModels();
+        var words = await _store.SharedWordsAsync(TestContext.Current.CancellationToken);
+        Assert.NotEmpty(words);
+        Assert.DoesNotContain(words, word => word.Id == "hey_jarvis");
+        await _store.DownloadAsync(words[0], cancel: TestContext.Current.CancellationToken);
+        Assert.Equal([words[0]], _store.Words());
+    }
+
+    [Fact]
     public void SettingsSurviveSaving()
     {
         Assert.Equal(WakeSettings.Default, _store.LoadSettings());

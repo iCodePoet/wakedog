@@ -20,6 +20,7 @@ internal sealed class Commands(string folder)
                 ["listen"] => Listen(showScores: false),
                 ["listen", "--scores"] => Listen(showScores: true),
                 ["words"] => ListWords(),
+                ["shared"] => ListShared(),
                 ["download", var word] => Change(store => Download(store, word, accepted: false)),
                 ["download", var word, "--accept-license"] => Change(store => Download(store, word, accepted: true)),
                 ["import", var file] => Change(store => Import(store, file)),
@@ -35,7 +36,7 @@ internal sealed class Commands(string folder)
             return Complain(Text.Get("import_failed", Text.Get("not_a_word_model", error.Message)));
         }
         catch (Exception error) when (error is HttpRequestException or OperationCanceledException or IOException
-            or UnauthorizedAccessException or ModelStoreException)
+            or UnauthorizedAccessException or ModelStoreException or UnsupportedFileException)
         {
             return Complain(error.Message);
         }
@@ -83,18 +84,30 @@ internal sealed class Commands(string folder)
         return Done;
     }
 
+    private int ListShared()
+    {
+        foreach (var word in OpenStore().SharedWordsAsync().GetAwaiter().GetResult())
+        {
+            Say($"{word.Id}  {word.DisplayName}");
+            Say($"  {AppModel.Describe(word, word.Quality!).ReplaceLineEndings("\n  ")}");
+        }
+        return Say(Text.Get("cli_shared_hint"));
+    }
+
     private static string Describe(WordSetting? setting) =>
         setting is { Enabled: true } ? Text.Get("cli_on", setting.Threshold) : Text.Get("cli_off");
 
     private static int Download(ModelStore store, string name, bool accepted)
     {
-        if (Find(store.Catalog.Words, name) is not { } word) return Complain(Text.Get("cli_unknown_word", name));
+        var found = Find(store.Catalog.Words, name) ?? Find(store.SharedWordsAsync().GetAwaiter().GetResult(), name);
+        if (found is not { } word) return Complain(Text.Get("cli_unknown_word", name));
         var common = store.Catalog.Common;
         var license = word.License ?? common.License;
         Console.Error.WriteLine(Text.Get("license_title", word.DisplayName));
         Console.Error.WriteLine($"{license.Name} ({license.Id})");
         if (license.Url is not null) Console.Error.WriteLine(license.Url);
         if (license.NonCommercial) Console.Error.WriteLine(Text.Get("license_non_commercial"));
+        if (word.Quality is { } quality) Console.Error.WriteLine(AppModel.Describe(word, quality));
         Console.Error.WriteLine(Text.Get("license_attribution", word.Attribution ?? common.Attribution));
         if (!store.IsCommonReady) Console.Error.WriteLine(Text.Get("license_common", common.Attribution));
         if (!accepted)

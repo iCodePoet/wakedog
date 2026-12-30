@@ -12,10 +12,6 @@ public struct MainView: View {
 
     public init(model: AppModel) { self.model = model }
 
-    private var available: [ModelManifest] {
-        model.catalog.words.filter { word in !model.isCommonReady || !model.words.contains { $0.id == word.id } }
-    }
-
     public var body: some View {
         Form {
             Section { ListeningPanel(model: model) }
@@ -23,8 +19,13 @@ public struct MainView: View {
                 Section { WordCard(model: model, word: word) }
             }
             Section(L("more_words")) {
-                ForEach(available) { word in
+                ForEach(model.available) { word in
                     AvailableRow(word: word, task: model.task) { licenseFor = word }
+                }
+                if model.isLoadingShared {
+                    Hint(L("shared_loading"))
+                } else if model.shared == nil {
+                    Button(L("shared_show"), systemImage: "person.2") { model.loadShared() }
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Button(L("import_file"), systemImage: "square.and.arrow.down") { choosingFile = true }
@@ -165,6 +166,7 @@ private struct AvailableRow: View {
         HStack {
             VStack(alignment: .leading) {
                 Text(word.displayName)
+                if let quality = word.quality { Hint(quality.summary(sharedBy: word.contributor)) }
                 if let license = word.license { Hint(license.label) }
             }
             Spacer()
@@ -228,6 +230,7 @@ private struct LicenseSheet: View {
             Text(L("license_title", word.displayName)).font(.title3.bold())
             Text(verbatim: "\(license.name) (\(license.id))").foregroundStyle(.secondary)
             if license.nonCommercial { Text(L("license_non_commercial")) }
+            if let quality = word.quality { Text(quality.summary(sharedBy: word.contributor)) }
             Text(L("license_attribution", word.attribution ?? common.attribution))
             if includesCommon { Text(L("license_common", common.attribution)) }
             HStack(spacing: 16) {
@@ -247,6 +250,23 @@ private struct LicenseSheet: View {
 
     private var cancel: some View {
         Button(L("cancel"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+    }
+}
+
+private extension Quality {
+    /// Helps to decide whether to try a shared word.
+    func summary(sharedBy contributor: String?) -> String {
+        let gradeName = switch grade {
+        case "good": L("grade_good")
+        case "fair": L("grade_fair")
+        case "experimental": L("grade_experimental")
+        default: L("grade_unmeasured")
+        }
+        var lines = [contributor.map { L("shared_by", $0, gradeName) } ?? L("shared_by_others", gradeName)]
+        if let quiet, let noisy { lines.append(L("quality_heard", quiet * 100, noisy * 100)) }
+        lines.append(L("quality_alarms", falseAlarms, speechHours))
+        lines.append(realVoices.map { L("quality_real_voices", $0.heard, $0.said, $0.people) } ?? L("quality_no_real_voices"))
+        return lines.joined(separator: "\n")
     }
 }
 

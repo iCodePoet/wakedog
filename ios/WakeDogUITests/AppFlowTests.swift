@@ -22,6 +22,20 @@ final class AppFlowTests: XCTestCase {
         XCTAssertFalse(start.isEnabled, "There is no word to listen for yet")
         keepScreenshot("1-first-start")
 
+        let showShared = app.buttons["Show words that others shared"]
+        for _ in 0 ..< 5 where !showShared.isHittable { app.swipeUp() }
+        let sharedWord = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Shared by'")).firstMatch
+        // GitHub limits how often one address may download, and CI computers share theirs with many others.
+        for _ in 0 ..< 5 {
+            showShared.tap()
+            if sharedWord.waitForExistence(timeout: 20) { break }
+            let close = app.alerts.buttons.firstMatch
+            if close.exists { close.tap() }
+        }
+        XCTAssertTrue(sharedWord.exists, "The shared words did not appear")
+        keepScreenshot("1-shared")
+        for _ in 0 ..< 5 where !start.isHittable { app.swipeDown() }
+
         app.buttons["Download"].firstMatch.tap()
         let accept = app.buttons["Accept and download"]
         XCTAssertTrue(accept.waitForExistence(timeout: 20))

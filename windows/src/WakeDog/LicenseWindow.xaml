@@ -8,6 +8,7 @@
         <TextBlock x:Name="Heading" Style="{StaticResource Body}" FontSize="18" FontWeight="SemiBold" />
         <TextBlock x:Name="LicenseName" Style="{StaticResource Body}" Margin="0,12,0,0" />
         <TextBlock x:Name="NonCommercial" Style="{StaticResource Body}" Margin="0,12,0,0" Text="{local:Tr license_non_commercial}" />
+        <TextBlock x:Name="Tested" Style="{StaticResource Body}" Margin="0,12,0,0" />
         <TextBlock x:Name="Attribution" Style="{StaticResource Body}" Margin="0,12,0,0" />
         <TextBlock x:Name="Common" Style="{StaticResource Body}" Margin="0,12,0,0" />
         <TextBlock Style="{StaticResource Body}" Margin="0,12,0,0">

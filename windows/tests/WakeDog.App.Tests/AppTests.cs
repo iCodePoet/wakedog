@@ -112,6 +112,24 @@ public sealed class AppTests : IDisposable
     }
 
     [Fact]
+    public async Task ShowsAndDownloadsSharedWords()
+    {
+        var (model, window) = Open(new RecordingSource("weather_synth.wav"));
+        Assert.DoesNotContain(true, _ui.Run(() => model.Available.Select(item => item.IsShared).ToArray()));
+        await _ui.RunAsync(model.LoadSharedAsync);
+        Assert.Null(_ui.Run(() => model.Message));
+        Assert.False(_ui.Run(() => model.CanLoadShared || model.IsLoadingShared));
+        var item = _ui.Run(() => model.Available.First(item => item.IsShared));
+        Assert.StartsWith("Shared by", item.QualityText);
+        _ui.Screenshot(window, "shared");
+
+        await _ui.RunAsync(() => model.DownloadAsync(item));
+        Assert.Null(_ui.Run(() => model.Message));
+        Assert.True(_ui.Run(() => model.CanStart));
+        Assert.DoesNotContain(item.Word.Id, _ui.Run(() => model.Available.Select(other => other.Word.Id).ToArray()));
+    }
+
+    [Fact]
     public async Task DownloadsAndImports()
     {
         var (model, window) = Open(new RecordingSource("weather_synth.wav"));

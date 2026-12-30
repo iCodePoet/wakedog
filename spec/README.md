@@ -66,8 +66,9 @@ People share models in [WakeDog models](https://github.com/iCodePoet/wakedog-mod
 { "schemaVersion": 1, "words": [ … ] }
 ```
 
-Every entry in `words` is a manifest with `file.url`, `language`, `license` and `attribution` filled in, plus `quality` with the test results. [Its README](https://github.com/iCodePoet/wakedog-models#for-developers) describes `quality`. Because others wrote these models, an app has to:
+Every entry in `words` is a manifest with `file.url`, `language`, `license` and `attribution` filled in, plus `quality` with the test results. [Its README](https://github.com/iCodePoet/wakedog-models#for-developers) describes `quality`, which is only in this list. `contributor`, if present, is the GitHub name of the person who shared the word. Because others wrote these models, an app has to:
 
+- fetch the list only when the user asks for it
 - skip entries it can't read instead of rejecting the whole list
 - show who made the model, its license and its results before downloading it
 - accept only `https` addresses, stop at `sizeBytes`, and compare the SHA-256

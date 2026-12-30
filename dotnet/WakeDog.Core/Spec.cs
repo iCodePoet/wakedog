@@ -13,6 +13,7 @@ public static partial class Spec
 {
     public const int SchemaVersion = 1;
     public const string Pipeline = "openwakeword-v1";
+    public const long MaxModelBytes = 100 * 1024 * 1024;
 
     private static readonly JsonSerializerOptions Json = new()
     {
@@ -39,6 +40,29 @@ public static partial class Spec
         var manifest = Parse<ModelManifest>(json);
         Check(manifest);
         return manifest;
+    }
+
+    /// <summary>Reads the list of shared models. Other people wrote its entries, so one that cannot be used is left out.</summary>
+    public static IReadOnlyList<ModelManifest> ParseSharedList(string json)
+    {
+        var list = Parse<SharedList>(json);
+        RequireVersion(list.SchemaVersion);
+        List<ModelManifest> words = [];
+        foreach (var entry in list.Words)
+        {
+            try
+            {
+                var word = ParseManifest(entry.GetRawText());
+                if (word is { Quality: not null, License: not null, Attribution: not null }
+                    && (word.Contributor is null || GitHubName().IsMatch(word.Contributor))
+                    && word.File.SizeBytes is > 0 and <= MaxModelBytes
+                    && words.All(other => other.Id != word.Id)) words.Add(word);
+            }
+            catch (UnsupportedFileException)
+            {
+            }
+        }
+        return words;
     }
 
     public static WakeSettings ParseSettings(string json)
@@ -102,6 +126,9 @@ public static partial class Spec
     [GeneratedRegex(@"\A[a-z0-9_]{1,64}\z")]
     private static partial Regex ValidId();
 
+    [GeneratedRegex(@"\A[A-Za-z0-9-]{1,39}\z")]
+    private static partial Regex GitHubName();
+
     [GeneratedRegex("[^a-z0-9]+")]
     private static partial Regex NotAllowedInId();
 
@@ -137,6 +164,41 @@ public sealed record ModelManifest
     public License? License { get; init; }
     public string? Attribution { get; init; }
     public string? Source { get; init; }
+
+    /// <summary>Only for words from the list of shared models.</summary>
+    public Quality? Quality { get; init; }
+
+    /// <summary>The GitHub name of the person who shared the word, if they want it shown.</summary>
+    public string? Contributor { get; init; }
+}
+
+/// <summary>How well a shared word did in the test that is the same for all of them.</summary>
+public sealed record Quality
+{
+    /// <summary>"good", "fair", "experimental" or "unmeasured".</summary>
+    public required string Grade { get; init; }
+
+    /// <summary>The share of recordings that were heard, from 0 to 1, or null when it was not measured.</summary>
+    public double? Quiet { get; init; }
+    public double? Noisy { get; init; }
+    public required int FalseAlarms { get; init; }
+    public required double SpeechHours { get; init; }
+
+    /// <summary>What the person who shared the word tried with real people, or null.</summary>
+    public RealVoices? RealVoices { get; init; }
+}
+
+public sealed record RealVoices
+{
+    public required int People { get; init; }
+    public required int Said { get; init; }
+    public required int Heard { get; init; }
+}
+
+internal sealed record SharedList
+{
+    public required int SchemaVersion { get; init; }
+    public required IReadOnlyList<JsonElement> Words { get; init; }
 }
 
 public enum CommonRole

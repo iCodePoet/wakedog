@@ -67,6 +67,7 @@ The detection comes from [openWakeWord](https://github.com/dscripka/openWakeWord
 </p>
 
 - **Ready-made words**: "hey jarvis", "alexa", "hey mycroft" and "hey rhasspy"
+- **Shared words**: pick from words that [other people made](https://github.com/iCodePoet/wakedog-models), with their test results
 - **Your own words**: import any openWakeWord word model as an `.onnx` file
 - **Tuning**: a live score and adjustable sensitivity for each word
 
@@ -113,7 +114,7 @@ Copy the `.onnx` file from `output/` to your phone or computer and import it in 
 
 ## Use words that others made
 
-[**WakeDog models**](https://github.com/iCodePoet/wakedog-models) is a collection of wake words that people trained and shared, such as "헤이 클로드". Its table shows how well each one did in the same test, so you can decide which to try. For now, download the `.onnx` file there and import it in the app.
+[**WakeDog models**](https://github.com/iCodePoet/wakedog-models) is a collection of wake words that people trained and shared, such as "헤이 클로드". Its table shows how well each one did in the same test, so you can decide which to try. In the app, choose **Show words that others shared** to see the list and download from it.
 
 Made a word that works for you? [Share it](https://github.com/iCodePoet/wakedog-models/blob/main/CONTRIBUTING.md) with a pull request, which you can send from the browser.
 

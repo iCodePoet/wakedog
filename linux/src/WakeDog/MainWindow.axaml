@@ -97,12 +97,16 @@
                                         </Panel>
                                         <StackPanel>
                                             <TextBlock Text="{Binding DisplayName}" />
+                                            <TextBlock Classes="hint" Text="{Binding QualityText}" IsVisible="{Binding IsShared}" />
                                             <TextBlock Classes="hint" Text="{Binding LicenseLabel}" />
                                         </StackPanel>
                                     </DockPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,0,8"
+                                Content="{local:Tr shared_show}" Click="OnShowShared" IsVisible="{Binding CanLoadShared}" />
+                        <TextBlock Classes="hint" Margin="0,0,0,8" Text="{local:Tr shared_loading}" IsVisible="{Binding IsLoadingShared}" />
                         <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                 Content="{local:Tr import_file}" Click="OnImport" IsEnabled="{Binding CanImport}" />
                         <TextBlock Classes="hint" Margin="0,8,0,0" Text="{local:Tr import_needs_download}" IsVisible="{Binding NeedsDownload}" />

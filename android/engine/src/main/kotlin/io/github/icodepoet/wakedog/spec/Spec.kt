@@ -2,11 +2,13 @@ package io.github.icodepoet.wakedog.spec
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 
 /** Kotlin side of the files described in spec/README.md. Nothing here depends on Android. */
 object Spec {
     const val SCHEMA_VERSION = 1
     const val PIPELINE = "openwakeword-v1"
+    const val MAX_MODEL_BYTES = 100L * 1024 * 1024
 
     val json = Json {
         ignoreUnknownKeys = true
@@ -22,6 +24,22 @@ object Spec {
 
     fun parseManifest(text: String): ModelManifest =
         json.decodeFromString<ModelManifest>(text).also(::check)
+
+    /** Reads the list of shared models. Other people wrote its entries, so one that cannot be used is left out. */
+    fun parseSharedList(text: String): List<ModelManifest> {
+        val list = json.decodeFromString<SharedList>(text)
+        requireVersion(list.schemaVersion)
+        return list.words.mapNotNull { entry ->
+            try {
+                json.decodeFromJsonElement(ModelManifest.serializer(), entry).also(::check)
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        }.filter {
+            it.quality != null && it.license != null && it.attribution != null && it.file.sizeBytes in 1..MAX_MODEL_BYTES &&
+                it.contributor?.matches(gitHubName) != false
+        }.distinctBy { it.id }
+    }
 
     fun parseSettings(text: String): WakeSettings = json.decodeFromString<WakeSettings>(text).also {
         requireVersion(it.schemaVersion)
@@ -39,6 +57,7 @@ object Spec {
     private fun requirePipeline(pipeline: String) =
         require(pipeline == PIPELINE) { "Unsupported pipeline: $pipeline" }
 
+    private val gitHubName = Regex("[A-Za-z0-9-]{1,39}")
     private val idPattern = Regex("[a-z0-9_]{1,64}")
 
     /** Ids become file names, so they are limited to characters that are safe on every platform. */
@@ -81,7 +100,31 @@ data class ModelManifest(
     val license: License? = null,
     val attribution: String? = null,
     val source: String? = null,
+    /** Only for words from the list of shared models. */
+    val quality: Quality? = null,
+    /** The GitHub name of the person who shared the word, if they want it shown. */
+    val contributor: String? = null,
 )
+
+/** How well a shared word did in the test that is the same for all of them. */
+@Serializable
+data class Quality(
+    /** "good", "fair", "experimental" or "unmeasured". */
+    val grade: String,
+    /** The share of recordings that were heard, from 0 to 1, or null when it was not measured. */
+    val quiet: Float? = null,
+    val noisy: Float? = null,
+    val falseAlarms: Int,
+    val speechHours: Float,
+    /** What the person who shared the word tried with real people, or null. */
+    val realVoices: RealVoices? = null,
+)
+
+@Serializable
+data class RealVoices(val people: Int, val said: Int, val heard: Int)
+
+@Serializable
+internal data class SharedList(val schemaVersion: Int, val words: List<JsonElement>)
 
 @Serializable
 data class CommonFile(val role: String, val file: ModelFile)

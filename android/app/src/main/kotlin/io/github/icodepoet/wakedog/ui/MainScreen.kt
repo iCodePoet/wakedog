@@ -70,6 +70,7 @@ import io.github.icodepoet.wakedog.listen.ListeningState
 import io.github.icodepoet.wakedog.listen.WordScore
 import io.github.icodepoet.wakedog.spec.License
 import io.github.icodepoet.wakedog.spec.ModelManifest
+import io.github.icodepoet.wakedog.spec.Quality
 import io.github.icodepoet.wakedog.spec.WordSetting
 import kotlinx.coroutines.delay
 import java.util.Date
@@ -85,6 +86,8 @@ fun MainScreen(viewModel: MainViewModel) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val commonReady by viewModel.commonReady.collectAsStateWithLifecycle()
     val task by viewModel.task.collectAsStateWithLifecycle()
+    val shared by viewModel.shared.collectAsStateWithLifecycle()
+    val loadingShared by viewModel.loadingShared.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
 
     val snackbar = remember { SnackbarHostState() }
@@ -175,13 +178,18 @@ fun MainScreen(viewModel: MainViewModel) {
                     )
                 }
 
-                val available = viewModel.catalog.words.filter { word -> !commonReady || words.none { it.id == word.id } }
+                val available = (viewModel.catalog.words + shared.orEmpty()).filter { word -> !commonReady || words.none { it.id == word.id } }
                 items(available, key = { "available-${it.id}" }) { word ->
                     val running = task?.takeIf { it.wordId == word.id }
                     AvailableRow(word, running?.progress, running != null, task == null) { askLicenseFor = word }
                 }
                 item {
                     Column {
+                        if (loadingShared) {
+                            Hint(stringResource(R.string.shared_loading))
+                        } else if (shared == null) {
+                            OutlinedButton(onClick = viewModel::loadShared) { Text(stringResource(R.string.shared_show)) }
+                        }
                         OutlinedButton(onClick = pickFile, enabled = commonReady && task == null) {
                             Text(stringResource(R.string.import_file))
                         }
@@ -367,6 +375,7 @@ private fun AvailableRow(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(word.displayName, style = MaterialTheme.typography.titleMedium)
+                word.quality?.let { Hint(describe(word, it)) }
                 word.license?.let { Hint(licenseLabel(it)) }
             }
             if (running) CircularProgressIndicator()
@@ -382,6 +391,29 @@ private fun AvailableRow(
 @Composable
 private fun licenseLabel(license: License): String =
     if (license.nonCommercial) stringResource(R.string.non_commercial, license.id) else license.id
+
+/** Helps to decide whether to try a shared word. */
+@Composable
+private fun describe(word: ModelManifest, quality: Quality): String {
+    val grade = stringResource(
+        when (quality.grade) {
+            "good" -> R.string.grade_good
+            "fair" -> R.string.grade_fair
+            "experimental" -> R.string.grade_experimental
+            else -> R.string.grade_unmeasured
+        },
+    )
+    val quiet = quality.quiet
+    val noisy = quality.noisy
+    val real = quality.realVoices
+    return listOfNotNull(
+        word.contributor?.let { stringResource(R.string.shared_by, it, grade) } ?: stringResource(R.string.shared_by_others, grade),
+        if (quiet != null && noisy != null) stringResource(R.string.quality_heard, quiet * 100, noisy * 100) else null,
+        stringResource(R.string.quality_alarms, quality.falseAlarms, quality.speechHours),
+        if (real != null) stringResource(R.string.quality_real_voices, real.heard, real.said, real.people)
+        else stringResource(R.string.quality_no_real_voices),
+    ).joinToString("\n")
+}
 
 @Composable
 private fun LicenseDialog(
@@ -402,6 +434,7 @@ private fun LicenseDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(license.name, fontWeight = FontWeight.Bold)
                 if (license.nonCommercial) Text(stringResource(R.string.license_non_commercial))
+                word.quality?.let { Text(describe(word, it)) }
                 Text(stringResource(R.string.license_attribution, attribution))
                 if (includesCommon) Text(stringResource(R.string.license_common, commonAttribution))
                 Row {

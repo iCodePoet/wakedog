@@ -29,6 +29,9 @@ public final class AppModel {
     private(set) var isCommonReady: Bool
     private(set) var settings: WakeSettings
     private(set) var task: ModelTask?
+    /// The words that people shared, or nil until the user asks for them.
+    private(set) var shared: [ModelManifest]?
+    private(set) var isLoadingShared = false
     /// The result of the last download, import or deletion, when there is something to say.
     var message: String?
 
@@ -199,6 +202,26 @@ public final class AppModel {
         if enabledWords == before { session?.update(settings) } else { openSession() }
     }
 
+    /// The words that can be downloaded, from the catalog or shared by someone.
+    var available: [ModelManifest] {
+        (catalog.words + (shared ?? [])).filter { word in !isCommonReady || !words.contains { $0.id == word.id } }
+    }
+
+    func loadShared() {
+        guard shared == nil, !isLoadingShared else { return }
+        isLoadingShared = true
+        Task {
+            defer { isLoadingShared = false }
+            do {
+                let before = available.count
+                shared = try await store.sharedWords()
+                if available.count == before { message = L("shared_none") }
+            } catch {
+                message = L("shared_failed", error.localizedDescription)
+            }
+        }
+    }
+
     func download(_ word: ModelManifest) {
         guard task == nil else { return }
         task = ModelTask(wordId: word.id)
@@ -209,6 +232,8 @@ public final class AppModel {
                     Task { @MainActor in if self.task != nil { self.task?.progress = progress } }
                 }
                 add(word)
+            } catch let error as InvalidModelError {
+                message = L("download_failed", L("not_a_word_model", error.reason))
             } catch {
                 message = L("download_failed", error.localizedDescription)
             }

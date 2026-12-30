@@ -171,6 +171,29 @@ public sealed class AppTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task ShowsAndDownloadsSharedWords()
+    {
+        var (model, window) = Open(new RecordingSource("weather_synth.wav"));
+        Assert.DoesNotContain(model.Available, item => item.IsShared);
+        await model.LoadSharedAsync();
+        Assert.Null(model.Message);
+        Assert.False(model.CanLoadShared || model.IsLoadingShared);
+        var item = model.Available.First(item => item.IsShared);
+        Assert.StartsWith("Shared by", item.QualityText);
+        Screenshot(window, "shared");
+        var license = new LicenseWindow(item.Word, model.Catalog.Common, includesCommon: true);
+        license.Show();
+        Screenshot(license, "license-shared");
+        license.Close();
+
+        await model.DownloadAsync(item);
+        Assert.Null(model.Message);
+        Assert.True(model.CanStart);
+        Assert.DoesNotContain(model.Available, other => other.Word.Id == item.Word.Id);
+        Assert.Equal(item.Word.RecommendedThreshold, model.Words.Single().Threshold);
+    }
+
+    [AvaloniaFact]
     public async Task ExplainsABlockedMicrophone()
     {
         var (model, window) = Open(new RecordingSource("weather_synth.wav") { Denied = true }, "hey_jarvis");

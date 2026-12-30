@@ -34,12 +34,41 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _task = MutableStateFlow<ModelTask?>(null)
     val task: StateFlow<ModelTask?> = _task.asStateFlow()
 
+    private val _shared = MutableStateFlow<List<ModelManifest>?>(null)
+    /** The words that people shared, or null until the user asks for them. */
+    val shared: StateFlow<List<ModelManifest>?> = _shared.asStateFlow()
+
+    private val _loadingShared = MutableStateFlow(false)
+    val loadingShared: StateFlow<Boolean> = _loadingShared.asStateFlow()
+
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
     fun download(word: ModelManifest) = runTask(ModelTask(word.id, 0f), R.string.download_failed) {
         models.download(word) { _task.value = ModelTask(word.id, it) }
         settingsStore.update { it.with(WordSetting(word.id, threshold = word.recommendedThreshold)) }
+    }
+
+    fun loadShared() {
+        if (_loadingShared.value) return
+        _loadingShared.value = true
+        viewModelScope.launch {
+            try {
+                val found = models.sharedWords()
+                _shared.value = found
+                if (found.all { new -> words.value.any { it.id == new.id } }) {
+                    _message.value = getApplication<Application>().getString(R.string.shared_none)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("MainViewModel", "No list of shared words", e)
+                _message.value = getApplication<Application>()
+                    .getString(R.string.shared_failed, e.message ?: e.javaClass.simpleName)
+            } finally {
+                _loadingShared.value = false
+            }
+        }
     }
 
     fun import(uri: Uri) = runTask(ModelTask(null, null), R.string.import_failed) {

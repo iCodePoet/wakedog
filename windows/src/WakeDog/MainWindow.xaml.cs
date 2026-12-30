@@ -49,6 +49,8 @@ public partial class MainWindow : Window
         if (license.ShowDialog() == true) await _model.DownloadAsync(item);
     }
 
+    private async void OnShowShared(object sender, RoutedEventArgs e) => await _model.LoadSharedAsync();
+
     private void OnDelete(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: WordItem item }) return;

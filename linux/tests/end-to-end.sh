@@ -43,6 +43,7 @@ wait_for() { # text, file
 
 echo "== Words"
 "$wakedog" listen 2> "$temp/none.err" && fail "it listens without a word"
+"$wakedog" shared 2> /dev/null | grep -q "^hey_claude_ko " || fail "the list of shared words"
 "$wakedog" download hey_jarvis < /dev/null > /dev/null 2>&1 && fail "it downloads without accepting the license"
 "$wakedog" download hey_jarvis --accept-license > /dev/null 2>&1 || fail "the download"
 cp "$XDG_DATA_HOME/wakedog/models/words/hey_jarvis.onnx" "$temp/My Word.onnx"

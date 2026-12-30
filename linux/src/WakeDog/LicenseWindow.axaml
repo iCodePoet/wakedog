@@ -8,6 +8,7 @@
         <TextBlock x:Name="Heading" FontSize="18" FontWeight="SemiBold" />
         <TextBlock x:Name="LicenseName" />
         <TextBlock x:Name="NonCommercial" Text="{local:Tr license_non_commercial}" />
+        <TextBlock x:Name="Tested" />
         <TextBlock x:Name="Attribution" />
         <TextBlock x:Name="Common" />
         <StackPanel Orientation="Horizontal">

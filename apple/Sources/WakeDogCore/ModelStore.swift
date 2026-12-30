@@ -8,7 +8,8 @@ public final class ModelStore: Sendable {
         public var errorDescription: String? { reason }
     }
 
-    private static let maxImportBytes = 100 * 1024 * 1024
+    /// The words that people shared. See spec/README.md.
+    private static let sharedList = URL(string: "https://raw.githubusercontent.com/iCodePoet/wakedog-models/main/index.json")!
 
     public let catalog: Catalog
     private let commonDirectory: URL
@@ -54,6 +55,13 @@ public final class ModelStore: Sendable {
             .sorted { $0.displayName < $1.displayName }
     }
 
+    /// Gets the list of words that people shared, without those that the catalog already has.
+    public func sharedWords() async throws -> [ModelManifest] {
+        let (data, response) = try await URLSession.shared.data(from: Self.sharedList)
+        if let status = (response as? HTTPURLResponse)?.statusCode, status != 200 { throw StoreError(reason: "HTTP \(status)") }
+        return try Spec.parseSharedList(data).filter { word in !catalog.words.contains { $0.id == word.id } }
+    }
+
     /// Downloads `word`, and the common models when they are missing. `progress` gets 0...1.
     public func download(_ word: ModelManifest, progress: @Sendable (Double) -> Void) async throws {
         var jobs = missingCommonFiles.map { ($0, commonDirectory.appendingPathComponent($0.name)) }
@@ -61,14 +69,14 @@ public final class ModelStore: Sendable {
         let total = max(1, jobs.reduce(0) { $0 + $1.0.sizeBytes })
         var done = 0
         for (file, target) in jobs {
-            try await fetch(file, to: target)
+            try await fetch(file, to: target, isWord: file == word.file)
             done += file.sizeBytes
             progress(Double(done) / Double(total))
         }
         try save(word)
     }
 
-    private func fetch(_ file: ModelFile, to target: URL) async throws {
+    private func fetch(_ file: ModelFile, to target: URL, isWord: Bool) async throws {
         guard let url = file.url.flatMap(URL.init(string:)), url.scheme == "https" else {
             throw StoreError(reason: "\(file.name) has no download address")
         }
@@ -80,13 +88,15 @@ public final class ModelStore: Sendable {
         guard try sha256(of: temporary) == file.sha256 else {
             throw StoreError(reason: "\(file.name): the downloaded file is damaged")
         }
+        // Anyone can share a word, so it gets the same check as an imported file.
+        if isWord { try WakeWordEngine.validateWordModel(at: temporary) }
         try replace(target, with: temporary)
     }
 
     /// Copies the .onnx file at `url` into the app after checking that it is a wake word model.
     public func importWord(from url: URL) throws -> ModelManifest {
         let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-        guard size <= Self.maxImportBytes else { throw StoreError(reason: "The file is larger than expected") }
+        guard size <= Spec.maxModelBytes else { throw StoreError(reason: "The file is larger than expected") }
 
         // Check the copy rather than the original, which could change in between.
         let copy = wordsDirectory.appendingPathComponent("import-\(UUID().uuidString).tmp")

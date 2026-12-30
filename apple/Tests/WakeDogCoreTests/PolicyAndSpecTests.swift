@@ -53,6 +53,32 @@ final class SpecTests: XCTestCase {
         }
     }
 
+    func testSharedListLeavesOutWhatItCannotUse() throws {
+        let good = #"{"grade":"good","quiet":0.93,"noisy":0.85,"falseAlarms":1,"speechHours":3.1,"realVoices":null}"#
+        let tried = #"{"grade":"unmeasured","quiet":null,"noisy":null,"falseAlarms":0,"speechHours":1.8,"realVoices":{"people":2,"said":40,"heard":35}}"#
+        func entry(_ id: String, version: Int = 1, size: Int = 5, quality: String? = nil, more: String = "") -> String {
+            """
+            {"schemaVersion":\(version),"id":"\(id)","displayName":"헤이 클로드","pipeline":"openwakeword-v1",
+             "file":{"name":"a.onnx","sha256":"00","sizeBytes":\(size),"url":"https://example.com/a.onnx"},
+             "license":{"id":"MIT","name":"MIT License"},"attribution":"Someone","quality":\(quality ?? good)\(more)}
+            """
+        }
+        let entries = [
+            entry("good_one", more: #","later":1"#), entry("good_one"), entry("../bad"), entry("newer", version: 2),
+            entry("huge", size: 999_999_999_999), entry("untested", quality: "null"),
+            entry("bad_name", more: #","contributor":"not a name""#), "7", "null",
+            entry("named", more: #","contributor":"octo-cat""#), entry("tried", quality: tried),
+        ]
+        let words = try Spec.parseSharedList(Data(#"{"schemaVersion":1,"later":true,"words":[\#(entries.joined(separator: ","))]}"#.utf8))
+        XCTAssertEqual(words.map(\.id), ["good_one", "named", "tried"])
+        XCTAssertEqual(words[0].quality, Quality(grade: "good", quiet: 0.93, noisy: 0.85, falseAlarms: 1, speechHours: 3.1))
+        XCTAssertEqual(words[1].contributor, "octo-cat")
+        XCTAssertEqual(words[2].quality?.realVoices, Quality.RealVoices(people: 2, said: 40, heard: 35))
+        XCTAssertEqual(try Spec.parseManifest(Spec.encode(words[0])), words[0])
+        XCTAssertThrowsError(try Spec.parseSharedList(Data(#"{"schemaVersion":2,"words":[]}"#.utf8)))
+        XCTAssertThrowsError(try Spec.parseSharedList(Data("<html>".utf8)))
+    }
+
     func testIdsFromFileNames() {
         XCTAssertEqual(Spec.idFromFileName("Hey-Claude v2.onnx", taken: []), "hey_claude_v2")
         XCTAssertEqual(Spec.idFromFileName("헤이 클로드.onnx", taken: []), "model")
@@ -99,6 +125,36 @@ final class ModelStoreTests: XCTestCase {
         XCTAssertThrowsError(try store.importWord(from: source))
         let left = try FileManager.default.contentsOfDirectory(atPath: directory.appendingPathComponent("models/words").path)
         XCTAssertEqual(left, [])
+    }
+
+    func testDownloadsASharedWord() async throws {
+        try TestFiles.requireModels()
+        let words = try await retryNetwork { try await self.store.sharedWords() }
+        let word = try XCTUnwrap(words.first)
+        XCTAssertFalse(words.contains { $0.id == "hey_jarvis" })
+        try await retryNetwork { try await self.store.download(word) { _ in } }
+        XCTAssertEqual(store.words(), [word])
+    }
+
+    /// GitHub limits how often one address may download, and CI computers share theirs with many others.
+    private func retryNetwork<T>(_ action: () async throws -> T) async throws -> T {
+        for _ in 0 ..< 4 {
+            do { return try await action() } catch { try await Task.sleep(for: .seconds(20)) }
+        }
+        return try await action()
+    }
+
+    func testADownloadThatIsNotAWakeWordIsNotInstalled() async throws {
+        try TestFiles.requireModels()
+        // A real download with the right SHA-256, but it is one of the shared models.
+        var word = try XCTUnwrap(TestFiles.catalog().words.first)
+        word.id = "not_a_word"
+        word.file = try TestFiles.catalog().common.files[0].file
+        do {
+            try await store.download(word) { _ in }
+            XCTFail("It was installed")
+        } catch is InvalidModelError {}
+        XCTAssertEqual(store.words(), [])
     }
 
     func testSettingsFile() throws {

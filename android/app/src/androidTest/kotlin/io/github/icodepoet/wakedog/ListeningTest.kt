@@ -3,12 +3,15 @@ package io.github.icodepoet.wakedog
 import android.Manifest
 import android.app.NotificationManager
 import android.content.pm.PackageManager
+import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.PowerManager
 import android.os.SystemClock
 import android.system.Os
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -31,6 +34,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -58,7 +62,7 @@ class ListeningTest {
         shell("wm dismiss-keyguard")
         shell("cmd locale set-app-locales ${app.packageName} --locales en-US")
         val word = app.models.catalog.words.first { it.id == "hey_jarvis" }
-        if (app.models.words.value.none { it.id == word.id }) runBlocking { app.models.download(word) {} }
+        if (app.models.words.value.none { it.id == word.id }) retryNetwork { app.models.download(word) {} }
         app.settings.update { it.with(WordSetting(word.id)) }
         assertTrue(app.models.commonReady.value)
     }
@@ -137,6 +141,72 @@ class ListeningTest {
     }
 
     @Test
+    fun showsAndDownloadsSharedWords() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            SystemClock.sleep(2000)
+            showSharedWords()
+            scrollTo("Shared by")
+            screenshot("3-shared")
+        }
+        val word = retryNetwork { app.models.sharedWords() }.first()
+        retryNetwork { app.models.download(word) {} }
+        assertTrue(app.models.words.value.any { it == word })
+        runBlocking { app.models.delete(word.id) }
+    }
+
+    private fun showSharedWords() {
+        val button = app.getString(R.string.shared_show)
+        repeat(NETWORK_TRIES) {
+            val bounds = scrollTo(button)
+            shell("input tap ${bounds.centerX()} ${bounds.centerY()}")
+            SystemClock.sleep(1000)
+            waitUntil("the list arrived") { find(app.getString(R.string.shared_loading)) == null }
+            if (find(button) == null) return
+            screenshot("no-list")
+            SystemClock.sleep(NETWORK_PAUSE_MS)
+        }
+        throw AssertionError("The list of shared words did not arrive")
+    }
+
+    /** GitHub limits how often one address may download, and CI computers share theirs with many others. */
+    private fun <T> retryNetwork(action: suspend () -> T): T {
+        repeat(NETWORK_TRIES - 1) {
+            try {
+                return runBlocking { action() }
+            } catch (e: IOException) {
+                Log.w("ListeningTest", "Trying again", e)
+                SystemClock.sleep(NETWORK_PAUSE_MS)
+            }
+        }
+        return runBlocking { action() }
+    }
+
+    /** Scrolls down to this text and returns its place on the screen. */
+    private fun scrollTo(text: String): Rect {
+        val screen = app.resources.displayMetrics
+        val middle = screen.widthPixels / 2
+        repeat(12) {
+            val bounds = Rect()
+            find(text)?.getBoundsInScreen(bounds)
+            // Not at the very bottom, where the system's navigation bar is.
+            if (!bounds.isEmpty && bounds.bottom < screen.heightPixels * 0.85) return bounds
+            shell("input swipe $middle ${screen.heightPixels * 7 / 10} $middle ${screen.heightPixels * 4 / 10} 300")
+            SystemClock.sleep(1000)
+        }
+        screenshot("not-found")
+        throw AssertionError("There is no \"$text\" on the screen")
+    }
+
+    /** Compose does not support the system's own search by text, so this looks at every item on the screen. */
+    private fun find(
+        text: String, node: AccessibilityNodeInfo? = instrumentation.uiAutomation.rootInActiveWindow,
+    ): AccessibilityNodeInfo? = when {
+        node == null -> null
+        node.text?.contains(text) == true -> node
+        else -> (0 until node.childCount).firstNotNullOfOrNull { index -> node.getChild(index)?.let { find(text, it) } }
+    }
+
+    @Test
     fun onnxRuntimeUsageDataIsOff() {
         assertEquals("1", Os.getenv("ORT_DISABLE_TELEMETRY"))
         val info = app.packageManager.getPackageInfo(
@@ -190,5 +260,10 @@ class ListeningTest {
         }
 
         override fun close() = Unit
+    }
+
+    private companion object {
+        const val NETWORK_TRIES = 5
+        const val NETWORK_PAUSE_MS = 20_000L
     }
 }

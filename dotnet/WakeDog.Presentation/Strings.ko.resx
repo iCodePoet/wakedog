@@ -49,6 +49,20 @@
   <data name="license_text"><value>라이선스 전문</value></data>
   <data name="license_source"><value>출처</value></data>
   <data name="license_accept"><value>동의하고 내려받기</value></data>
+  <data name="shared_show"><value>다른 사람이 공유한 단어 보기</value></data>
+  <data name="shared_loading"><value>목록을 받는 중…</value></data>
+  <data name="shared_failed"><value>공유된 단어 목록을 받지 못했습니다: {0}</value></data>
+  <data name="shared_none"><value>지금은 다른 공유된 단어가 없습니다.</value></data>
+  <data name="shared_by"><value>@{0} 님이 공유함 · {1}</value></data>
+  <data name="shared_by_others"><value>다른 사람이 공유함 · {0}</value></data>
+  <data name="grade_good"><value>좋음</value></data>
+  <data name="grade_fair"><value>보통</value></data>
+  <data name="grade_experimental"><value>실험용</value></data>
+  <data name="grade_unmeasured"><value>측정 안 됨</value></data>
+  <data name="quality_heard"><value>시험 목소리: 조용한 곳 {0:0}%, 소음 속 {1:0}% 감지</value></data>
+  <data name="quality_alarms"><value>오작동: 말소리 {1:0.0}시간 동안 {0}번</value></data>
+  <data name="quality_real_voices"><value>실제 목소리: {1}번 중 {0}번 감지, {2}명 (공유한 사람이 적은 값)</value></data>
+  <data name="quality_no_real_voices"><value>실제 목소리로 시험하지 않음</value></data>
   <data name="recent_detections"><value>최근 감지</value></data>
   <data name="no_detections"><value>아직 감지된 단어가 없습니다.</value></data>
   <data name="background_hint_windows"><value>이 창을 닫거나 화면이 꺼져도 계속 듣습니다. 멈추려면 작업 표시줄 오른쪽 끝의 강아지 아이콘을 누르세요. 컴퓨터가 절전 상태인 동안에는 들을 수 없습니다.</value></data>
@@ -64,11 +78,13 @@
   wakedog                     창을 엽니다
   wakedog listen [--scores]   창 없이 듣고, 감지할 때마다 “시간 단어 점수”를 한 줄씩 출력합니다
   wakedog words               설치한 단어와 내려받을 수 있는 단어를 보여 줍니다
+  wakedog shared              다른 사람이 공유한 단어와 시험 결과를 보여 줍니다
   wakedog download 단어       라이선스를 보여 준 뒤 단어를 내려받습니다 (--accept-license: 묻지 않고 동의)
   wakedog import 파일.onnx    openWakeWord 단어 모델을 추가합니다
   wakedog set 단어 값         on, off 또는 감지할 점수(0.05~0.95, 낮을수록 민감)
   wakedog delete 단어         단어를 삭제합니다</value></data>
   <data name="cli_in_use" xml:space="preserve"><value>WakeDog이 이미 열려 있습니다. 그 창에서 바꾸거나 먼저 종료해 주세요.</value></data>
+  <data name="cli_shared_hint" xml:space="preserve"><value>추가하려면 “wakedog download 단어”를 실행하세요.</value></data>
   <data name="cli_unknown_word" xml:space="preserve"><value>“{0}” 단어를 찾지 못했습니다. “wakedog words”로 확인하세요.</value></data>
   <data name="cli_no_words" xml:space="preserve"><value>켜져 있는 웨이크워드가 없습니다. 예: wakedog download hey_jarvis</value></data>
   <data name="cli_listening" xml:space="preserve"><value>{0} 마이크로 듣는 중: {1}</value></data>

@@ -38,6 +38,7 @@ Avalonia's build tools normally report every build to its makers. This project l
 wakedog download hey_jarvis              # shows the license and asks
 wakedog import my_word.onnx              # a word that you trained yourself
 wakedog words                            # what is installed
+wakedog shared                           # words that others shared, with their test results
 wakedog set hey_jarvis 0.4               # the score that counts as heard, or: on, off
 wakedog listen --scores                  # live scores, to find a good value
 ```

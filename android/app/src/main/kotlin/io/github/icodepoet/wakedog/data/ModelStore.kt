@@ -19,9 +19,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
@@ -61,6 +63,22 @@ class ModelStore(private val context: Context) {
             }
         }.sortedBy { it.displayName }
 
+    /** Gets the list of words that people shared, without those that the catalog already has. */
+    suspend fun sharedWords(): List<ModelManifest> = withContext(Dispatchers.IO) {
+        val connection = URL(SHARED_LIST).openConnection() as HttpURLConnection
+        connection.connectTimeout = 15_000
+        connection.readTimeout = 30_000
+        val text = try {
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) throw IOException("HTTP ${connection.responseCode}")
+            ByteArrayOutputStream().also { output ->
+                connection.inputStream.use { copy(it, output, MAX_LIST_BYTES) {} }
+            }.toString(Charsets.UTF_8.name())
+        } finally {
+            connection.disconnect()
+        }
+        Spec.parseSharedList(text).filter { shared -> catalog.words.none { it.id == shared.id } }
+    }
+
     /** Downloads [word], and the common models when they are missing. [onProgress] gets 0..1. */
     suspend fun download(word: ModelManifest, onProgress: (Float) -> Unit) = withContext(Dispatchers.IO) {
         mutex.withLock {
@@ -69,7 +87,7 @@ class ModelStore(private val context: Context) {
             val total = jobs.sumOf { it.first.sizeBytes }.coerceAtLeast(1)
             var done = 0L
             for ((file, target) in jobs) {
-                fetch(file, target) { onProgress((done + it).toFloat() / total) }
+                fetch(file, target, isWord = file == word.file) { onProgress((done + it).toFloat() / total) }
                 done += file.sizeBytes
             }
             saveManifest(word)
@@ -86,7 +104,7 @@ class ModelStore(private val context: Context) {
             try {
                 val input = context.contentResolver.openInputStream(uri)
                     ?: throw IOException("Cannot open $fileName")
-                val sha256 = input.use { copy(it, temp, MAX_IMPORT_BYTES) {} }
+                val sha256 = input.use { copy(it, temp.outputStream(), Spec.MAX_MODEL_BYTES) {} }
                 WakeWordEngine.validateWordModel(temp.path)
 
                 val taken = _words.value.map { it.id } + catalog.words.map { it.id }
@@ -126,8 +144,9 @@ class ModelStore(private val context: Context) {
         return name ?: uri.lastPathSegment?.substringAfterLast('/') ?: "model.onnx"
     }
 
-    private suspend fun fetch(file: ModelFile, target: File, onBytes: (Long) -> Unit) {
-        val url = requireNotNull(file.url) { "${file.name} has no download address" }
+    private suspend fun fetch(file: ModelFile, target: File, isWord: Boolean, onBytes: (Long) -> Unit) {
+        val url = file.url?.takeIf { it.startsWith("https://") }
+            ?: throw IOException("${file.name} has no download address")
         val temp = File(target.path + ".part")
         val connection = URL(url).openConnection() as HttpURLConnection
         connection.connectTimeout = 15_000
@@ -136,8 +155,10 @@ class ModelStore(private val context: Context) {
             if (connection.responseCode != HttpURLConnection.HTTP_OK) {
                 throw IOException("${file.name}: HTTP ${connection.responseCode}")
             }
-            val sha256 = connection.inputStream.use { copy(it, temp, file.sizeBytes, onBytes) }
+            val sha256 = connection.inputStream.use { copy(it, temp.outputStream(), file.sizeBytes, onBytes) }
             if (sha256 != file.sha256) throw IOException("${file.name}: the downloaded file is damaged")
+            // Anyone can share a word, so it gets the same check as an imported file.
+            if (isWord) WakeWordEngine.validateWordModel(temp.path)
             move(temp, target)
         } finally {
             connection.disconnect()
@@ -146,11 +167,11 @@ class ModelStore(private val context: Context) {
     }
 
     /** Copies at most [limit] bytes and returns the SHA-256 of what was copied. */
-    private suspend fun copy(input: InputStream, target: File, limit: Long, onBytes: (Long) -> Unit): String {
+    private suspend fun copy(input: InputStream, target: OutputStream, limit: Long, onBytes: (Long) -> Unit): String {
         val digest = MessageDigest.getInstance("SHA-256")
         val buffer = ByteArray(64 * 1024)
         var total = 0L
-        target.outputStream().use { output ->
+        target.use { output ->
             while (true) {
                 currentCoroutineContext().ensureActive()
                 val read = input.read(buffer)
@@ -171,6 +192,9 @@ class ModelStore(private val context: Context) {
 
     private companion object {
         const val TAG = "ModelStore"
-        const val MAX_IMPORT_BYTES = 100L * 1024 * 1024
+        const val MAX_LIST_BYTES = 5L * 1024 * 1024
+
+        /** The words that people shared. See spec/README.md. */
+        const val SHARED_LIST = "https://raw.githubusercontent.com/iCodePoet/wakedog-models/main/index.json"
     }
 }

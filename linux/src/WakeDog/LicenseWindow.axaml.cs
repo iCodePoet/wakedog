@@ -13,6 +13,8 @@ public sealed partial class LicenseWindow : Window
         Heading.Text = Text.Get("license_title", word.DisplayName);
         LicenseName.Text = $"{license.Name} ({license.Id})";
         NonCommercial.IsVisible = license.NonCommercial;
+        Tested.Text = word.Quality is { } quality ? AppModel.Describe(word, quality) : "";
+        Tested.IsVisible = word.Quality is not null;
         Attribution.Text = Text.Get("license_attribution", word.Attribution ?? common.Attribution);
         Common.Text = Text.Get("license_common", common.Attribution);
         Common.IsVisible = includesCommon;

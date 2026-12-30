@@ -87,7 +87,7 @@ public sealed class WordItem(AppModel model, ModelManifest word) : Observable
     }
 }
 
-/// <summary>A word from the catalog that can be downloaded.</summary>
+/// <summary>A word that can be downloaded, from the catalog or shared by someone.</summary>
 public sealed class AvailableItem(ModelManifest word) : Observable
 {
     private double? _progress;
@@ -95,6 +95,8 @@ public sealed class AvailableItem(ModelManifest word) : Observable
     public ModelManifest Word => word;
     public string DisplayName => word.DisplayName;
     public string LicenseLabel => word.License is { } license ? AppModel.LicenseLabel(license) : "";
+    public bool IsShared => word.Quality is not null;
+    public string QualityText => word.Quality is { } quality ? AppModel.Describe(word, quality) : "";
 
     /// <summary>From 0 to 1, or null when it is not being downloaded.</summary>
     public double? Progress
@@ -143,6 +145,8 @@ public sealed class AppModel : Observable, IDisposable
     private string? _message;
     private bool _isBusy;
     private bool _isImporting;
+    private bool _isLoadingShared;
+    private IReadOnlyList<ModelManifest>? _shared;
 
     /// <summary>A word was heard.</summary>
     public event Action<Detection>? Detected;
@@ -171,6 +175,25 @@ public sealed class AppModel : Observable, IDisposable
 
     public static string LicenseLabel(License license) =>
         license.NonCommercial ? Text.Get("non_commercial", license.Id) : license.Id;
+
+    /// <summary>Helps to decide whether to try a shared word.</summary>
+    public static string Describe(ModelManifest word, Quality quality)
+    {
+        var grade = Text.Get(quality.Grade switch
+        {
+            "good" => "grade_good",
+            "fair" => "grade_fair",
+            "experimental" => "grade_experimental",
+            _ => "grade_unmeasured",
+        });
+        List<string> parts = [word.Contributor is { } name ? Text.Get("shared_by", name, grade) : Text.Get("shared_by_others", grade)];
+        if (quality is { Quiet: { } quiet, Noisy: { } noisy }) parts.Add(Text.Get("quality_heard", quiet * 100, noisy * 100));
+        parts.Add(Text.Get("quality_alarms", quality.FalseAlarms, quality.SpeechHours));
+        parts.Add(quality.RealVoices is { } real
+            ? Text.Get("quality_real_voices", real.Heard, real.Said, real.People)
+            : Text.Get("quality_no_real_voices"));
+        return string.Join('\n', parts);
+    }
 
     public Catalog Catalog => _store.Catalog;
     public WakeSettings Settings { get; private set; }
@@ -364,6 +387,40 @@ public sealed class AppModel : Observable, IDisposable
     public bool NeedsDownload => !IsCommonReady;
     public bool IsImporting { get => _isImporting; private set => Set(ref _isImporting, value); }
 
+    /// <summary>The list of shared words is only fetched when the user asks for it.</summary>
+    public bool CanLoadShared => _shared is null && !IsLoadingShared;
+
+    public bool IsLoadingShared
+    {
+        get => _isLoadingShared;
+        private set
+        {
+            Set(ref _isLoadingShared, value);
+            Changed(nameof(CanLoadShared));
+        }
+    }
+
+    public async Task LoadSharedAsync()
+    {
+        if (!CanLoadShared) return;
+        IsLoadingShared = true;
+        try
+        {
+            _shared = await _store.SharedWordsAsync();
+            var before = Available.Count;
+            RefreshWords();
+            if (Available.Count == before) Message = Text.Get("shared_none");
+        }
+        catch (Exception error) when (error is HttpRequestException or OperationCanceledException or UnsupportedFileException)
+        {
+            Message = Text.Get("shared_failed", error.Message);
+        }
+        finally
+        {
+            IsLoadingShared = false;
+        }
+    }
+
     /// <summary>The result of the last download, import or deletion, when there is something to say.</summary>
     public string? Message
     {
@@ -414,6 +471,11 @@ public sealed class AppModel : Observable, IDisposable
         {
             await _store.DownloadAsync(item.Word, new Progress<double>(value => { if (item.IsDownloading) item.Progress = value; }));
             Add(item.Word);
+        }
+        catch (InvalidModelException error)
+        {
+            Message = Text.Get("download_failed", Text.Get("not_a_word_model", error.Message));
+            RefreshWords();
         }
         catch (Exception error) when (error is HttpRequestException or OperationCanceledException or IOException
             or UnauthorizedAccessException or ModelStoreException)
@@ -487,7 +549,7 @@ public sealed class AppModel : Observable, IDisposable
         var ready = IsCommonReady;
         Replace(
             Available,
-            [.. Catalog.Words.Where(word => !ready || Words.All(item => item.Word.Id != word.Id))],
+            [.. Catalog.Words.Concat(_shared ?? []).Where(word => !ready || Words.All(item => item.Word.Id != word.Id))],
             item => item.Word,
             word => new AvailableItem(word));
         foreach (var name in new[] { nameof(IsCommonReady), nameof(NeedsDownload), nameof(CanImport) }) Changed(name);

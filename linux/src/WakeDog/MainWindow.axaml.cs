@@ -71,6 +71,8 @@ public sealed partial class MainWindow : Window
         if (await license.ShowDialog<bool>(this)) await _model.DownloadAsync(item);
     }
 
+    private async void OnShowShared(object? sender, RoutedEventArgs e) => await _model.LoadSharedAsync();
+
     private void OnDelete(object? sender, RoutedEventArgs e)
     {
         if (sender is Control { DataContext: WordItem item }) _model.Delete(item);

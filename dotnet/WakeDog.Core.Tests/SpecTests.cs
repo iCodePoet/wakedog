@@ -30,6 +30,39 @@ public sealed class SpecTests
         Assert.Equal(TestFiles.Word("hey_jarvis"), Spec.ParseManifest(json));
     }
 
+    private static string Entry(string id, string more = "", string quality = """{"grade":"good","quiet":0.93,"noisy":0.85,"falseAlarms":1,"speechHours":3.1,"realVoices":null}""") => $$"""
+        {"schemaVersion":1,"id":"{{id}}","displayName":"헤이 클로드","language":"ko","pipeline":"openwakeword-v1",
+         "file":{"name":"a.onnx","sha256":"00","sizeBytes":5,"url":"https://example.com/a.onnx"},
+         "license":{"id":"MIT","name":"MIT License"},"attribution":"Someone","quality":{{quality}}{{more}}}
+        """;
+
+    [Fact]
+    public void ReadsTheListOfSharedWordsAndLeavesOutWhatItCannotUse()
+    {
+        var words = Spec.ParseSharedList($$"""
+            {"schemaVersion":1,"later":true,"words":[
+              {{Entry("good_one", more: ""","later":1""")}},
+              {{Entry("good_one")}},
+              {{Entry("../bad")}},
+              {{Entry("newer").Replace("\"schemaVersion\":1", "\"schemaVersion\":2")}},
+              {{Entry("huge").Replace("\"sizeBytes\":5", "\"sizeBytes\":999999999999")}},
+              {{Entry("untested", quality: "null")}},
+              {{Entry("no_author").Replace("\"Someone\"", "null")}},
+              {{Entry("bad_name", more: ""","contributor":"not a name" """)}},
+              {{Entry("named", more: ""","contributor":"octo-cat" """)}},
+              7, null,
+              {{Entry("tried", quality: """{"grade":"unmeasured","quiet":null,"noisy":null,"falseAlarms":0,"speechHours":1.8,"realVoices":{"people":2,"said":40,"heard":35}}""")}}
+            ]}
+            """);
+        Assert.Equal(["good_one", "named", "tried"], words.Select(word => word.Id));
+        Assert.Equal(new Quality { Grade = "good", Quiet = 0.93, Noisy = 0.85, FalseAlarms = 1, SpeechHours = 3.1 }, words[0].Quality);
+        Assert.Equal(new RealVoices { People = 2, Said = 40, Heard = 35 }, words[2].Quality!.RealVoices);
+        Assert.Equal("octo-cat", words[1].Contributor);
+        Assert.Equal(words[0], Spec.ParseManifest(Spec.Serialize(words[0])));
+        Assert.Throws<UnsupportedFileException>(() => Spec.ParseSharedList("""{"schemaVersion":2,"words":[]}"""));
+        Assert.Throws<UnsupportedFileException>(() => Spec.ParseSharedList("<html>"));
+    }
+
     [Theory]
     [InlineData("""{"schemaVersion":2}""")]
     [InlineData("""{"words":[]}""")]

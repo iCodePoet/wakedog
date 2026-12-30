@@ -49,6 +49,20 @@
   <data name="license_text"><value>License text</value></data>
   <data name="license_source"><value>Source</value></data>
   <data name="license_accept"><value>Accept and download</value></data>
+  <data name="shared_show"><value>Show words that others shared</value></data>
+  <data name="shared_loading"><value>Getting the list…</value></data>
+  <data name="shared_failed"><value>Could not get the list of shared words: {0}</value></data>
+  <data name="shared_none"><value>There are no other shared words right now.</value></data>
+  <data name="shared_by"><value>Shared by @{0} · {1}</value></data>
+  <data name="shared_by_others"><value>Shared by others · {0}</value></data>
+  <data name="grade_good"><value>Good</value></data>
+  <data name="grade_fair"><value>Fair</value></data>
+  <data name="grade_experimental"><value>Experimental</value></data>
+  <data name="grade_unmeasured"><value>Not measured</value></data>
+  <data name="quality_heard"><value>Test voices: heard {0:0}% in quiet, {1:0}% in noise</value></data>
+  <data name="quality_alarms"><value>False alarms: {0} in {1:0.0} hours of speech</value></data>
+  <data name="quality_real_voices"><value>Real voices: heard {0} of {1}, people: {2} (reported by the person who shared it)</value></data>
+  <data name="quality_no_real_voices"><value>Not tested with real voices</value></data>
   <data name="recent_detections"><value>Recent detections</value></data>
   <data name="no_detections"><value>Nothing detected yet.</value></data>
   <data name="background_hint_windows"><value>WakeDog keeps listening when you close this window or the display turns off. Use the dog icon at the right end of the taskbar to stop it. It cannot hear anything while the computer is asleep.</value></data>
@@ -64,11 +78,13 @@
   wakedog                     open the window
   wakedog listen [--scores]   listen without a window and print “time word score” for every detection
   wakedog words               list the installed words and those you can download
+  wakedog shared              list the words that others shared, with their test results
   wakedog download WORD       show the license, then download the word (--accept-license: accept without asking)
   wakedog import FILE.onnx    add an openWakeWord word model
   wakedog set WORD VALUE      on, off, or the score that counts as heard (0.05 to 0.95, lower is more sensitive)
   wakedog delete WORD         delete the word</value></data>
   <data name="cli_in_use" xml:space="preserve"><value>WakeDog is already open. Change it there, or quit it first.</value></data>
+  <data name="cli_shared_hint" xml:space="preserve"><value>To add one, run “wakedog download WORD”.</value></data>
   <data name="cli_unknown_word" xml:space="preserve"><value>There is no word “{0}”. See “wakedog words”.</value></data>
   <data name="cli_no_words" xml:space="preserve"><value>No wake word is turned on. For example: wakedog download hey_jarvis</value></data>
   <data name="cli_listening" xml:space="preserve"><value>Listening on {0} for {1}</value></data>

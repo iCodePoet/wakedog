@@ -8,9 +8,11 @@ public sealed class ModelStoreException(string message) : Exception(message);
 /// <summary>The models and settings on this computer. Calls that change something must not overlap.</summary>
 public sealed class ModelStore
 {
-    private const long MaxImportBytes = 100 * 1024 * 1024;
+    /// <summary>The words that people shared. See spec/README.md.</summary>
+    private const string SharedList = "https://raw.githubusercontent.com/iCodePoet/wakedog-models/main/index.json";
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(5) };
+    private static readonly HttpClient ListHttp = new() { Timeout = TimeSpan.FromSeconds(30), MaxResponseContentBufferSize = 5 * 1024 * 1024 };
 
     private readonly string _commonFolder;
     private readonly string _wordsFolder;
@@ -71,7 +73,15 @@ public sealed class ModelStore
         return [.. words.OrderBy(word => word.DisplayName, StringComparer.CurrentCulture)];
     }
 
+    /// <summary>Gets the list of words that people shared, without those that the catalog already has.</summary>
+    public async Task<IReadOnlyList<ModelManifest>> SharedWordsAsync(CancellationToken cancel = default)
+    {
+        var words = Spec.ParseSharedList(await ListHttp.GetStringAsync(SharedList, cancel).ConfigureAwait(false));
+        return [.. words.ExceptBy(Catalog.Words.Select(word => word.Id), word => word.Id)];
+    }
+
     /// <summary>Downloads the word, and the common models when they are missing. The progress goes from 0 to 1.</summary>
+    /// <exception cref="InvalidModelException">What was downloaded is not a wake word model.</exception>
     public async Task DownloadAsync(ModelManifest word, IProgress<double>? progress = null, CancellationToken cancel = default)
     {
         List<(ModelFile File, string Target)> jobs = [.. MissingCommonFiles.Select(file => (file, CommonPath(file)))];
@@ -80,14 +90,14 @@ public sealed class ModelStore
         long done = 0;
         foreach (var (file, target) in jobs)
         {
-            await FetchAsync(file, target, bytes => progress?.Report(Math.Min(1, (double)(done + bytes) / total)), cancel)
+            await FetchAsync(file, target, isWord: file == word.File, bytes => progress?.Report(Math.Min(1, (double)(done + bytes) / total)), cancel)
                 .ConfigureAwait(false);
             done += file.SizeBytes;
         }
         Save(word);
     }
 
-    private static async Task FetchAsync(ModelFile file, string target, Action<long> onBytes, CancellationToken cancel)
+    private static async Task FetchAsync(ModelFile file, string target, bool isWord, Action<long> onBytes, CancellationToken cancel)
     {
         if (!Uri.TryCreate(file.Url, UriKind.Absolute, out var url) || url.Scheme != Uri.UriSchemeHttps)
             throw new ModelStoreException($"{file.Name} has no download address");
@@ -112,6 +122,8 @@ public sealed class ModelStore
                 }
             }
             if (Sha256(temporary) != file.Sha256) throw new ModelStoreException($"{file.Name}: the downloaded file is damaged");
+            // Anyone can share a word, so it gets the same check as an imported file.
+            if (isWord) WakeWordEngine.ValidateWordModel(temporary);
             File.Move(temporary, target, overwrite: true);
         }
         finally
@@ -128,7 +140,7 @@ public sealed class ModelStore
         var copy = Path.Combine(_wordsFolder, $"import-{Guid.NewGuid():N}.tmp");
         try
         {
-            if (new FileInfo(path).Length > MaxImportBytes) throw new ModelStoreException("The file is larger than expected");
+            if (new FileInfo(path).Length > Spec.MaxModelBytes) throw new ModelStoreException("The file is larger than expected");
             File.Copy(path, copy);
             // The original can be read-only, and then so is the copy.
             File.SetAttributes(copy, FileAttributes.Normal);
