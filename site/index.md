@@ -26,6 +26,7 @@ It is an unofficial port of [openWakeWord](https://github.com/dscripka/openWakeW
 ## What it does
 
 - **Ready-made wake words**: "hey jarvis", "alexa", "hey mycroft" and "hey rhasspy".
+- **Shared wake words**: pick one from [a collection that anyone can add to](https://github.com/iCodePoet/wakedog-models), with test results for each word.
 - **Custom wake words**: [type a word and train a model for it]({{ '/custom-wake-word/' | relative_url }}), in English or Korean, without recording anything. You can also import openWakeWord word models as `.onnx` files.
 - **Listening in the background**: with the screen off on Android, and with the window closed on a computer.
 - **Tuning**: a live score and adjustable sensitivity for each word.

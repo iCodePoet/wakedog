@@ -10,6 +10,10 @@ nav_order: 5
 Type a word, and WakeDog's training tool speaks it in many synthetic voices and trains a model from them. You don't record anything, and you don't need a GPU. The result is an `.onnx` file for the Android, Mac, Windows and Linux apps.
 {: .lead}
 
+## Use a word that someone shared
+
+You may not have to train anything. [WakeDog models](https://github.com/iCodePoet/wakedog-models#words) is a collection of wake words that people made and shared. It measures every word in the same way and gives it a grade, so you can compare them before you download one. Open the word's folder, download the `.onnx` file and [import it](#put-it-on-your-phone-or-computer).
+
 ## Choose a word
 
 Prefer two words, or at least three syllables, with sounds that are rare in everyday speech. "hey claude" works better than a short single word. In our tests, "marvin" was hard because it sounds so close to "marble" and "marvelled".
@@ -42,7 +46,7 @@ The tool also learns from English speech, so that the model ignores both languag
 
 ## Put it on your phone or computer
 
-1. Copy the `.onnx` file from the `output/` folder to the device.
+1. Copy the `.onnx` file to the device. The training tool puts it in the `output/` folder.
 2. In WakeDog, download any ready-made word. That also gets the two shared models that every word needs.
 3. Import the file (on Linux you can also use `wakedog import`), and set the sensitivity to the recommended threshold (`recommendedThreshold`) in the `.json` file next to it.
 
@@ -68,6 +72,10 @@ They are not a forecast for real people. In a check with recordings of real peop
 - **It mispronounces your word**: give another spelling with `--say "hey clawed"`.
 - **A similar phrase sets it off**: add that phrase with `--negative "hey cloud"` and train again.
 - **It misses you**: raise the sensitivity in the app.
+
+## Share your word
+
+If your word works well for you, others may want it too. The [contribution guide](https://github.com/iCodePoet/wakedog-models/blob/main/CONTRIBUTING.md) shows how to add it to the collection. You can do everything in the browser, with a GitHub account.
 
 ## Can I use my word commercially?
 
