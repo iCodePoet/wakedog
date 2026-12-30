@@ -1,11 +1,60 @@
-# Shared code for Mac and iPhone
+# WakeDog for Mac and iPhone
 
-A Swift package that [the Mac app](../macos/) and [the iPhone app](../ios/) are built from.
+A Swift package that [the Mac app](../macos/) and [the iPhone app](../ios/) are built from. Its detection is also a library for other apps.
 
-- `Sources/WakeDogCore/`: the detection engine, the [shared formats](../spec/README.md) and model storage
+## Use it in your app
+
+Runs your code when somebody says your wake word. It listens on the device, without the internet or an account.
+
+1. In Xcode, choose **File** > **Add Package Dependencies…**, enter `https://github.com/iCodePoet/wakedog` and add **WakeDog** to your app.
+2. Drag your word model into the project, for example `my_word.onnx`.
+3. In the target's **Info** tab, add **Privacy - Microphone Usage Description** with a text for the user. For a Mac app with the sandbox or the hardened runtime, also turn on **Audio Input** under **Signing & Capabilities**.
+4. Listen:
+
+   ```swift
+   import WakeDog
+
+   let model = Bundle.main.url(forResource: "my_word", withExtension: "onnx")!
+   let listener = try WakeWordListener(WakeWord(model)) { detection in
+       print("Heard \(detection.word)")
+   }
+   listener.start()
+   ```
+
+Keep the listener in a property, because it stops when nothing refers to it. [examples/apple](../examples/apple) is a complete app for iPhone, iPad and Mac with one short file of code.
+
+You need a word model, an `.onnx` file for [openWakeWord](https://github.com/dscripka/openWakeWord). [Train one](../training/) by typing a word, or [take one that somebody shared](https://github.com/iCodePoet/wakedog-models). Each model has its own license, and openWakeWord's ready-made ones are for non-commercial use only. There is no word model in the package.
+
+### Good to know
+
+- **Threads**: use the listener on the main thread. Your code is called there too.
+- **Recording after the word**: call `stop()` in your code for the word. When it returns, the microphone is free. Call `start()` when you are done.
+- **Sensitivity**: `WakeWord(model, threshold: 0.4)` hears more, and also more that is not your word. `listener.scores` shows the live score of every word.
+- **Several words**: `WakeWordListener(word1, word2) { … }`. `detection.word` tells you which one it was.
+- **Problems**: `listener.state` says whether the user allowed the microphone and whether something else uses it. It is published, so SwiftUI can show it.
+- **Your own audio**: add **WakeDogCore** instead of **WakeDog**. `WakeWordDetector` takes an `AVAudioPCMBuffer` or 16 kHz mono samples and leaves the microphone to you.
+- **In the background on iPhone**: turn on the background mode **Audio** and start listening while your app is on screen. [These are the limits](../ios/README.md#listening-in-the-background).
+- **Other sound on iPhone**: the listener sets the shared audio session to `playAndRecord`, mixed with other apps.
+
+### What it needs
+
+- iOS 17 or macOS 14, and Xcode 16
+- **Macs need Apple silicon.** Microsoft's builds of ONNX Runtime 1.28.0 for the Mac do not include Intel. In a Mac app, set the build setting **Architectures** to `arm64`, or the release build does not link.
+
+Your app then contains ONNX Runtime, and its license asks you to include the license text. The texts are next to the library, in `onnxruntime_macos.xcframework` and `onnxruntime_ios.xcframework`.
+
+The automated tests use synthetic speech. How well a word works with real voices depends on its model, so try it with yours.
+
+## What is where
+
+- `Sources/WakeDogCore/`: the detection engine, and the library `WakeDogCore`
+- `Sources/WakeDogMicrophone/`: the microphone of each platform
+- `Sources/WakeDog/`: the library `WakeDog`
+- `Sources/WakeDogUI/`: what only our apps need, such as the main screen, the [shared formats](../spec/README.md) and model storage
 - `Sources/COnnxRuntime/`: the few ONNX Runtime calls that the engine needs, wrapped in C
-- `Sources/WakeDogUI/`: the main screen, listening, the microphone of each platform and the notifications
-- `Resources/`: the app text in English and Korean, which both apps copy
+- `Resources/`: the text of our apps in English and Korean
+
+There are two `Package.swift` files for the same sources. The one here is for our apps and takes ONNX Runtime from `Frameworks/`. [The one at the top of the repository](../Package.swift) is for other apps, because Xcode only looks there, and it downloads ONNX Runtime from a release of this repository.
 
 ## Language
 
@@ -22,7 +71,7 @@ cd apple
 swift test
 ```
 
-The [iOS workflow](../.github/workflows/ios.yml) runs the same tests in the iPhone simulator.
+The [iOS workflow](../.github/workflows/ios.yml) runs the same tests in the iPhone simulator. `apple/check-package.sh` builds `examples/apple` with the package from the last commit.
 
 ## ONNX Runtime version
 

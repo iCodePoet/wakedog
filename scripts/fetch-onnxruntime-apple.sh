@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Puts the official ONNX Runtime 1.28.0 library into apple/Frameworks/ for the Mac or the iPhone app.
-# Usage: scripts/fetch-onnxruntime-apple.sh macos|ios
+# Usage: scripts/fetch-onnxruntime-apple.sh macos|ios [another folder]
 #
 # The folder holds the library for one platform at a time, because Xcode refuses to combine the two kinds of library.
 # Run the script again before you build the other app.
@@ -9,13 +9,13 @@
 # iPhone: from Microsoft's NuGet package, for devices and the simulator.
 set -euo pipefail
 platform="${1:-}"
-frameworks="$(cd "$(dirname "$0")/.." && pwd)/apple/Frameworks"
+frameworks="${2:-$(cd "$(dirname "$0")/.." && pwd)/apple/Frameworks}"
 target="$frameworks/onnxruntime.xcframework"
 version=1.28.0
 
 case "$platform" in
   macos | ios) ;;
-  *) echo "usage: $0 macos|ios" >&2; exit 2 ;;
+  *) echo "usage: $0 macos|ios [folder]" >&2; exit 2 ;;
 esac
 if [ "$(cat "$target/version" 2>/dev/null)" = "$platform $version" ]; then
   echo "ONNX Runtime $version for $platform is already in $frameworks"

@@ -1,0 +1,203 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		E06000000000000000000001 /* WakeDog in Frameworks */ = {isa = PBXBuildFile; productRef = E0600000000000000000000B /* WakeDog */; };
+		E06000000000000000000002 /* WakeWordExample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WakeWordExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E06000000000000000000003 /* WakeWordExample */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WakeWordExample;
+			sourceTree = "<group>";
+		};
+		E06000000000000000000004 = {
+			isa = PBXGroup;
+			children = (
+				E06000000000000000000003 /* WakeWordExample */,
+				E06000000000000000000005 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E06000000000000000000005 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E06000000000000000000002 /* WakeWordExample.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E06000000000000000000008 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E06000000000000000000001 /* WakeDog in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E06000000000000000000009 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E0600000000000000000000A = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E06000000000000000000007 /* WakeWordExample */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E06000000000000000000012;
+			buildPhases = (
+				E06000000000000000000009 /* Sources */,
+				E06000000000000000000008 /* Frameworks */,
+				E0600000000000000000000A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				E06000000000000000000003 /* WakeWordExample */,
+			);
+			name = WakeWordExample;
+			packageProductDependencies = (
+				E0600000000000000000000B /* WakeDog */,
+			);
+			productName = WakeWordExample;
+			productReference = E06000000000000000000002 /* WakeWordExample.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E06000000000000000000006 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = E0600000000000000000000F;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = E06000000000000000000004;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				E0600000000000000000000C /* XCRemoteSwiftPackageReference "wakedog" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = E06000000000000000000005 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E06000000000000000000007 /* WakeWordExample */,
+			);
+		};
+		E0600000000000000000000D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"ARCHS[sdk=macosx*]" = arm64;
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		E0600000000000000000000E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"ARCHS[sdk=macosx*]" = arm64;
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		E06000000000000000000010 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "To hear your wake word. The audio stays on this device.";
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphone*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphone*]" = YES;
+				"LD_RUNPATH_SEARCH_PATHS[sdk=iphone*]" = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.wakeword;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E06000000000000000000011 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "To hear your wake word. The audio stays on this device.";
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphone*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphone*]" = YES;
+				"LD_RUNPATH_SEARCH_PATHS[sdk=iphone*]" = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.wakeword;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E0600000000000000000000F = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E0600000000000000000000D /* Debug */,
+				E0600000000000000000000E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E06000000000000000000012 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E06000000000000000000010 /* Debug */,
+				E06000000000000000000011 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E0600000000000000000000C /* XCRemoteSwiftPackageReference "wakedog" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/iCodePoet/wakedog";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 0.2.0;
+			};
+		};
+		E0600000000000000000000B /* WakeDog */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E0600000000000000000000C /* XCRemoteSwiftPackageReference "wakedog" */;
+			productName = WakeDog;
+		};
+	};
+	rootObject = E06000000000000000000006 /* Project object */;
+}

@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, 'claude/**']
   pull_request:
-    paths: [apple/**, ios/**, spec/**, scripts/fetch-models.sh, scripts/fetch-onnxruntime-apple.sh, .github/workflows/ios.yml]
+    paths: [apple/**, ios/**, Package.swift, VERSION, examples/apple/**, scripts/pack-onnxruntime-apple.sh, spec/**, scripts/fetch-models.sh, scripts/fetch-onnxruntime-apple.sh, .github/workflows/ios.yml]
 
 permissions:
   contents: read
@@ -55,3 +55,14 @@ jobs:
         with:
           name: ios-screenshots
           path: screenshots
+
+  package:
+    name: Swift package in another app
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the model for the example
+        run: scripts/fetch-models.sh
+      - name: Build and open the example with the package
+        run: apple/check-package.sh
