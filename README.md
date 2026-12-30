@@ -107,6 +107,8 @@ pip install -r requirements.txt
 python -m wakedog_train "hey claude" --language en
 ```
 
+Or [train it in the browser with Google Colab](https://colab.research.google.com/github/iCodePoet/wakedog/blob/main/training/train.ipynb), free and with nothing to install. That takes a little over two hours.
+
 Copy the `.onnx` file from `output/` to your phone or computer and import it in the app. The [training guide](training/README.md) covers Korean words, download size, training time and test results.
 
 ## Use words that others made

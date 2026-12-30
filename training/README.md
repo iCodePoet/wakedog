@@ -28,7 +28,9 @@ On a 4-core machine without a GPU, a word takes about 15 to 20 minutes. The firs
 
 ### On Colab
 
-Open [`train.ipynb`](train.ipynb) in [Colab](https://colab.research.google.com) and run it from top to bottom. **It has not been run on Colab itself yet.**
+[Open the notebook in Colab](https://colab.research.google.com/github/iCodePoet/wakedog/blob/main/training/train.ipynb) and run it from top to bottom. You need a Google account, but nothing to install and nothing to pay.
+
+It is slower than your own computer, because the free machines have only two processor cores. "hey claude" took 2 hours and 10 minutes, including the download. A word that is not English takes longer, since it needs two languages. Keep the tab open until it finishes, and download the model right away, because Colab deletes the files when the session ends.
 
 ### Useful options
 
