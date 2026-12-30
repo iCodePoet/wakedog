@@ -34,6 +34,10 @@ On Windows, activate the environment with `.venv\Scripts\activate`.
 
 The first run downloads about 2 GB of speech for each language. After that, a word takes about 15 to 20 minutes on a 4-core machine.
 
+### In the browser, with Google Colab
+
+To train without installing anything, [open the notebook in Colab](https://colab.research.google.com/github/iCodePoet/wakedog/blob/main/training/train.ipynb) and run it from top to bottom. It is free and needs a Google account. An English word takes a little over two hours, and other languages take longer. Keep the tab open, and download the model as soon as it is done, because Colab deletes the files when the session ends.
+
 ### Korean wake words
 
 Use `--language ko`, and give the file a name in English letters:
