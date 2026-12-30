@@ -2,6 +2,7 @@
 import AVFAudio
 import XCTest
 @testable import WakeDogCore
+@testable import WakeDogUI
 
 final class SampleConverterTests: XCTestCase {
     /// Microphones usually deliver 48 kHz floats in buffers that don't line up with the engine's chunks.
