@@ -128,12 +128,13 @@ class WakeWordListener internal constructor(
         detector.close()
     }
 
+    /** `State` and `state` alone would be those of [Thread]. */
     private inner class Worker : Thread("WakeDog listening") {
         @Volatile
         var stopped = false
 
         /** The last one that was reported, to not do it for every piece of audio. */
-        private var reported = State.STARTING
+        private var reported = WakeWordListener.State.STARTING
 
         override fun run() {
             Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
@@ -141,7 +142,7 @@ class WakeWordListener internal constructor(
                 try {
                     openMicrophone().use(::listen)
                 } catch (e: IOException) {
-                    report(State.WAITING_FOR_MICROPHONE)
+                    report(WakeWordListener.State.WAITING_FOR_MICROPHONE)
                     try {
                         sleep(RETRY_MS)
                     } catch (e: InterruptedException) {
@@ -151,7 +152,7 @@ class WakeWordListener internal constructor(
                     send {
                         end()
                         error = e
-                        state = State.FAILED
+                        this@WakeWordListener.state = WakeWordListener.State.FAILED
                     }
                     return
                 }
@@ -164,15 +165,15 @@ class WakeWordListener internal constructor(
             while (!stopped) {
                 microphone.read(chunk)
                 if (stopped) return
-                report(if (microphone.isSilenced) State.WAITING_FOR_MICROPHONE else State.LISTENING)
+                report(if (microphone.isSilenced) WakeWordListener.State.WAITING_FOR_MICROPHONE else WakeWordListener.State.LISTENING)
                 for (detection in detector.process(chunk)) send { onDetection(detection) }
             }
         }
 
-        private fun report(now: State) {
+        private fun report(now: WakeWordListener.State) {
             if (now == reported) return
             reported = now
-            send { state = now }
+            send { this@WakeWordListener.state = now }
         }
 
         /** Runs something on the main thread, unless [stop] was called before. */
