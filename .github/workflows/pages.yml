@@ -1,0 +1,64 @@
+name: Website
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: &paths [site/**, assets/mascot/**, docs/images/**, scripts/copy-site-images.sh, scripts/check-site.py, .github/workflows/pages.yml]
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/copy-site-images.sh
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: site
+          destination: _site
+      - run: python3 scripts/check-site.py _site /wakedog
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: Publish
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: pages
+    permissions:
+      pages: write
+      id-token: write
+    env:
+      SITE: https://icodepoet.github.io/wakedog
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deploy
+      - name: Check that the site is up
+        run: |
+          curl -sS --fail --retry 5 --retry-all-errors "$SITE/sitemap.xml" | grep -o '<loc>[^<]*' | sed 's/<loc>//' > pages.txt
+          test -s pages.txt
+          while read -r page; do
+            curl -sS -o /dev/null -w "%{http_code} %{url}\n" --fail --retry 5 --retry-all-errors "$page"
+          done < pages.txt
+      - name: Tell Bing and other IndexNow search engines about the pages
+        # The key is public by design. It only proves that whoever sends the list can also change the site.
+        continue-on-error: true
+        env:
+          KEY: a0168f56301e08468e9f2cc061d18615
+        run: |
+          jq -Rn --arg key "$KEY" --arg site "$SITE" '{host: "icodepoet.github.io", key: $key, keyLocation: "\($site)/\($key).txt", urlList: [inputs]}' pages.txt |
+            tee /dev/stderr |
+            curl -sS --fail-with-body -w "%{http_code}\n" -H 'Content-Type: application/json; charset=utf-8' -d @- https://api.indexnow.org/indexnow

@@ -1,0 +1,74 @@
+---
+title: "Make a custom wake word without recording anything"
+description: "Train a custom wake word model from a word you type, in English or Korean, on a normal computer without a GPU. Steps, test results and tips for a good word."
+permalink: /custom-wake-word/
+nav: Your own word
+nav_order: 5
+---
+# Make a custom wake word
+
+Type a word, and WakeDog's training tool speaks it in many synthetic voices and trains a model from them. You don't record anything, and you don't need a GPU. The result is an `.onnx` file for the Android, Mac, Windows and Linux apps.
+{: .lead}
+
+## Choose a word
+
+Prefer two words, or at least three syllables, with sounds that are rare in everyday speech. "hey claude" works better than a short single word. In our tests, "marvin" was hard because it sounds so close to "marble" and "marvelled".
+
+## Train it
+
+You need Python 3.11 or newer. On Linux or a Mac:
+
+```sh
+git clone https://github.com/iCodePoet/wakedog.git
+cd wakedog/training
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+python -m wakedog_train "hey claude" --language en
+```
+
+On Windows, activate the environment with `.venv\Scripts\activate`.
+
+The first run downloads about 2 GB of speech for each language. After that, a word takes about 15 to 20 minutes on a 4-core machine.
+
+### Korean wake words
+
+Use `--language ko`, and give the file a name in English letters:
+
+```sh
+python -m wakedog_train "헤이 클로드" --language ko --id hey_claude_ko
+```
+
+The tool also learns from English speech, so that the model ignores both languages.
+
+## Put it on your phone or computer
+
+1. Copy the `.onnx` file from the `output/` folder to the device.
+2. In WakeDog, download any ready-made word. That also gets the two shared models that every word needs.
+3. Import the file (on Linux you can also use `wakedog import`), and set the sensitivity to the recommended threshold (`recommendedThreshold`) in the `.json` file next to it.
+
+## How well does it work?
+
+These are results with synthetic voices, speech and noise that were not used in training:
+
+<div class="scroll" markdown="1">
+
+| Word | Detected, quiet | Detected, with noise | False alarms on real speech |
+| --- | --- | --- | --- |
+| "헤이 클로드" (Korean) | 93% | 84% | 0 in 3.1 hours |
+| "일반적으로" (Korean) | 94% | 87% | 1 in 3.1 hours |
+| "hey claude" (English) | 75% | 57% | 2 in 1.8 hours |
+| "marvin" (English) | 47% | 29% | 0 in 1.8 hours |
+
+</div>
+
+They are not a forecast for real people. In a check with recordings of real people, "marvin" was detected in 80% of 600. How well a model hears you through a phone's microphone has not been measured. The [training guide]({{ site.repo }}/blob/main/training/README.md#test-results) explains every number.
+
+## If it reacts too often or too rarely
+
+- **It mispronounces your word**: give another spelling with `--say "hey clawed"`.
+- **A similar phrase sets it off**: add that phrase with `--negative "hey cloud"` and train again.
+- **It misses you**: raise the sensitivity in the app.
+
+## Can I use my word commercially?
+
+Treat it as non-commercial. Every word also needs two shared openWakeWord models, which WakeDog treats as licensed under CC BY-NC-SA 4.0. The [license notes]({{ site.repo }}/blob/main/spec/README.md#model-licenses) have the details.

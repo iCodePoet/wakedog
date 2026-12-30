@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="{{ '/images/icon.svg' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
+  {% seo %}
+</head>
+<body>
+  <header class="top">
+    <nav aria-label="Main">
+      <a class="brand" href="{{ '/' | relative_url }}"><img src="{{ '/images/icon.svg' | relative_url }}" width="32" height="32" alt="">WakeDog</a>
+      <div class="links">
+        {% assign items = site.html_pages | where_exp: "p", "p.nav" | sort: "nav_order" %}
+        {% for p in items %}<a href="{{ p.url | relative_url }}"{% if p.url == page.url %} aria-current="page"{% endif %}>{{ p.nav }}</a>
+        {% endfor %}<a href="{{ site.repo }}">GitHub</a>
+      </div>
+    </nav>
+  </header>
+  <main>
+{{ content }}
+  </main>
+  <footer>
+    <p>WakeDog is an independent open source project. It is not affiliated with or endorsed by openWakeWord or its author.</p>
+    <p><a href="{{ site.repo }}">Source code</a> (Apache 2.0) · <a href="{{ site.repo }}/releases">Downloads</a> · <a href="{{ site.repo }}/issues">Report a problem</a></p>
+  </footer>
+</body>
+</html>
