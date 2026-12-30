@@ -1,9 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-  </PropertyGroup>
   <ItemGroup>
-    <!-- Only the C# part. scripts/fetch-onnxruntime-windows.sh gets the library itself. -->
+    <!-- Only the C# part. Each app brings the library itself. -->
     <PackageReference Include="Microsoft.ML.OnnxRuntime.Managed" Version="$(OnnxRuntimeVersion)" />
     <InternalsVisibleTo Include="WakeDog.Core.Tests" />
   </ItemGroup>

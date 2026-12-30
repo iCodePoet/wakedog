@@ -1,0 +1,67 @@
+<Application x:Class="WakeDog.App"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:WakeDog"
+             Name="WakeDog" RequestedThemeVariant="Default">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="Page" Color="#F6F5F4" />
+                    <SolidColorBrush x:Key="CardFill" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CardLine" Color="#1A000000" />
+                    <SolidColorBrush x:Key="Strong" Color="#1C1C1C" />
+                    <SolidColorBrush x:Key="Quiet" Color="#5F5F5F" />
+                    <SolidColorBrush x:Key="Error" Color="#B3261E" />
+                    <SolidColorBrush x:Key="MeterTrack" Color="#1F000000" />
+                    <SolidColorBrush x:Key="MeterQuiet" Color="#8A8A8A" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="Page" Color="#1E1E1E" />
+                    <SolidColorBrush x:Key="CardFill" Color="#2B2B2B" />
+                    <SolidColorBrush x:Key="CardLine" Color="#1FFFFFFF" />
+                    <SolidColorBrush x:Key="Strong" Color="#F2F2F2" />
+                    <SolidColorBrush x:Key="Quiet" Color="#B0B0B0" />
+                    <SolidColorBrush x:Key="Error" Color="#FF8A80" />
+                    <SolidColorBrush x:Key="MeterTrack" Color="#26FFFFFF" />
+                    <SolidColorBrush x:Key="MeterQuiet" Color="#9A9A9A" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+    <Application.Styles>
+        <FluentTheme />
+        <Style Selector="Window">
+            <Setter Property="Background" Value="{DynamicResource Page}" />
+        </Style>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource CardFill}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardLine}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="Foreground" Value="{DynamicResource Quiet}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="TextBlock.problem">
+            <Setter Property="Foreground" Value="{DynamicResource Error}" />
+        </Style>
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,16,0,8" />
+        </Style>
+        <Style Selector="local|Meter">
+            <Setter Property="Height" Value="10" />
+            <Setter Property="Track" Value="{DynamicResource MeterTrack}" />
+            <Setter Property="Fill" Value="{DynamicResource SystemControlHighlightAccentBrush}" />
+            <Setter Property="BelowMarkFill" Value="{DynamicResource MeterQuiet}" />
+            <Setter Property="Line" Value="{DynamicResource Strong}" />
+        </Style>
+    </Application.Styles>
+</Application>

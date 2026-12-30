@@ -1,0 +1,20 @@
+<Project>
+  <!-- For this folder, and imported by windows/ and linux/. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>en;ko</SatelliteResourceLanguages>
+    <Company>The WakeDog contributors</Company>
+    <Copyright>Copyright 2026 The WakeDog contributors</Copyright>
+    <!-- Keeps the commit and build folders out of the published files. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))=/wakedog</PathMap>
+    <DebugType Condition="'$(_IsPublishing)' == 'true'">none</DebugType>
+    <!-- See "ONNX Runtime" in windows/README.md and linux/README.md before changing it. -->
+    <OnnxRuntimeVersion>1.28.0</OnnxRuntimeVersion>
+  </PropertyGroup>
+</Project>

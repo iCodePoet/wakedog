@@ -18,7 +18,7 @@
   <data name="download_first"><value>Download a wake word below first.</value></data>
   <data name="microphone_level"><value>Microphone level</value></data>
   <data name="microphone_status"><value>{0} · {1:0.0} ms per 80 ms of audio</value></data>
-  <data name="microphone_needed"><value>Windows is blocking the microphone. In the settings, turn on microphone access, also for desktop apps.</value></data>
+  <data name="microphone_needed_windows"><value>Windows is blocking the microphone. In the settings, turn on microphone access, also for desktop apps.</value></data>
   <data name="open_settings"><value>Open microphone settings</value></data>
   <data name="listening_error"><value>Listening stopped: {0}</value></data>
   <data name="more_words"><value>Add wake words</value></data>
@@ -51,8 +51,33 @@
   <data name="license_accept"><value>Accept and download</value></data>
   <data name="recent_detections"><value>Recent detections</value></data>
   <data name="no_detections"><value>Nothing detected yet.</value></data>
-  <data name="background_hint"><value>WakeDog keeps listening when you close this window or the display turns off. Use the dog icon at the right end of the taskbar to stop it. It cannot hear anything while the computer is asleep.</value></data>
+  <data name="background_hint_windows"><value>WakeDog keeps listening when you close this window or the display turns off. Use the dog icon at the right end of the taskbar to stop it. It cannot hear anything while the computer is asleep.</value></data>
   <data name="still_listening"><value>WakeDog is still listening</value></data>
-  <data name="still_listening_hint"><value>To stop it, click the dog icon at the right end of the taskbar.</value></data>
+  <data name="still_listening_hint_windows"><value>To stop it, click the dog icon at the right end of the taskbar.</value></data>
   <data name="start_failed"><value>WakeDog could not start: {0}</value></data>
+  <data name="microphone_needed_linux" xml:space="preserve"><value>WakeDog is not allowed to use the microphone. Add your user to the “audio” group, then sign out and in again.</value></data>
+  <data name="background_hint_linux" xml:space="preserve"><value>WakeDog keeps listening when you close this window or the display turns off. Use the dog icon in the panel to stop it. It cannot hear anything while the computer is asleep.</value></data>
+  <data name="background_hint_no_tray" xml:space="preserve"><value>This desktop has no place for the WakeDog icon, so closing this window also quits WakeDog. To keep listening, minimize it instead. It cannot hear anything while the computer is asleep.</value></data>
+  <data name="still_listening_hint_linux" xml:space="preserve"><value>To stop it, click the dog icon in the panel.</value></data>
+  <data name="cli_no_display" xml:space="preserve"><value>No display found. To listen without a window, run “wakedog listen”.</value></data>
+  <data name="cli_usage" xml:space="preserve"><value>Usage:
+  wakedog                     open the window
+  wakedog listen [--scores]   listen without a window and print “time word score” for every detection
+  wakedog words               list the installed words and those you can download
+  wakedog download WORD       show the license, then download the word (--accept-license: accept without asking)
+  wakedog import FILE.onnx    add an openWakeWord word model
+  wakedog set WORD VALUE      on, off, or the score that counts as heard (0.05 to 0.95, lower is more sensitive)
+  wakedog delete WORD         delete the word</value></data>
+  <data name="cli_in_use" xml:space="preserve"><value>WakeDog is already open. Change it there, or quit it first.</value></data>
+  <data name="cli_unknown_word" xml:space="preserve"><value>There is no word “{0}”. See “wakedog words”.</value></data>
+  <data name="cli_no_words" xml:space="preserve"><value>No wake word is turned on. For example: wakedog download hey_jarvis</value></data>
+  <data name="cli_listening" xml:space="preserve"><value>Listening on {0} for {1}</value></data>
+  <data name="cli_installed" xml:space="preserve"><value>Installed:</value></data>
+  <data name="cli_available" xml:space="preserve"><value>You can download:</value></data>
+  <data name="cli_none" xml:space="preserve"><value>none</value></data>
+  <data name="cli_on" xml:space="preserve"><value>on, detects at a score of {0:0.00}</value></data>
+  <data name="cli_off" xml:space="preserve"><value>off</value></data>
+  <data name="cli_accept_question" xml:space="preserve"><value>Accept and download? [y/N] </value></data>
+  <data name="cli_accept_flag" xml:space="preserve"><value>If you accept, run this again with --accept-license.</value></data>
+  <data name="cli_deleted" xml:space="preserve"><value>Deleted “{0}”</value></data>
 </root>

@@ -1,0 +1,64 @@
+name: Linux
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+    paths: [linux/**, dotnet/**, spec/**, scripts/fetch-models.sh, .github/workflows/linux.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    name: Tests and app (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Get what the tests need
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends pulseaudio pulseaudio-utils libasound2t64 fonts-noto-cjk xvfb
+          scripts/fetch-models.sh
+      - name: Test the engine
+        working-directory: dotnet
+        run: dotnet test WakeDog.Core.Tests
+      - name: Test the app
+        working-directory: linux
+        run: dotnet test tests/WakeDog.App.Tests
+      - name: Build the app
+        working-directory: linux
+        run: |
+          dotnet publish src/WakeDog -c Release -r linux-${{ matrix.arch }} -o dist/wakedog
+          tar -czf dist/WakeDog-linux-${{ matrix.arch }}.tar.gz -C dist wakedog
+      - name: Listen with a virtual microphone
+        run: linux/tests/end-to-end.sh linux/dist/wakedog/wakedog
+      - name: Check that the window opens and stays open
+        run: |
+          code=0
+          timeout 15 xvfb-run linux/dist/wakedog/wakedog || code=$?
+          [ "$code" = 124 ] || { echo "WakeDog ended with code $code"; exit 1; }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: WakeDog-linux-${{ matrix.arch }}
+          path: linux/dist/*.tar.gz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: linux-${{ matrix.arch }}-screenshots
+          path: linux/screenshots

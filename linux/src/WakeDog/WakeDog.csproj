@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>WakeDog</RootNamespace>
+    <AssemblyName>wakedog</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Works without the ICU library, which small systems do not have. Language.cs picks the language. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
+    <!-- The windows are only made in code, with their model. -->
+    <NoWarn>$(NoWarn);AVLN3001</NoWarn>
+    <AvaloniaVersion>12.2.2</AvaloniaVersion>
+  </PropertyGroup>
+
+  <!-- `dotnet publish` makes one program that includes .NET, with only the native libraries next to it. -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">linux-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="WakeDog.Core" />
+    <PackageReference Include="Avalonia.X11" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.HarfBuzz" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <!-- Reports every build to Avalonia. Nothing else is in it. -->
+    <PackageReference Include="Avalonia.BuildServices" Version="12.0.0" ExcludeAssets="all" PrivateAssets="all" />
+    <!-- Avalonia brings these. Here only for the path to their licenses. -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" GeneratePathProperty="true" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="8.3.1.3" GeneratePathProperty="true" />
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.1" />
+    <!-- Its build files would add the Windows library too. -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="$(OnnxRuntimeVersion)" ExcludeAssets="build;buildTransitive" GeneratePathProperty="true" />
+    <ProjectReference Include="../../../dotnet/WakeDog.Presentation/WakeDog.Presentation.csproj" />
+    <InternalsVisibleTo Include="WakeDog.App.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/*.png" />
+    <None Include="Assets/wakedog.png;package/*" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="../../licenses/*.txt" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="../../../LICENSE" Link="licenses/LICENSE.txt" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="../../../NOTICE" Link="licenses/NOTICE.txt" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+  <Target Name="AddLicenses" AfterTargets="Publish">
+    <PropertyGroup>
+      <DotnetPack Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'">%(ResolvedRuntimePack.PackageDirectory)</DotnetPack>
+    </PropertyGroup>
+    <Copy SourceFiles="$(DotnetPack)/LICENSE.TXT" DestinationFiles="$(PublishDir)licenses/dotnet.txt" />
+    <Copy SourceFiles="$(DotnetPack)/THIRD-PARTY-NOTICES.TXT" DestinationFiles="$(PublishDir)licenses/dotnet-third-party.txt" />
+    <Copy SourceFiles="$(PkgMicrosoft_ML_OnnxRuntime)/LICENSE" DestinationFiles="$(PublishDir)licenses/onnxruntime.txt" />
+    <Copy SourceFiles="$(PkgMicrosoft_ML_OnnxRuntime)/ThirdPartyNotices.txt" DestinationFiles="$(PublishDir)licenses/onnxruntime-third-party.txt" />
+    <Copy SourceFiles="$(PkgSkiaSharp_NativeAssets_Linux)/LICENSE.txt" DestinationFiles="$(PublishDir)licenses/skiasharp.txt" />
+    <Copy SourceFiles="$(PkgSkiaSharp_NativeAssets_Linux)/THIRD-PARTY-NOTICES.txt" DestinationFiles="$(PublishDir)licenses/skiasharp-third-party.txt" />
+    <Copy SourceFiles="$(PkgHarfBuzzSharp_NativeAssets_Linux)/LICENSE.txt" DestinationFiles="$(PublishDir)licenses/harfbuzzsharp.txt" />
+    <Copy SourceFiles="$(PkgHarfBuzzSharp_NativeAssets_Linux)/THIRD-PARTY-NOTICES.txt" DestinationFiles="$(PublishDir)licenses/harfbuzzsharp-third-party.txt" />
+    <!-- Only needed for running models on graphics cards. -->
+    <Delete Files="$(PublishDir)libonnxruntime_providers_shared.so" />
+  </Target>
+</Project>

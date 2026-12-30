@@ -39,7 +39,7 @@
                             <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" TextAlignment="Center" Text="{Binding MicrophoneStatus}" />
                         </StackPanel>
                         <StackPanel Visibility="{Binding MicrophoneDenied, Converter={StaticResource VisibleWhen}}">
-                            <TextBlock Style="{StaticResource Problem}" TextAlignment="Center" Text="{local:Tr microphone_needed}" />
+                            <TextBlock Style="{StaticResource Problem}" TextAlignment="Center" Text="{local:Tr microphone_needed_windows}" />
                             <Button HorizontalAlignment="Center" Margin="0,8,0,0" Content="{local:Tr open_settings}" Click="OnOpenMicrophoneSettings" />
                         </StackPanel>
                         <TextBlock Style="{StaticResource Problem}" TextAlignment="Center" Text="{Binding ListeningError}"
@@ -138,7 +138,7 @@
                         </ItemsControl>
                     </StackPanel>
                 </Border>
-                <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="{local:Tr background_hint}" />
+                <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="{local:Tr background_hint_windows}" />
             </StackPanel>
         </ScrollViewer>
     </DockPanel>

@@ -3,7 +3,7 @@ using System.Diagnostics;
 
 namespace WakeDog.Core;
 
-/// <summary>Windows does not let this app use the microphone.</summary>
+/// <summary>The system does not let this app use the microphone.</summary>
 public sealed class MicrophoneDeniedException(Exception? inner = null) : Exception("The microphone is blocked", inner);
 
 /// <summary>An open microphone that delivers audio until it is disposed.</summary>

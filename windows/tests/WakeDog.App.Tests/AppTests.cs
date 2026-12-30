@@ -40,7 +40,7 @@ public sealed class AppTests : IDisposable
         });
         return _ui.Run(() =>
         {
-            _model = new AppModel(_folder.Path, source);
+            _model = new AppModel(_folder.Path, source, _ui.Post);
             _window = new MainWindow(_model);
             _window.Show();
             return (_model, _window);

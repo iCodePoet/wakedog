@@ -53,7 +53,7 @@ public partial class MainWindow : Window
     {
         if (sender is not FrameworkElement { DataContext: WordItem item }) return;
         var answer = MessageBox.Show(
-            this, Text.Get("delete_question", item.DisplayName), "WakeDog", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+            this, item.DeleteQuestion, "WakeDog", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
         if (answer == MessageBoxResult.Yes) _model.Delete(item);
     }
 

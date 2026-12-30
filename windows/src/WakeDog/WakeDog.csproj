@@ -1,6 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
     <!-- Only for the icon in the notification area, which WPF does not have. -->
@@ -11,8 +10,6 @@
     <Product>WakeDog</Product>
     <ApplicationIcon>Assets/WakeDog.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <NeutralLanguage>en</NeutralLanguage>
-    <SatelliteResourceLanguages>en;ko</SatelliteResourceLanguages>
     <!-- WPF0001: the Windows 11 look (ThemeMode) is marked as experimental. WFO0003: the manifest sets the DPI mode. -->
     <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
   </PropertyGroup>
@@ -31,12 +28,11 @@
     <Using Remove="System.Drawing" />
     <Using Include="WakeDog.Core" />
     <PackageReference Include="NAudio.Wasapi" Version="3.4.0" />
-    <ProjectReference Include="../WakeDog.Core/WakeDog.Core.csproj" />
+    <ProjectReference Include="../../../dotnet/WakeDog.Presentation/WakeDog.Presentation.csproj" />
     <InternalsVisibleTo Include="WakeDog.App.Tests" />
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="../../../spec/catalog.json" LogicalName="catalog.json" />
     <EmbeddedResource Include="Assets/*.ico" LogicalName="%(Filename)%(Extension)" />
     <None Include="../../native/*.dll" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <None Include="../../native/onnxruntime-licenses.txt" Link="licenses/onnxruntime.txt" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />

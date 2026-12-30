@@ -40,6 +40,8 @@ public sealed class UiThread : IDisposable
     public void UseLanguage(string name) => Run(() =>
         CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(name));
 
+    public void Post(Action action) => _dispatcher.BeginInvoke(action);
+
     public void Run(Action action) => _dispatcher.Invoke(action);
 
     public T Run<T>(Func<T> function) => _dispatcher.Invoke(function);

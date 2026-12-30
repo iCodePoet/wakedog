@@ -65,7 +65,7 @@ internal sealed class TrayIcon : IDisposable
     {
         if (_explained) return;
         _explained = true;
-        Show(Text.Get("still_listening"), Text.Get("still_listening_hint"));
+        Show(Text.Get("still_listening"), Text.Get("still_listening_hint_windows"));
     }
 
     // Windows decides how long it stays, whatever the first value is.

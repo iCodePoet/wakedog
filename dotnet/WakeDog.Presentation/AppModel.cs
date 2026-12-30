@@ -1,14 +1,11 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.IO;
-using System.Net.Http;
 using System.Runtime.CompilerServices;
-using System.Windows.Threading;
 using License = WakeDog.Core.License;
 
 namespace WakeDog;
 
-internal enum Phase
+public enum Phase
 {
     Stopped,
     Starting,
@@ -16,7 +13,7 @@ internal enum Phase
     WaitingForMicrophone,
 }
 
-internal abstract class Observable : INotifyPropertyChanged
+public abstract class Observable : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -32,7 +29,7 @@ internal abstract class Observable : INotifyPropertyChanged
 }
 
 /// <summary>A word that is on this computer.</summary>
-internal sealed class WordItem(AppModel model, ModelManifest word) : Observable
+public sealed class WordItem(AppModel model, ModelManifest word) : Observable
 {
     private WordScore? _score;
 
@@ -40,6 +37,7 @@ internal sealed class WordItem(AppModel model, ModelManifest word) : Observable
     public string DisplayName => word.DisplayName;
     public string LicenseLabel => word.License is { } license ? AppModel.LicenseLabel(license) : Text.Get("imported");
     public string ToggleName => Text.Get("word_on", word.DisplayName);
+    public string DeleteQuestion => Text.Get("delete_question", word.DisplayName);
 
     public WordSetting Setting =>
         model.Settings.Word(word.Id) ?? new WordSetting { ModelId = word.Id, Enabled = false, Threshold = word.RecommendedThreshold };
@@ -90,7 +88,7 @@ internal sealed class WordItem(AppModel model, ModelManifest word) : Observable
 }
 
 /// <summary>A word from the catalog that can be downloaded.</summary>
-internal sealed class AvailableItem(ModelManifest word) : Observable
+public sealed class AvailableItem(ModelManifest word) : Observable
 {
     private double? _progress;
 
@@ -115,7 +113,7 @@ internal sealed class AvailableItem(ModelManifest word) : Observable
     public override string ToString() => DisplayName;
 }
 
-internal sealed record Detection(string DisplayName, float Score, DateTime Time)
+public sealed record Detection(string DisplayName, float Score, DateTime Time)
 {
     public string Details => $"{Time:T} · {Score:0.00}";
 
@@ -124,15 +122,15 @@ internal sealed record Detection(string DisplayName, float Score, DateTime Time)
 }
 
 /// <summary>Everything that the window and the icon in the notification area show. Use it on the UI thread.</summary>
-internal sealed class AppModel : Observable, IDisposable
+public sealed class AppModel : Observable, IDisposable
 {
     private const int MaxDetections = 50;
 
     private readonly ModelStore _store;
     private readonly IMicrophoneSource _microphones;
-    private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
-    private readonly DispatcherTimer _highlightTimer;
-    private readonly DispatcherTimer _saveTimer;
+    private readonly Action<Action> _onUiThread;
+    private readonly UiTimer _highlightTimer;
+    private readonly UiTimer _saveTimer;
     private ListeningSession? _session;
 
     private Phase _phase;
@@ -149,22 +147,27 @@ internal sealed class AppModel : Observable, IDisposable
     /// <summary>A word was heard.</summary>
     public event Action<Detection>? Detected;
 
-    public AppModel(string folder, IMicrophoneSource microphones)
+    /// <param name="onUiThread">Runs something on the UI thread a moment later, from any thread.</param>
+    public AppModel(string folder, IMicrophoneSource microphones, Action<Action> onUiThread)
     {
-        using var catalog = new StreamReader(typeof(AppModel).Assembly.GetManifestResourceStream("catalog.json")!);
-        _store = new ModelStore(folder, Spec.ParseCatalog(catalog.ReadToEnd()));
+        _store = new ModelStore(folder, BuiltInCatalog);
         _microphones = microphones;
+        _onUiThread = onUiThread;
         Settings = _store.LoadSettings();
-        _highlightTimer = new DispatcherTimer(DispatcherPriority.Normal, _dispatcher) { Interval = TimeSpan.FromSeconds(3) };
-        _highlightTimer.Tick += (_, _) => Highlighted = null;
+        _highlightTimer = new UiTimer(TimeSpan.FromSeconds(3), onUiThread, () => Highlighted = null);
         // Moving a slider changes the settings many times a second.
-        _saveTimer = new DispatcherTimer(DispatcherPriority.Normal, _dispatcher) { Interval = TimeSpan.FromSeconds(0.5) };
-        _saveTimer.Tick += (_, _) => SaveSettings();
+        _saveTimer = new UiTimer(TimeSpan.FromSeconds(0.5), onUiThread, SaveSettings);
         RefreshWords();
     }
 
-    public static string DefaultFolder { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WakeDog");
+    /// <summary>The words that can be downloaded, from spec/catalog.json.</summary>
+    public static Catalog BuiltInCatalog { get; } = ReadCatalog();
+
+    private static Catalog ReadCatalog()
+    {
+        using var catalog = new StreamReader(typeof(AppModel).Assembly.GetManifestResourceStream("catalog.json")!);
+        return Spec.ParseCatalog(catalog.ReadToEnd());
+    }
 
     public static string LicenseLabel(License license) =>
         license.NonCommercial ? Text.Get("non_commercial", license.Id) : license.Id;
@@ -197,9 +200,9 @@ internal sealed class AppModel : Observable, IDisposable
         get => _highlighted;
         private set
         {
-            _highlightTimer.Stop();
             _highlighted = value;
-            if (value is not null) _highlightTimer.Start();
+            if (value is null) _highlightTimer.Stop();
+            else _highlightTimer.Restart();
             StatusChanged();
         }
     }
@@ -282,7 +285,7 @@ internal sealed class AppModel : Observable, IDisposable
         ListeningSession? session = null;
         // Events of an older session can still be on their way, so each one says where it is from.
         session = new ListeningSession(_store, EnabledWords, Settings, _microphones, happened =>
-            _dispatcher.BeginInvoke(() => { if (_session is not null && _session == session) Handle(happened); }));
+            _onUiThread(() => { if (_session is not null && _session == session) Handle(happened); }));
         _session = session;
     }
 
@@ -379,8 +382,7 @@ internal sealed class AppModel : Observable, IDisposable
     {
         var before = EnabledWords;
         Settings = change(Settings);
-        _saveTimer.Stop();
-        _saveTimer.Start();
+        _saveTimer.Restart();
         if (_session is not null)
         {
             if (EnabledWords.SequenceEqual(before)) _session.Settings = Settings;
@@ -509,6 +511,6 @@ internal sealed class AppModel : Observable, IDisposable
     {
         CloseSession();
         _highlightTimer.Stop();
-        if (_saveTimer.IsEnabled) SaveSettings();
+        if (_saveTimer.IsRunning) SaveSettings();
     }
 }

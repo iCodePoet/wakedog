@@ -1,0 +1,22 @@
+<Window x:Class="WakeDog.LicenseWindow"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:WakeDog"
+        Title="WakeDog" Icon="avares://wakedog/Assets/wakedog.png" Width="460" SizeToContent="Height" CanResize="False"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="24" Spacing="12">
+        <TextBlock x:Name="Heading" FontSize="18" FontWeight="SemiBold" />
+        <TextBlock x:Name="LicenseName" />
+        <TextBlock x:Name="NonCommercial" Text="{local:Tr license_non_commercial}" />
+        <TextBlock x:Name="Attribution" />
+        <TextBlock x:Name="Common" />
+        <StackPanel Orientation="Horizontal">
+            <HyperlinkButton x:Name="LicenseLink" Content="{local:Tr license_text}" />
+            <HyperlinkButton x:Name="SourceLink" Content="{local:Tr license_source}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+            <Button Content="{local:Tr cancel}" IsCancel="True" Click="OnCancel" />
+            <Button Classes="accent" Content="{local:Tr license_accept}" Click="OnAccept" />
+        </StackPanel>
+    </StackPanel>
+</Window>

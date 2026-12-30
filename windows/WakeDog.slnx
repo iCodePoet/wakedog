@@ -1,6 +1,7 @@
 <Solution>
-  <Project Path="src/WakeDog.Core/WakeDog.Core.csproj" />
+  <Project Path="../dotnet/WakeDog.Core/WakeDog.Core.csproj" />
+  <Project Path="../dotnet/WakeDog.Presentation/WakeDog.Presentation.csproj" />
   <Project Path="src/WakeDog/WakeDog.csproj" />
-  <Project Path="tests/WakeDog.Core.Tests/WakeDog.Core.Tests.csproj" />
+  <Project Path="../dotnet/WakeDog.Core.Tests/WakeDog.Core.Tests.csproj" />
   <Project Path="tests/WakeDog.App.Tests/WakeDog.App.Tests.csproj" />
 </Solution>

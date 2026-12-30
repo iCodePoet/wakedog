@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 
 namespace WakeDog;
@@ -24,9 +25,10 @@ public partial class App : Application
             Shutdown();
             return;
         }
+        var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WakeDog");
         try
         {
-            _model = new AppModel(AppModel.DefaultFolder, new WasapiMicrophoneSource());
+            _model = new AppModel(folder, new WasapiMicrophoneSource(), action => Dispatcher.BeginInvoke(action));
         }
         catch (Exception error)
         {

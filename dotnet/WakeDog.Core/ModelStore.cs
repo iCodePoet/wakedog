@@ -18,7 +18,11 @@ public sealed class ModelStore
 
     public Catalog Catalog { get; }
 
-    public ModelStore(string folder, Catalog catalog)
+    /// <param name="cleanUp">
+    /// Deletes what was left behind when the app was closed during a download or an import. Not for a folder
+    /// that another WakeDog may be downloading to.
+    /// </param>
+    public ModelStore(string folder, Catalog catalog, bool cleanUp = true)
     {
         Catalog = catalog;
         _commonFolder = Path.Combine(folder, "models", "common");
@@ -26,7 +30,7 @@ public sealed class ModelStore
         _settingsFile = Path.Combine(folder, "settings.json");
         Directory.CreateDirectory(_commonFolder);
         Directory.CreateDirectory(_wordsFolder);
-        // Left behind when the app was closed during a download or an import.
+        if (!cleanUp) return;
         foreach (var file in new[] { _commonFolder, _wordsFolder }.SelectMany(path => Directory.GetFiles(path, "*.tmp")))
         {
             TryDelete(file);

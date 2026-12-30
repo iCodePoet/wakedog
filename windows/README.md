@@ -2,8 +2,8 @@
 
 Runs on 64-bit Windows 10 (version 22H2) and Windows 11, on Intel and AMD processors.
 
-- `src/WakeDog.Core/`: the detection engine, the [shared formats](../spec/README.md), model storage and the listening loop. It has no Windows code, so its tests also run on Linux and Mac.
 - `src/WakeDog/`: the window (WPF), the icon in the notification area, the microphone and the notifications
+- [`../dotnet/`](../dotnet/): the detection engine, model storage, listening loop and app texts, shared with the Linux app
 
 ## Build and test
 

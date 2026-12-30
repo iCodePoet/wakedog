@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>WakeDog</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="WakeDog.Core" />
+    <ProjectReference Include="../WakeDog.Core/WakeDog.Core.csproj" />
+    <EmbeddedResource Include="../../spec/catalog.json" LogicalName="catalog.json" />
+  </ItemGroup>
+</Project>

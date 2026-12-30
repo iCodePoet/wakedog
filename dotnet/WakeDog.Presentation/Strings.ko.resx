@@ -18,7 +18,7 @@
   <data name="download_first"><value>먼저 아래에서 웨이크워드를 내려받아 주세요.</value></data>
   <data name="microphone_level"><value>마이크 소리 크기</value></data>
   <data name="microphone_status"><value>{0} · 80ms 분량 처리에 {1:0.0}ms</value></data>
-  <data name="microphone_needed"><value>Windows가 마이크를 막고 있습니다. 설정에서 마이크 액세스를 켜고, 데스크톱 앱의 액세스도 허용해 주세요.</value></data>
+  <data name="microphone_needed_windows"><value>Windows가 마이크를 막고 있습니다. 설정에서 마이크 액세스를 켜고, 데스크톱 앱의 액세스도 허용해 주세요.</value></data>
   <data name="open_settings"><value>마이크 설정 열기</value></data>
   <data name="listening_error"><value>듣기가 멈췄습니다: {0}</value></data>
   <data name="more_words"><value>웨이크워드 추가</value></data>
@@ -51,8 +51,33 @@
   <data name="license_accept"><value>동의하고 내려받기</value></data>
   <data name="recent_detections"><value>최근 감지</value></data>
   <data name="no_detections"><value>아직 감지된 단어가 없습니다.</value></data>
-  <data name="background_hint"><value>이 창을 닫거나 화면이 꺼져도 계속 듣습니다. 멈추려면 작업 표시줄 오른쪽 끝의 강아지 아이콘을 누르세요. 컴퓨터가 절전 상태인 동안에는 들을 수 없습니다.</value></data>
+  <data name="background_hint_windows"><value>이 창을 닫거나 화면이 꺼져도 계속 듣습니다. 멈추려면 작업 표시줄 오른쪽 끝의 강아지 아이콘을 누르세요. 컴퓨터가 절전 상태인 동안에는 들을 수 없습니다.</value></data>
   <data name="still_listening"><value>WakeDog이 계속 듣고 있습니다</value></data>
-  <data name="still_listening_hint"><value>멈추려면 작업 표시줄 오른쪽 끝의 강아지 아이콘을 누르세요.</value></data>
+  <data name="still_listening_hint_windows"><value>멈추려면 작업 표시줄 오른쪽 끝의 강아지 아이콘을 누르세요.</value></data>
   <data name="start_failed"><value>WakeDog을 시작하지 못했습니다: {0}</value></data>
+  <data name="microphone_needed_linux" xml:space="preserve"><value>WakeDog에 마이크를 쓸 권한이 없습니다. 사용자를 “audio” 그룹에 넣고 다시 로그인해 주세요.</value></data>
+  <data name="background_hint_linux" xml:space="preserve"><value>이 창을 닫거나 화면이 꺼져도 계속 듣습니다. 멈추려면 패널의 강아지 아이콘을 누르세요. 컴퓨터가 절전 상태인 동안에는 들을 수 없습니다.</value></data>
+  <data name="background_hint_no_tray" xml:space="preserve"><value>이 데스크톱에는 WakeDog 아이콘이 들어갈 자리가 없어서, 이 창을 닫으면 WakeDog도 끝납니다. 계속 들으려면 닫지 말고 최소화하세요. 컴퓨터가 절전 상태인 동안에는 들을 수 없습니다.</value></data>
+  <data name="still_listening_hint_linux" xml:space="preserve"><value>멈추려면 패널의 강아지 아이콘을 누르세요.</value></data>
+  <data name="cli_no_display" xml:space="preserve"><value>화면을 찾지 못했습니다. 창 없이 들으려면 “wakedog listen”을 실행하세요.</value></data>
+  <data name="cli_usage" xml:space="preserve"><value>사용법:
+  wakedog                     창을 엽니다
+  wakedog listen [--scores]   창 없이 듣고, 감지할 때마다 “시간 단어 점수”를 한 줄씩 출력합니다
+  wakedog words               설치한 단어와 내려받을 수 있는 단어를 보여 줍니다
+  wakedog download 단어       라이선스를 보여 준 뒤 단어를 내려받습니다 (--accept-license: 묻지 않고 동의)
+  wakedog import 파일.onnx    openWakeWord 단어 모델을 추가합니다
+  wakedog set 단어 값         on, off 또는 감지할 점수(0.05~0.95, 낮을수록 민감)
+  wakedog delete 단어         단어를 삭제합니다</value></data>
+  <data name="cli_in_use" xml:space="preserve"><value>WakeDog이 이미 열려 있습니다. 그 창에서 바꾸거나 먼저 종료해 주세요.</value></data>
+  <data name="cli_unknown_word" xml:space="preserve"><value>“{0}” 단어를 찾지 못했습니다. “wakedog words”로 확인하세요.</value></data>
+  <data name="cli_no_words" xml:space="preserve"><value>켜져 있는 웨이크워드가 없습니다. 예: wakedog download hey_jarvis</value></data>
+  <data name="cli_listening" xml:space="preserve"><value>{0} 마이크로 듣는 중: {1}</value></data>
+  <data name="cli_installed" xml:space="preserve"><value>설치됨:</value></data>
+  <data name="cli_available" xml:space="preserve"><value>내려받을 수 있음:</value></data>
+  <data name="cli_none" xml:space="preserve"><value>없음</value></data>
+  <data name="cli_on" xml:space="preserve"><value>켜짐, 점수 {0:0.00} 이상이면 감지</value></data>
+  <data name="cli_off" xml:space="preserve"><value>꺼짐</value></data>
+  <data name="cli_accept_question" xml:space="preserve"><value>동의하고 내려받을까요? [y/N] </value></data>
+  <data name="cli_accept_flag" xml:space="preserve"><value>동의하면 --accept-license를 붙여 다시 실행하세요.</value></data>
+  <data name="cli_deleted" xml:space="preserve"><value>“{0}” 삭제됨</value></data>
 </root>

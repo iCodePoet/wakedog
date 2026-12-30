@@ -1,0 +1,12 @@
+[Unit]
+Description=WakeDog wake word detection without a window
+
+[Service]
+ExecStart=%h/.local/lib/wakedog/wakedog listen
+Restart=on-failure
+RestartSec=5
+# No wake word is turned on.
+RestartPreventExitStatus=2
+
+[Install]
+WantedBy=default.target

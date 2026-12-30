@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=WakeDog
+Comment=Listens for your wake word on this computer
+Comment[ko]=이 컴퓨터에서 웨이크워드를 듣습니다
+Exec=wakedog
+Icon=wakedog
+Categories=Utility;Accessibility;
+StartupWMClass=wakedog

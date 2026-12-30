@@ -1,6 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
     <OutputType>Exe</OutputType>
     <UseWPF>true</UseWPF>
     <IsPackable>false</IsPackable>
@@ -14,6 +13,6 @@
     <Using Include="Xunit" />
     <Using Include="System.IO" />
     <ProjectReference Include="../../src/WakeDog/WakeDog.csproj" />
-    <Compile Include="../WakeDog.Core.Tests/TestFiles.cs" />
+    <Compile Include="../../../dotnet/WakeDog.Core.Tests/TestFiles.cs" />
   </ItemGroup>
 </Project>

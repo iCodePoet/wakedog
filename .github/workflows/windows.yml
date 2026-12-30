@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, 'claude/**']
   pull_request:
-    paths: [windows/**, spec/**, scripts/fetch-models.sh, scripts/fetch-onnxruntime-windows.sh, .github/workflows/windows.yml]
+    paths: [windows/**, dotnet/**, spec/**, scripts/fetch-models.sh, scripts/fetch-onnxruntime-windows.sh, .github/workflows/windows.yml]
 
 permissions:
   contents: read
@@ -32,8 +32,8 @@ jobs:
       - name: Get ONNX Runtime
         run: scripts/fetch-onnxruntime-windows.sh
       - name: Test the engine
-        working-directory: windows
-        run: dotnet test tests/WakeDog.Core.Tests
+        working-directory: dotnet
+        run: dotnet test WakeDog.Core.Tests
       - name: Test the app
         working-directory: windows
         run: dotnet test tests/WakeDog.App.Tests

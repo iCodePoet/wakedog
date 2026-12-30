@@ -10,7 +10,7 @@ other languages and follow openWakeWord's streaming detection pipeline.
 
 ONNX Runtime (https://github.com/microsoft/onnxruntime)
 Copyright (c) Microsoft Corporation. Licensed under the MIT License.
-Included in the Android, Mac and Windows apps. The Mac and Windows apps also
+Included in the Android, Mac, Windows and Linux apps. The Mac, Windows and Linux apps also
 include its list of third-party components.
 
 AndroidX, Jetpack Compose, Kotlin and kotlinx libraries
@@ -19,7 +19,19 @@ Licensed under the Apache License, Version 2.0. Included in the Android app.
 
 .NET (https://github.com/dotnet)
 Copyright (c) .NET Foundation and Contributors. Licensed under the MIT License.
-Included in the Windows app.
+Included in the Windows and Linux apps.
+
+Avalonia (https://github.com/AvaloniaUI/Avalonia) and MicroCom (https://github.com/kekekeks/MicroCom)
+Copyright (c) AvaloniaUI OÜ and Nikita Tsukanov. Licensed under the MIT License.
+Included in the Linux app, which also includes Avalonia's list of third-party components.
+
+SkiaSharp and HarfBuzzSharp (https://github.com/mono/SkiaSharp)
+Copyright (c) Xamarin, Inc. and Microsoft Corporation. Licensed under the MIT License.
+Included in the Linux app with Skia and HarfBuzz and their lists of third-party components.
+
+Tmds.DBus.Protocol (https://github.com/tmds/Tmds.DBus)
+Copyright Alp Toker, Tom Deseyn and contributors. Licensed under the MIT License.
+Included in the Linux app.
 
 NAudio (https://github.com/naudio/NAudio)
 Copyright (c) Mark Heath. Licensed under the MIT License. Included in the Windows app.
