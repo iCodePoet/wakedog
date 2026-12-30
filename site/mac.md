@@ -3,7 +3,7 @@ title: "Wake word detection on Mac, offline and open source"
 description: "WakeDog detects a wake word on Macs with Apple silicon, without the cloud or Python. How to build the app, use it from the menu bar and what to expect."
 permalink: /mac/
 nav: Mac
-nav_order: 2
+nav_order: 3
 ---
 # Wake word detection on Mac
 

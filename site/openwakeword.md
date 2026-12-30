@@ -1,11 +1,11 @@
 ---
-title: "openWakeWord on Android, Mac, Windows and Linux, without Python"
-description: "WakeDog is an unofficial port of openWakeWord to Android, macOS, Windows and Linux. How it relates to the original, and how to use your .onnx models."
+title: "openWakeWord on Android, iPhone, Mac, Windows and Linux, without Python"
+description: "WakeDog is an unofficial port of openWakeWord to Android, iOS, macOS, Windows and Linux. How it relates to the original, and how to use your .onnx models."
 permalink: /openwakeword/
 nav: openWakeWord
-nav_order: 6
+nav_order: 7
 ---
-# openWakeWord on Android, Mac, Windows and Linux
+# openWakeWord on Android, iPhone, Mac, Windows and Linux
 
 [openWakeWord](https://github.com/dscripka/openWakeWord) is an open source wake word framework for Python by David Scripka. WakeDog is an unofficial port: it rewrites the detection for each platform and puts an app around it, so you can use openWakeWord models on a phone or computer without Python.
 {: .lead}
@@ -19,7 +19,7 @@ nav_order: 6
 | **Detection** | The method: sound becomes a spectrogram, then embeddings, then a score for each word | Engines that follow it, in Kotlin, Swift and C# (for Windows and Linux) |
 | **Models** | The two models that every word shares, and the ready-made words | None of the ready-made ones |
 | **Your own words** | The idea of training only a small word model from synthetic speech | A [training tool]({{ '/custom-wake-word/' | relative_url }}) with its own code and voices, which also handles Korean |
-| **Apps** | | The Android, Mac, Windows and Linux apps |
+| **Apps** | | The Android, iPhone, Mac, Windows and Linux apps |
 
 </div>
 
@@ -36,7 +36,7 @@ WakeDog imports openWakeWord word models in ONNX format. The model has to be a s
 ## Which one should I use?
 
 - **Use openWakeWord** to detect wake words in a Python program, for example on a Raspberry Pi. It is the original, and WakeDog has no Python library.
-- **Use WakeDog** when you want an app on Android, macOS, Windows or Linux, a Linux command that needs no Python, or Kotlin, Swift or C# source code that follows the same method.
+- **Use WakeDog** when you want an app on Android, iOS, macOS, Windows or Linux, a Linux command that needs no Python, or Kotlin, Swift or C# source code that follows the same method.
 
 If neither fits, the [comparison]({{ '/compare/' | relative_url }}) lists other engines.
 

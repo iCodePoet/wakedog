@@ -3,7 +3,7 @@ title: "Wake word detection on Linux and Raspberry Pi, without Python"
 description: "WakeDog detects a wake word offline on Linux, with a window or as a command for scripts and servers. For x64 and ARM, with PipeWire, PulseAudio or ALSA."
 permalink: /linux/
 nav: Linux
-nav_order: 4
+nav_order: 5
 ---
 # Wake word detection on Linux
 

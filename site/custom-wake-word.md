@@ -3,11 +3,11 @@ title: "Make a custom wake word without recording anything"
 description: "Train a custom wake word model from a word you type, in English or Korean, on a normal computer without a GPU. Steps, test results and tips for a good word."
 permalink: /custom-wake-word/
 nav: Your own word
-nav_order: 5
+nav_order: 6
 ---
 # Make a custom wake word
 
-Type a word, and WakeDog's training tool speaks it in many synthetic voices and trains a model from them. You don't record anything, and you don't need a GPU. The result is an `.onnx` file for the Android, Mac, Windows and Linux apps.
+Type a word, and WakeDog's training tool speaks it in many synthetic voices and trains a model from them. You don't record anything, and you don't need a GPU. The result is an `.onnx` file for the Android, iPhone, Mac, Windows and Linux apps.
 {: .lead}
 
 ## Use a word that someone shared

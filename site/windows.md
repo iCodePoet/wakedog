@@ -3,7 +3,7 @@ title: "Wake word detection on Windows, offline and open source"
 description: "WakeDog detects a wake word on Windows 10 and 11 without the cloud or Python. How to build the app, use it from the notification area and fix the microphone."
 permalink: /windows/
 nav: Windows
-nav_order: 3
+nav_order: 4
 ---
 # Wake word detection on Windows
 

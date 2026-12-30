@@ -3,7 +3,7 @@ title: "Wake word engines compared: openWakeWord, Porcupine and others"
 description: "Open source wake word options and Porcupine side by side: platforms, custom words and licenses for WakeDog, openWakeWord, sherpa-onnx and microWakeWord."
 permalink: /compare/
 nav: Compare
-nav_order: 7
+nav_order: 8
 ---
 # Wake word engines compared
 
@@ -14,7 +14,7 @@ WakeDog is one of several ways to detect a wake word on the device, and the best
 
 | | What it is | Runs on | Custom words | License |
 | --- | --- | --- | --- | --- |
-| **WakeDog** | Apps, with their engines as source code | Android, macOS, iOS, Windows, Linux | Train from a typed word, English and Korean | Code Apache 2.0, models non-commercial |
+| **WakeDog** | Apps, with their engines as source code | Android, iOS, macOS, Windows, Linux | Train from a typed word, English and Korean | Code Apache 2.0, models non-commercial |
 | [**openWakeWord**](https://github.com/dscripka/openWakeWord) | Python library | Linux and Windows | Train in a notebook, English | Code Apache 2.0, included models non-commercial |
 | [**openwakeword-android-kt**](https://github.com/Re-MENTIA/openwakeword-android-kt) | Kotlin library that runs openWakeWord models | Android 6.0 or later | Import ONNX models | Code Apache 2.0 |
 | [**sherpa-onnx**](https://k2-fsa.github.io/sherpa/onnx/kws/index.html) | Speech toolkit with keyword spotting | Android, iOS, Windows, macOS, Linux and more | Write the word in a text file, no training. Models for English and Chinese | Code Apache 2.0 |

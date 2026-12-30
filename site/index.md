@@ -1,16 +1,17 @@
 ---
-title: "Offline wake word detection for Android, Mac, Windows and Linux"
+title: "Offline wake word detection for Android, iPhone, Mac, Windows and Linux"
 description: "WakeDog is a free, open source app that listens for your wake word on the device, without the cloud or an account. Use a ready-made word or train your own."
 ---
 <img class="banner" src="{{ '/images/banner.svg' | relative_url }}" width="1280" height="400" alt="WakeDog. Say the word. It perks up.">
 
-# Offline wake word detection for Android, Mac, Windows and Linux
+# Offline wake word detection for Android, iPhone, Mac, Windows and Linux
 
 WakeDog is a free, open source app that waits for a word, the way "Hey Siri" or "Alexa" does, except that you choose the word. The listening happens on your phone or computer. Audio never leaves the device, and there is no account or access key.
 {: .lead}
 
 <div class="actions">
   <a href="{{ '/android/' | relative_url }}">Get it for Android</a>
+  <a href="{{ '/iphone/' | relative_url }}">Build it for iPhone</a>
   <a href="{{ '/mac/' | relative_url }}">Build it for Mac</a>
   <a href="{{ '/windows/' | relative_url }}">Build it for Windows</a>
   <a href="{{ '/linux/' | relative_url }}">Build it for Linux</a>
@@ -28,12 +29,12 @@ It is an unofficial port of [openWakeWord](https://github.com/dscripka/openWakeW
 - **Ready-made wake words**: "hey jarvis", "alexa", "hey mycroft" and "hey rhasspy".
 - **Shared wake words**: pick one from [a collection that anyone can add to](https://github.com/iCodePoet/wakedog-models), with test results for each word.
 - **Custom wake words**: [type a word and train a model for it]({{ '/custom-wake-word/' | relative_url }}), in English or Korean, without recording anything. You can also import openWakeWord word models as `.onnx` files.
-- **Listening in the background**: with the screen off on Android, and with the window closed on a computer.
+- **Listening in the background**: with the screen off on a phone, and with the window closed on a computer.
 - **Tuning**: a live score and adjustable sensitivity for each word.
 
 When WakeDog hears a word, it shows a notification. It does not start another app or a voice assistant yet. On Linux, the `wakedog listen` command prints every detection, so [a script can react to it]({{ '/linux/' | relative_url }}#react-to-a-wake-word-in-a-script).
 
-This is an early preview. The automated tests use synthetic speech. Accuracy with real voices through a real microphone, and battery usage, have not been measured yet. The Mac, iPhone, Windows and Linux apps are the newest and have not been tried with a real microphone.
+This is an early preview. The automated tests use synthetic speech. Accuracy with real voices through a real microphone, and battery usage, have not been measured yet. The iPhone, Mac, Windows and Linux apps are the newest and have not been tried with a real microphone.
 {: .note}
 
 ## Platforms
@@ -43,10 +44,10 @@ This is an early preview. The automated tests use synthetic speech. Accuracy wit
 | Platform | Status | You need |
 | --- | --- | --- |
 | [Android]({{ '/android/' | relative_url }}) | Preview, with an APK to download | Android 8.0 or later |
+| [iPhone]({{ '/iphone/' | relative_url }}) | Early version that you build yourself | iOS 17 or later, and a Mac with Xcode |
 | [Mac]({{ '/mac/' | relative_url }}) | Early version that you build yourself | Apple silicon, macOS 14 or later |
 | [Windows]({{ '/windows/' | relative_url }}) | Early version that you build yourself | 64-bit Windows 10 (22H2) or 11, Intel or AMD |
 | [Linux]({{ '/linux/' | relative_url }}) | Early version that you build yourself | 64-bit PC, or an ARM computer such as a Raspberry Pi 4 or 5 |
-| [iPhone]({{ site.repo }}/blob/main/ios/README.md) | Early version that you build yourself | iOS 17 or later, and a Mac with Xcode |
 
 </div>
 

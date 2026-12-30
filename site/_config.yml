@@ -1,8 +1,8 @@
 title: WakeDog
-tagline: Offline wake word detection for Android, Mac, Windows and Linux
+tagline: Offline wake word detection for Android, iPhone, Mac, Windows and Linux
 description: >-
   WakeDog is a free, open source app that listens for a wake word on your own device.
-  It is an unofficial port of openWakeWord to Android, macOS, Windows and Linux.
+  It is an unofficial port of openWakeWord to Android, iOS, macOS, Windows and Linux.
 url: https://icodepoet.github.io
 baseurl: /wakedog
 repo: https://github.com/iCodePoet/wakedog
