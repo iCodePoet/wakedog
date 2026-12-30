@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="WakeDog listening with its eyes closed">
+  <title>WakeDog listening with its eyes closed</title>
+  <path fill="none" stroke="#E9A04B" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" d="M330 460C380 470 420 466 448 452"/>
+  <path fill="#E9A04B" d="M166 458C146 372 176 280 256 280C336 280 366 372 346 458C342 478 330 488 308 488L204 488C182 488 170 478 166 458Z"/>
+  <path fill="#FFF1DC" d="M256 334C292 334 312 362 312 402C312 436 290 460 256 460C222 460 200 436 200 402C200 362 220 334 256 334Z"/>
+  <path fill="none" stroke="#FFF1DC" stroke-width="49" stroke-linecap="round" stroke-linejoin="round" d="M198.5 463.5L221.5 463.5"/>
+  <path fill="none" stroke="#FFF1DC" stroke-width="49" stroke-linecap="round" stroke-linejoin="round" d="M290.5 463.5L313.5 463.5"/>
+  <path fill="none" stroke="#D9B98F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M200 474L200 484M220 474L220 484M292 474L292 484M312 474L312 484"/>
+  <path fill="none" stroke="#E2574C" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" d="M184 316C226 340 286 340 328 316"/>
+  <path fill="#E9A04B" d="M132 214C132 130 184 90 256 90C328 90 380 130 380 214C380 284 324 322 256 322C188 322 132 284 132 214Z"/>
+  <path fill="#FFF1DC" d="M284.1 92.2L284 93C276 129 280 171 302 209L210 209C232 171 236 129 228 93L227.9 92.2C236.8 90.7 246.2 90 256 90C265.8 90 275.2 90.7 284.1 92.2Z"/>
+  <path fill="#FFF1DC" d="M178 252C178 220 212.9 194 256 194C299.1 194 334 220 334 252C334 284 299.1 310 256 310C212.9 310 178 284 178 252Z"/>
+  <path fill="#7A3F0A" d="M196 104C140 84 88 124 78 190C72 234 86 272 112 272C146 272 154 228 164 190C172 158 182 134 196 104Z"/>
+  <path fill="#7A3F0A" d="M316 104C372 84 424 124 434 190C440 234 426 272 400 272C366 272 358 228 348 190C340 158 330 134 316 104Z"/>
+  <path fill="none" stroke="#2E1A0B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M181 206Q198 222 215 206"/>
+  <path fill="none" stroke="#2E1A0B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M297 206Q314 222 331 206"/>
+  <path fill="none" stroke="#2E1A0B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M256 236L256 252C256 266 222 270 216 252M256 252C256 266 290 270 296 252"/>
+  <path fill="#2E1A0B" d="M256 242C246 242 230 230 230 220C230 212 240 208 256 208C272 208 282 212 282 220C282 230 266 242 256 242Z"/>
+  <path fill="#1F9E94" d="M231 350C231 336.2 242.2 325 256 325C269.8 325 281 336.2 281 350C281 363.8 269.8 375 256 375C242.2 375 231 363.8 231 350Z"/>
+  <path fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M245 345L245 355M256 339L256 361M267 345L267 355"/>
+</svg>
