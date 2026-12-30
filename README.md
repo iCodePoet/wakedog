@@ -57,6 +57,8 @@ You need a phone with Android 8.0 or later.
 2. In the app, download a wake word.
 3. Tap **Start listening** and say the word.
 
+There is also an app for Windows. It is newer than the Android app and has no release yet, so you [build it yourself](windows/README.md#build-and-test).
+
 ## Make your own word
 
 Type a word, and the training tool speaks it in many synthetic voices and trains a model from them. You don't record anything, and you don't need a GPU.
@@ -75,6 +77,7 @@ Copy the `.onnx` file from `output/` to your phone and import it in the app. The
 | Folder | Contents |
 | --- | --- |
 | [`android/`](android/) | The Android app and the detection engine, with build and release instructions |
+| [`windows/`](windows/) | The Windows app and the same detection engine in C#, with build instructions |
 | [`training/`](training/) | The tool that builds a model from a word you type |
 | [`spec/`](spec/) | The model and settings formats, model catalog and reference test scores shared by every platform |
 | [`assets/mascot/`](assets/mascot/) | The WakeDog mascot and icons |
@@ -86,5 +89,5 @@ Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Re
 ## License
 
 - The code in this repository is under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for credits.
-- The official openWakeWord models are under **CC BY-NC-SA 4.0 (non-commercial use only)**. They are not included in this repository or in the APK. The app shows their license first, then downloads them from where openWakeWord publishes them.
+- The official openWakeWord models are under **CC BY-NC-SA 4.0 (non-commercial use only)**. They are not included in this repository or in the apps. The apps show their license first, then download them from where openWakeWord publishes them.
 - Every word, including one you train yourself, also needs the two shared openWakeWord models, so treat it as non-commercial too. See [Model licenses](spec/README.md#model-licenses).

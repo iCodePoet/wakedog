@@ -1,0 +1,24 @@
+<Window x:Class="WakeDog.LicenseWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:WakeDog"
+        Title="WakeDog" Width="460" SizeToContent="Height" ResizeMode="NoResize"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="24">
+        <TextBlock x:Name="Heading" Style="{StaticResource Body}" FontSize="18" FontWeight="SemiBold" />
+        <TextBlock x:Name="LicenseName" Style="{StaticResource Body}" Margin="0,12,0,0" />
+        <TextBlock x:Name="NonCommercial" Style="{StaticResource Body}" Margin="0,12,0,0" Text="{local:Tr license_non_commercial}" />
+        <TextBlock x:Name="Attribution" Style="{StaticResource Body}" Margin="0,12,0,0" />
+        <TextBlock x:Name="Common" Style="{StaticResource Body}" Margin="0,12,0,0" />
+        <TextBlock Style="{StaticResource Body}" Margin="0,12,0,0">
+            <Hyperlink x:Name="LicenseLink" RequestNavigate="OnNavigate"><Run Text="{local:Tr license_text}" /></Hyperlink>
+            <Run Text="  " />
+            <Hyperlink x:Name="SourceLink" RequestNavigate="OnNavigate"><Run Text="{local:Tr license_source}" /></Hyperlink>
+        </TextBlock>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+            <Button Content="{local:Tr cancel}" IsCancel="True" />
+            <Button x:Name="AcceptButton" Margin="8,0,0,0" Style="{DynamicResource AccentButtonStyle}"
+                    Content="{local:Tr license_accept}" Click="OnAccept" />
+        </StackPanel>
+    </StackPanel>
+</Window>

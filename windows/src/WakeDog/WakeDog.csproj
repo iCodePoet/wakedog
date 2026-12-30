@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <!-- Only for the icon in the notification area, which WPF does not have. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>WakeDog</RootNamespace>
+    <!-- Windows shows this name in notifications and in Task Manager. -->
+    <AssemblyTitle>WakeDog</AssemblyTitle>
+    <Product>WakeDog</Product>
+    <ApplicationIcon>Assets/WakeDog.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>en;ko</SatelliteResourceLanguages>
+    <!-- WPF0001: the Windows 11 look (ThemeMode) is marked as experimental. WFO0003: the manifest sets the DPI mode. -->
+    <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <!-- `dotnet publish` makes one WakeDog.exe that includes .NET, with only the native libraries next to it. -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- System.Windows.Forms and System.Drawing have many of the same names as WPF. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="WakeDog.Core" />
+    <PackageReference Include="NAudio.Wasapi" Version="3.4.0" />
+    <ProjectReference Include="../WakeDog.Core/WakeDog.Core.csproj" />
+    <InternalsVisibleTo Include="WakeDog.App.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="../../../spec/catalog.json" LogicalName="catalog.json" />
+    <EmbeddedResource Include="Assets/*.ico" LogicalName="%(Filename)%(Extension)" />
+    <None Include="../../native/*.dll" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="../../native/onnxruntime-licenses.txt" Link="licenses/onnxruntime.txt" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="../../licenses/*.txt" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="../../../LICENSE" Link="licenses/LICENSE.txt" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="../../../NOTICE" Link="licenses/NOTICE.txt" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+  <Target Name="AddDotnetLicenses" AfterTargets="Publish">
+    <PropertyGroup>
+      <DotnetPack Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'">%(ResolvedRuntimePack.PackageDirectory)</DotnetPack>
+    </PropertyGroup>
+    <Copy SourceFiles="$(DotnetPack)/LICENSE.TXT" DestinationFiles="$(PublishDir)licenses/dotnet.txt" />
+    <Copy SourceFiles="$(DotnetPack)/THIRD-PARTY-NOTICES.TXT" DestinationFiles="$(PublishDir)licenses/dotnet-third-party.txt" />
+  </Target>
+
+  <Target Name="CheckNativeFiles" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('../../native/onnxruntime.dll')" Text="Run scripts/fetch-onnxruntime-windows.sh first." />
+  </Target>
+</Project>
