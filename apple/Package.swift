@@ -20,7 +20,8 @@ let package = Package(
                 .linkedFramework("CoreML", .when(platforms: [.iOS])),
             ]
         ),
-        .target(name: "WakeDogCore", dependencies: ["COnnxRuntime"]),
+        // Models has copies of the files in spec/models, because a package cannot use files from outside.
+        .target(name: "WakeDogCore", dependencies: ["COnnxRuntime"], resources: [.copy("Models")]),
         .target(name: "WakeDogUI", dependencies: ["WakeDogCore"]),
         .testTarget(name: "WakeDogCoreTests", dependencies: ["WakeDogCore"]),
     ]

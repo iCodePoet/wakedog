@@ -24,7 +24,6 @@ final class DetectionPolicyTests: XCTestCase {
 final class SpecTests: XCTestCase {
     func testReadsTheSharedCatalog() throws {
         let catalog = try TestFiles.catalog()
-        XCTAssertEqual(Set(catalog.common.files.map(\.role)), [.melspectrogram, .embedding])
         XCTAssertTrue(catalog.words.contains { $0.id == "hey_jarvis" })
         XCTAssertTrue(catalog.words.allSatisfy { $0.license?.nonCommercial == true })
     }
@@ -119,6 +118,14 @@ final class ModelStoreTests: XCTestCase {
         XCTAssertEqual(store.words(), [])
     }
 
+    func testRemovesTheSharedModelsThatOldVersionsDownloaded() throws {
+        let old = directory.appendingPathComponent("models/common")
+        try FileManager.default.createDirectory(at: old, withIntermediateDirectories: true)
+        try Data("old".utf8).write(to: old.appendingPathComponent("melspectrogram.onnx"))
+        _ = try ModelStore(directory: directory, catalog: TestFiles.catalog())
+        XCTAssertFalse(FileManager.default.fileExists(atPath: old.path))
+    }
+
     func testAFailedImportLeavesNothingBehind() throws {
         let source = directory.appendingPathComponent("notes.onnx")
         try Data("hello".utf8).write(to: source)
@@ -132,7 +139,7 @@ final class ModelStoreTests: XCTestCase {
         let words = try await retryNetwork { try await self.store.sharedWords() }
         let word = try XCTUnwrap(words.first)
         XCTAssertFalse(words.contains { $0.id == "hey_jarvis" })
-        try await retryNetwork { try await self.store.download(word) { _ in } }
+        try await retryNetwork { try await self.store.download(word) }
         XCTAssertEqual(store.words(), [word])
     }
 
@@ -146,12 +153,17 @@ final class ModelStoreTests: XCTestCase {
 
     func testADownloadThatIsNotAWakeWordIsNotInstalled() async throws {
         try TestFiles.requireModels()
-        // A real download with the right SHA-256, but it is one of the shared models.
+        // A real download with the right SHA-256, but it is another kind of model.
         var word = try XCTUnwrap(TestFiles.catalog().words.first)
         word.id = "not_a_word"
-        word.file = try TestFiles.catalog().common.files[0].file
+        word.file = ModelFile(
+            name: "embedding_model.onnx",
+            sha256: "70d164290c1d095d1d4ee149bc5e00543250a7316b59f31d056cff7bd3075c1f",
+            sizeBytes: 1_326_578,
+            url: "https://github.com/dscripka/openWakeWord/releases/download/v0.5.1/embedding_model.onnx"
+        )
         do {
-            try await store.download(word) { _ in }
+            try await store.download(word)
             XCTFail("It was installed")
         } catch is InvalidModelError {}
         XCTAssertEqual(store.words(), [])

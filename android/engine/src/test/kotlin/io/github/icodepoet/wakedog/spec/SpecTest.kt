@@ -14,8 +14,7 @@ class SpecTest {
     fun catalogIsValidAndEveryFileCanBeVerified() {
         val catalog = Spec.parseCatalog(specDir.resolve("catalog.json").readText())
         assertEquals("hey_jarvis", catalog.words.first().id)
-        val files = catalog.words.map { it.file } + catalog.common.files.map { it.file }
-        files.forEach {
+        catalog.words.map { it.file }.forEach {
             assertTrue(it.name, it.sha256.matches(Regex("[0-9a-f]{64}")))
             assertTrue(it.name, it.url!!.startsWith("https://"))
         }

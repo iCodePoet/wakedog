@@ -63,7 +63,7 @@ No. Audio is processed on the device and never uploaded. WakeDog also turns off 
 
 ### Is it free?
 
-The app and its code are free under the Apache License 2.0. The openWakeWord models that it downloads are licensed for **non-commercial use only** (CC BY-NC-SA 4.0). Every wake word needs two of them, including a word that you train yourself.
+The app and its code are free under the Apache License 2.0. So are the words that you train with it. The ready-made words, such as "hey jarvis", are openWakeWord's models, licensed for **non-commercial use only** (CC BY-NC-SA 4.0). Words that others shared show their own license before you download them.
 
 ### Can I use any word?
 

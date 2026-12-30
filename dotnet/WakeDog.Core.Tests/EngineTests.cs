@@ -57,7 +57,7 @@ public sealed class EngineTests
         File.WriteAllText(folder.File("text.onnx"), "hello");
         Assert.Throws<InvalidModelException>(() => WakeWordEngine.ValidateWordModel(folder.File("text.onnx")));
         Assert.Throws<InvalidModelException>(() =>
-            WakeWordEngine.ValidateWordModel(Path.Combine(TestFiles.Models, "embedding_model.onnx")));
+            WakeWordEngine.ValidateWordModel(Path.Combine(TestFiles.Spec, "models", "embedding_model.onnx")));
     }
 
     [Theory]

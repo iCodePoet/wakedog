@@ -30,7 +30,6 @@ public static partial class Spec
     {
         var catalog = Parse<Catalog>(json);
         RequireVersion(catalog.SchemaVersion);
-        RequirePipeline(catalog.Common.Pipeline);
         foreach (var word in catalog.Words) Check(word);
         return catalog;
     }
@@ -201,31 +200,9 @@ internal sealed record SharedList
     public required IReadOnlyList<JsonElement> Words { get; init; }
 }
 
-public enum CommonRole
-{
-    Melspectrogram,
-    Embedding,
-}
-
-public sealed record CommonFile
-{
-    public required CommonRole Role { get; init; }
-    public required ModelFile File { get; init; }
-}
-
-public sealed record CommonModels
-{
-    public required string Pipeline { get; init; }
-    public required IReadOnlyList<CommonFile> Files { get; init; }
-    public required License License { get; init; }
-    public required string Attribution { get; init; }
-    public required string Source { get; init; }
-}
-
 public sealed record Catalog
 {
     public required int SchemaVersion { get; init; }
-    public required CommonModels Common { get; init; }
     public required IReadOnlyList<ModelManifest> Words { get; init; }
 }
 

@@ -41,6 +41,13 @@ final class WakeWordEngineTests: XCTestCase {
         XCTAssertLessThan(try XCTUnwrap(together.compactMap { $0["alexa"] }.max()), 0.5)
     }
 
+    func testBuiltInModelsAreTheSharedOnes() throws {
+        for name in ["melspectrogram", "embedding_model"] {
+            let shared = TestFiles.spec.appendingPathComponent("models/\(name).onnx")
+            XCTAssertEqual(try Data(contentsOf: WakeWordEngine.builtIn(name)), try Data(contentsOf: shared), name)
+        }
+    }
+
     func testCatalogWordModelsAreValid() throws {
         for word in try TestFiles.catalog().words {
             XCTAssertNoThrow(try WakeWordEngine.validateWordModel(at: TestFiles.word(word.id)), word.id)
@@ -51,7 +58,7 @@ final class WakeWordEngineTests: XCTestCase {
         let text = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).onnx")
         try Data("hello".utf8).write(to: text)
         defer { try? FileManager.default.removeItem(at: text) }
-        for file in [text, TestFiles.models.appendingPathComponent("embedding_model.onnx")] {
+        for file in [text, try WakeWordEngine.builtIn("embedding_model")] {
             XCTAssertThrowsError(try WakeWordEngine.validateWordModel(at: file)) { XCTAssertTrue($0 is InvalidModelError) }
         }
     }

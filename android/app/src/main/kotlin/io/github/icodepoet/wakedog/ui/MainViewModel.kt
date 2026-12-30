@@ -28,7 +28,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val texts: Context get() = AppLanguage.wrap(getApplication())
 
     val catalog = models.catalog
-    val commonReady = models.commonReady
     val words = models.words
     val settings = settingsStore.settings
     val listening = monitor.state

@@ -185,15 +185,14 @@ def manifest(model_id: str, args, path: Path, threshold: float) -> dict:
         "pipeline": "openwakeword-v1",
         "file": {"name": path.name, "sha256": sources.sha256(path), "sizeBytes": path.stat().st_size},
         "recommendedThreshold": threshold,
-        # Trained on the output of openWakeWord's embedding model, so its license is assumed to
-        # carry over. training/README.md explains this.
+        # "Licenses" in training/README.md lists what the model is made from.
         "license": {
-            "id": "CC-BY-NC-SA-4.0",
-            "name": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0",
-            "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-            "nonCommercial": True,
+            "id": "Apache-2.0",
+            "name": "Apache License 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0",
+            "nonCommercial": False,
         },
-        "attribution": "Trained with WakeDog. Embeddings: openWakeWord (David Scripka) and Google. "
+        "attribution": "Trained with WakeDog. Embeddings: speech_embedding (Google, Apache 2.0). "
                        "Voice: Supertonic 3 (Supertone). Real speech: FLEURS (Google, CC BY 4.0). "
                        "Noise: Speech Commands (Google, CC BY 4.0).",
         **({"contributor": args.contributor} if args.contributor else {}),

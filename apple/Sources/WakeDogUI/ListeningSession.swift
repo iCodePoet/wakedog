@@ -57,8 +57,6 @@ final class ListeningSession: @unchecked Sendable {
         queue.async { [self] in
             do {
                 let engine = try WakeWordEngine(
-                    melspectrogram: store.commonModel(.melspectrogram),
-                    embedding: store.commonModel(.embedding),
                     words: Dictionary(uniqueKeysWithValues: words.map { ($0.id, store.wordModel($0.id)) })
                 )
                 listener = WordListener(engine: engine, words: words, settings: settings)

@@ -8,20 +8,18 @@ namespace WakeDog;
 /// <summary>Shows a model's license before it is downloaded. The dialog's result is true when the user accepts.</summary>
 public partial class LicenseWindow : Window
 {
-    internal LicenseWindow(ModelManifest word, CommonModels common, bool includesCommon)
+    internal LicenseWindow(ModelManifest word)
     {
         InitializeComponent();
-        var license = word.License ?? common.License;
+        var license = word.License!; // Every word that can be downloaded has one.
         Heading.Text = Text.Get("license_title", word.DisplayName);
         LicenseName.Text = $"{license.Name} ({license.Id})";
         NonCommercial.Visibility = license.NonCommercial ? Visibility.Visible : Visibility.Collapsed;
         Tested.Text = word.Quality is { } quality ? AppModel.Describe(word, quality) : "";
         Tested.Visibility = word.Quality is null ? Visibility.Collapsed : Visibility.Visible;
-        Attribution.Text = Text.Get("license_attribution", word.Attribution ?? common.Attribution);
-        Common.Text = Text.Get("license_common", common.Attribution);
-        Common.Visibility = includesCommon ? Visibility.Visible : Visibility.Collapsed;
+        Attribution.Text = Text.Get("license_attribution", word.Attribution!);
         SetAddress(LicenseLink, license.Url);
-        SetAddress(SourceLink, word.Source ?? common.Source);
+        SetAddress(SourceLink, word.Source);
     }
 
     /// <summary>Only web addresses, because Windows would also start programs.</summary>

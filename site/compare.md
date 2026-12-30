@@ -14,7 +14,7 @@ WakeDog is one of several ways to detect a wake word on the device, and the best
 
 | | What it is | Runs on | Custom words | License |
 | --- | --- | --- | --- | --- |
-| **WakeDog** | Apps, with their engines as source code | Android, iOS, macOS, Windows, Linux | Train from a typed word, English and Korean | Code Apache 2.0, models non-commercial |
+| **WakeDog** | Apps, with their engines as source code | Android, iOS, macOS, Windows, Linux | Train from a typed word, English and Korean | Code and your own words Apache 2.0, ready-made words non-commercial |
 | [**openWakeWord**](https://github.com/dscripka/openWakeWord) | Python library | Linux and Windows | Train in a notebook, English | Code Apache 2.0, included models non-commercial |
 | [**openwakeword-android-kt**](https://github.com/Re-MENTIA/openwakeword-android-kt) | Kotlin library that runs openWakeWord models | Android 6.0 or later | Import ONNX models | Code Apache 2.0 |
 | [**sherpa-onnx**](https://k2-fsa.github.io/sherpa/onnx/kws/index.html) | Speech toolkit with keyword spotting | Android, iOS, Windows, macOS, Linux and more | Write the word in a text file, no training. Models for English and Chinese | Code Apache 2.0 |
@@ -31,7 +31,7 @@ Porcupine needs an access key from Picovoice. Its [FAQ](https://picovoice.ai/doc
 
 - **For a personal project on a phone or computer**, WakeDog needs no key or account. It is a young project and has fewer platforms than Porcupine.
 - **For a personal project in Python**, use openWakeWord.
-- **For a commercial product**, WakeDog and openWakeWord's own models don't fit, because the models are for non-commercial use only. Look at Porcupine, or at sherpa-onnx and the license of its models.
+- **For a commercial product**, openWakeWord's own models don't fit, because they are for non-commercial use only. That includes WakeDog's ready-made words, such as "hey jarvis". A word that you train with WakeDog is marked Apache 2.0, but WakeDog has not been measured with real voices yet. Also look at Porcupine, or at sherpa-onnx and the license of its models.
 
 ## Which one fits?
 

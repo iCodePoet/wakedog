@@ -79,13 +79,13 @@ The detection comes from [openWakeWord](https://github.com/dscripka/openWakeWord
 | | From openWakeWord | Made for WakeDog |
 | --- | --- | --- |
 | **Detection** | The method: sound becomes a spectrogram, then embeddings, then a score for each word | Engines that follow it, written in Kotlin, Swift and C# (Windows and Linux). Tests compare all three with the same reference scores |
-| **Models** | The two models that every word shares, and the ready-made words. The shared embedding model is based on Google's speech_embedding ([paper](https://arxiv.org/abs/2002.01322)) | None of the ready-made ones |
+| **Models** | The ready-made words, and the design of the two models that every word shares | The files of [those two models](spec/models/README.md), one of them converted from Google's speech_embedding ([paper](https://arxiv.org/abs/2002.01322)) |
 | **Your own words** | The idea of training only a small word model, from synthetic speech | A [training tool](training/README.md) with its own code and voices, which also handles Korean |
 | **Apps** | | The Android, macOS, iOS, Windows and Linux apps |
 
 WakeDog is an independent project. It is not affiliated with or endorsed by openWakeWord or its author, so please report problems with WakeDog [here](https://github.com/iCodePoet/wakedog/issues) and not to them. To detect wake words in a Python program, use openWakeWord itself.
 
-openWakeWord's code and its models have different licenses, and the models are for non-commercial use only. See [License](#license).
+openWakeWord's code and its models have different licenses, and its ready-made words are for non-commercial use only. See [License](#license).
 
 ## Get started
 
@@ -126,7 +126,7 @@ Made a word that works for you? [Share it](https://github.com/iCodePoet/wakedog-
 
 **Does it start a voice assistant?** Not yet. It shows a notification when it hears the word. On Linux, [`wakedog listen`](linux/README.md#in-a-terminal) prints every detection, so a script can react to it.
 
-**Can I use the detection in my own app?** The engines are separate from the apps, in [Kotlin](android/engine), [Swift](apple/Sources/WakeDogCore) and [C#](dotnet/WakeDog.Core). They are not published as packages, so you would copy the source. The models are for non-commercial use only.
+**Can I use the detection in my own app?** The engines are separate from the apps, in [Kotlin](android/engine), [Swift](apple/Sources/WakeDogCore) and [C#](dotnet/WakeDog.Core). They are not published as packages, so you would copy the source. They include the two models that every word needs. Check the license of each word you use, since the ready-made ones are for non-commercial use only.
 
 **Is it an alternative to Porcupine?** For personal projects on the platforms above, it can be. The website [compares WakeDog with Porcupine, openWakeWord, sherpa-onnx and microWakeWord](https://icodepoet.github.io/wakedog/compare/), and says when another one fits better.
 
@@ -163,7 +163,7 @@ Thank you to everyone who has written code, shared a wake word or tested with th
 
 ## License
 
-- **Code**: this repository is under the [Apache License 2.0](LICENSE), the same license as openWakeWord's code. See [NOTICE](NOTICE) for credits.
-- **openWakeWord's models**: **CC BY-NC-SA 4.0 (non-commercial use only)**. They are not included in this repository or in the apps. The apps show their license first, then download them from where openWakeWord publishes them.
+- **Code and shared models**: this repository, including the [two models that every word needs](spec/models/README.md), is under the [Apache License 2.0](LICENSE), the same license as openWakeWord's code. See [NOTICE](NOTICE) for credits.
+- **Ready-made words** ("hey jarvis", "alexa", "hey mycroft" and "hey rhasspy"): these are openWakeWord's models, under **CC BY-NC-SA 4.0 (non-commercial use only)**. They are not included in this repository or in the apps. The apps show their license first, then download them from where openWakeWord publishes them.
 - **Shared words**: each model in [WakeDog models](https://github.com/iCodePoet/wakedog-models) has its own license, shown in its table.
-- **Your own words**: every word, including one you train yourself, also needs the two shared openWakeWord models, so treat them as non-commercial too. See [Model licenses](spec/README.md#model-licenses).
+- **Your own words**: the training tool marks them as Apache 2.0, which allows commercial use. See [what they are made from](training/README.md#licenses).

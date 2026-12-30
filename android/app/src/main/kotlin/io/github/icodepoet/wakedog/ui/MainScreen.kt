@@ -88,7 +88,6 @@ fun MainScreen(viewModel: MainViewModel, onLanguage: (String?) -> Unit) {
     val detections by viewModel.detections.collectAsStateWithLifecycle()
     val words by viewModel.words.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    val commonReady by viewModel.commonReady.collectAsStateWithLifecycle()
     val task by viewModel.task.collectAsStateWithLifecycle()
     val shared by viewModel.shared.collectAsStateWithLifecycle()
     val loadingShared by viewModel.loadingShared.collectAsStateWithLifecycle()
@@ -134,11 +133,6 @@ fun MainScreen(viewModel: MainViewModel, onLanguage: (String?) -> Unit) {
     askLicenseFor?.let { word ->
         LicenseDialog(
             word = word,
-            license = word.license ?: viewModel.catalog.common.license,
-            attribution = word.attribution ?: viewModel.catalog.common.attribution,
-            source = word.source ?: viewModel.catalog.common.source,
-            includesCommon = !commonReady,
-            commonAttribution = viewModel.catalog.common.attribution,
             onAccept = { viewModel.download(word); askLicenseFor = null },
             onDismiss = { askLicenseFor = null },
         )
@@ -163,8 +157,8 @@ fun MainScreen(viewModel: MainViewModel, onLanguage: (String?) -> Unit) {
                     ListeningPanel(
                         state = listening,
                         latest = detections.firstOrNull(),
-                        canStart = commonReady && anyEnabled,
-                        hasWords = commonReady && words.isNotEmpty(),
+                        canStart = anyEnabled,
+                        hasWords = words.isNotEmpty(),
                         onStart = start,
                         onStop = { ListeningService.stop(context) },
                     )
@@ -182,7 +176,7 @@ fun MainScreen(viewModel: MainViewModel, onLanguage: (String?) -> Unit) {
                     )
                 }
 
-                val available = (viewModel.catalog.words + shared.orEmpty()).filter { word -> !commonReady || words.none { it.id == word.id } }
+                val available = (viewModel.catalog.words + shared.orEmpty()).filter { word -> words.none { it.id == word.id } }
                 items(available, key = { "available-${it.id}" }) { word ->
                     val running = task?.takeIf { it.wordId == word.id }
                     AvailableRow(word, running?.progress, running != null, task == null) { askLicenseFor = word }
@@ -194,10 +188,9 @@ fun MainScreen(viewModel: MainViewModel, onLanguage: (String?) -> Unit) {
                         } else if (shared == null) {
                             OutlinedButton(onClick = viewModel::loadShared) { Text(stringResource(R.string.shared_show)) }
                         }
-                        OutlinedButton(onClick = pickFile, enabled = commonReady && task == null) {
+                        OutlinedButton(onClick = pickFile, enabled = task == null) {
                             Text(stringResource(R.string.import_file))
                         }
-                        if (!commonReady) Hint(stringResource(R.string.import_needs_download))
                         if (task != null && task?.wordId == null) Hint(stringResource(R.string.importing))
                     }
                 }
@@ -423,15 +416,12 @@ private fun describe(word: ModelManifest, quality: Quality): String {
 @Composable
 private fun LicenseDialog(
     word: ModelManifest,
-    license: License,
-    attribution: String,
-    source: String,
-    includesCommon: Boolean,
-    commonAttribution: String,
     onAccept: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val links = LocalUriHandler.current
+    // Every word that can be downloaded has a license.
+    val license = word.license ?: return
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.license_title, word.displayName)) },
@@ -440,13 +430,14 @@ private fun LicenseDialog(
                 Text(license.name, fontWeight = FontWeight.Bold)
                 if (license.nonCommercial) Text(stringResource(R.string.license_non_commercial))
                 word.quality?.let { Text(describe(word, it)) }
-                Text(stringResource(R.string.license_attribution, attribution))
-                if (includesCommon) Text(stringResource(R.string.license_common, commonAttribution))
+                word.attribution?.let { Text(stringResource(R.string.license_attribution, it)) }
                 Row {
                     license.url?.let { url ->
                         TextButton(onClick = { links.openUri(url) }) { Text(stringResource(R.string.license_text)) }
                     }
-                    TextButton(onClick = { links.openUri(source) }) { Text(stringResource(R.string.license_source)) }
+                    word.source?.let { url ->
+                        TextButton(onClick = { links.openUri(url) }) { Text(stringResource(R.string.license_source)) }
+                    }
                 }
             }
         },

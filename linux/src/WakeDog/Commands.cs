@@ -23,7 +23,7 @@ internal sealed class Commands(string folder)
                 ["shared"] => ListShared(),
                 ["download", var word] => Change(store => Download(store, word, accepted: false)),
                 ["download", var word, "--accept-license"] => Change(store => Download(store, word, accepted: true)),
-                ["import", var file] => Change(store => Import(store, file)),
+                ["import", var file] => Change(store => Add(store, store.Import(file))),
                 ["set", var word, var value] => Change(store => Set(store, word, value)),
                 ["delete", var word] => Change(store => Delete(store, word)),
                 ["language"] => ListLanguages(),
@@ -103,15 +103,13 @@ internal sealed class Commands(string folder)
     {
         var found = Find(store.Catalog.Words, name) ?? Find(store.SharedWordsAsync().GetAwaiter().GetResult(), name);
         if (found is not { } word) return Complain(Text.Get("cli_unknown_word", name));
-        var common = store.Catalog.Common;
-        var license = word.License ?? common.License;
+        var license = word.License!; // Every word that can be downloaded has one.
         Console.Error.WriteLine(Text.Get("license_title", word.DisplayName));
         Console.Error.WriteLine($"{license.Name} ({license.Id})");
         if (license.Url is not null) Console.Error.WriteLine(license.Url);
         if (license.NonCommercial) Console.Error.WriteLine(Text.Get("license_non_commercial"));
         if (word.Quality is { } quality) Console.Error.WriteLine(AppModel.Describe(word, quality));
-        Console.Error.WriteLine(Text.Get("license_attribution", word.Attribution ?? common.Attribution));
-        if (!store.IsCommonReady) Console.Error.WriteLine(Text.Get("license_common", common.Attribution));
+        Console.Error.WriteLine(Text.Get("license_attribution", word.Attribution!));
         if (!accepted)
         {
             if (Console.IsInputRedirected) return Complain(Text.Get("cli_accept_flag"));
@@ -128,9 +126,6 @@ internal sealed class Commands(string folder)
         }
         return Add(store, word);
     }
-
-    private static int Import(ModelStore store, string file) =>
-        store.IsCommonReady ? Add(store, store.Import(file)) : Complain(Text.Get("import_needs_download"));
 
     private static int Add(ModelStore store, ModelManifest word)
     {
@@ -187,7 +182,7 @@ internal sealed class Commands(string folder)
         var store = OpenStore();
         var settings = store.LoadSettings();
         var words = store.Words().Where(word => settings.Word(word.Id)?.Enabled == true).ToList();
-        if (words.Count == 0 || !store.IsCommonReady) return Complain(Text.Get("cli_no_words"), WrongUsage);
+        if (words.Count == 0) return Complain(Text.Get("cli_no_words"), WrongUsage);
 
         var end = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
         void Interrupt(PosixSignalContext signal)

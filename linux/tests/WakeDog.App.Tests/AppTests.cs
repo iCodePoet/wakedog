@@ -153,12 +153,12 @@ public sealed class AppTests : IDisposable
     public async Task DownloadsAndImports()
     {
         var (model, window) = Open(new RecordingSource("weather_synth.wav"));
-        Assert.False(model.CanStart || model.CanImport);
+        Assert.False(model.CanStart);
         Screenshot(window, "new");
 
         await model.DownloadAsync(model.Available.Single(item => item.Word.Id == "hey_rhasspy"));
         Assert.Null(model.Message);
-        Assert.True(model.CanStart && model.CanImport);
+        Assert.True(model.CanStart);
 
         var file = _folder.File("My Word.onnx");
         File.Copy(TestFiles.WordModel("hey_jarvis"), file);
@@ -183,7 +183,7 @@ public sealed class AppTests : IDisposable
         var item = model.Available.First(item => item.IsShared);
         Assert.StartsWith("Shared by", item.QualityText);
         Screenshot(window, "shared");
-        var license = new LicenseWindow(item.Word, model.Catalog.Common, includesCommon: true);
+        var license = new LicenseWindow(item.Word);
         license.Show();
         Screenshot(license, "license-shared");
         license.Close();
@@ -212,7 +212,7 @@ public sealed class AppTests : IDisposable
     public void ShowsTheLicense(string language, string screenshot)
     {
         UseLanguage(language);
-        var window = new LicenseWindow(TestFiles.Word("hey_jarvis"), TestFiles.Catalog.Common, includesCommon: true);
+        var window = new LicenseWindow(TestFiles.Word("hey_jarvis"));
         window.Show();
         Screenshot(window, screenshot);
         window.Close();

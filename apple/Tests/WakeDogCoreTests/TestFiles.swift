@@ -23,7 +23,7 @@ enum TestFiles {
 
     /// Skips the test when the models are missing, except in CI, where that is an error.
     static func requireModels() throws {
-        let present = FileManager.default.fileExists(atPath: models.appendingPathComponent("melspectrogram.onnx").path)
+        let present = FileManager.default.fileExists(atPath: try word("hey_jarvis").path)
         if ProcessInfo.processInfo.environment["CI"] != nil { XCTAssertTrue(present, "Models are missing in \(models.path)") }
         try XCTSkipUnless(present, "Run scripts/fetch-models.sh first")
     }
@@ -33,10 +33,6 @@ enum TestFiles {
     }
 
     static func engine(_ ids: String...) throws -> WakeWordEngine {
-        try WakeWordEngine(
-            melspectrogram: models.appendingPathComponent("melspectrogram.onnx"),
-            embedding: models.appendingPathComponent("embedding_model.onnx"),
-            words: Dictionary(uniqueKeysWithValues: ids.map { ($0, try word($0)) })
-        )
+        try WakeWordEngine(words: Dictionary(uniqueKeysWithValues: ids.map { ($0, try word($0)) }))
     }
 }

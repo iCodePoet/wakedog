@@ -166,11 +166,7 @@ class ListeningService : Service() {
                     updateNotification()
                 }
             }
-            WakeWordEngine(
-                models.melspectrogramPath,
-                models.embeddingPath,
-                manifests.associate { it.id to models.wordPath(it.id) },
-            ).use { engine ->
+            WakeWordEngine(manifests.associate { it.id to models.wordPath(it.id) }).use { engine ->
                 val chunk = ShortArray(WakeWordEngine.CHUNK_SAMPLES)
                 var chunks = 0L
                 while (!stopped && enabledWords() == manifests) {

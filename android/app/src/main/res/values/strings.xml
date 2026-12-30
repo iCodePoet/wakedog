@@ -28,7 +28,6 @@
     <string name="download">Download</string>
     <string name="download_failed">Download failed: %1$s</string>
     <string name="import_file">Import an .onnx file</string>
-    <string name="import_needs_download">Download any wake word first. That also gets the two shared models that every word needs.</string>
     <string name="importing">Checking the model…</string>
     <string name="import_done">Added “%1$s”</string>
     <string name="import_failed">Import failed: %1$s</string>
@@ -39,7 +38,6 @@
     <string name="license_title">License of “%1$s”</string>
     <string name="license_non_commercial">You may only use this model for non-commercial purposes. If you share it, credit the author and keep the same license.</string>
     <string name="license_attribution">Author: %1$s</string>
-    <string name="license_common">The two shared models that every word needs are downloaded too, under the same terms. Author: %1$s</string>
     <string name="license_text">License text</string>
     <string name="license_source">Source</string>
     <string name="license_accept">Accept and download</string>

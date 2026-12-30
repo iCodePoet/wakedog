@@ -30,16 +30,25 @@ public final class WakeWordEngine {
     private let historyFrames: Int
     private var historyCount = 0
 
-    /// `words` maps a word id to its .onnx file.
-    public init(melspectrogram: URL, embedding: URL, words: [String: URL]) throws {
-        self.melspectrogram = try OnnxSession(melspectrogram)
-        self.embedding = try OnnxSession(embedding)
+    /// `words` maps a word id to its .onnx file. The two models that every word needs are built in.
+    public init(words: [String: URL]) throws {
+        melspectrogram = try OnnxSession(Self.builtIn("melspectrogram"))
+        embedding = try OnnxSession(Self.builtIn("embedding_model"))
         self.words = try words.mapValues(WordModel.init)
         historyFrames = self.words.values.map(\.frames).max() ?? 1
         history = [Float](repeating: 0, count: historyFrames * Self.embeddingSize)
         mel = [Float](repeating: 1, count: Self.melFrames * Self.melBins)
         melOutput = mel
         raw.reserveCapacity(Self.rawContext + Self.chunkSamples)
+    }
+
+    static func builtIn(_ name: String) throws -> URL {
+        // Bundle.module does not look in the resources of an app that Xcode did not build, such as the Mac app.
+        let bundle = Bundle.main.url(forResource: "WakeDogKit_WakeDogCore", withExtension: "bundle").flatMap(Bundle.init(url:)) ?? .module
+        guard let file = bundle.url(forResource: name, withExtension: "onnx", subdirectory: "Models") else {
+            throw InvalidModelError("\(name).onnx is missing")
+        }
+        return file
     }
 
     /// Forgets all audio heard so far.

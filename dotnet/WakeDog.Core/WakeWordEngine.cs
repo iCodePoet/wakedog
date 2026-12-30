@@ -37,13 +37,13 @@ public sealed class WakeWordEngine : IDisposable
     private readonly float[] _history;
     private int _historyCount;
 
-    /// <param name="words">Maps a word id to its .onnx file.</param>
-    public WakeWordEngine(string melspectrogram, string embedding, IReadOnlyDictionary<string, string> words)
+    /// <param name="words">Maps a word id to its .onnx file. The two models that every word needs are built in.</param>
+    public WakeWordEngine(IReadOnlyDictionary<string, string> words)
     {
         try
         {
-            _melspectrogram = new OnnxModel(melspectrogram);
-            _embedding = new OnnxModel(embedding);
+            _melspectrogram = new OnnxModel(BuiltIn("melspectrogram.onnx"));
+            _embedding = new OnnxModel(BuiltIn("embedding_model.onnx"));
             foreach (var (id, path) in words) _words[id] = new WordModel(path);
         }
         catch
@@ -54,6 +54,15 @@ public sealed class WakeWordEngine : IDisposable
         var frames = _words.Values.Select(word => word.Frames).DefaultIfEmpty(1).Max();
         _history = new float[frames * EmbeddingSize];
         Reset();
+    }
+
+    /// <summary>One of the files in spec/models/.</summary>
+    private static byte[] BuiltIn(string name)
+    {
+        using var stream = typeof(WakeWordEngine).Assembly.GetManifestResourceStream(name)!;
+        var model = new byte[stream.Length];
+        stream.ReadExactly(model);
+        return model;
     }
 
     /// <summary>Forgets all audio heard so far.</summary>
@@ -147,13 +156,21 @@ internal sealed class OnnxModel : IDisposable
     private readonly string[] _inputNames;
     private readonly string[] _outputNames;
 
-    public OnnxModel(string path)
+    public OnnxModel(string path) : this(options => new InferenceSession(path, options))
+    {
+    }
+
+    public OnnxModel(byte[] model) : this(options => new InferenceSession(model, options))
+    {
+    }
+
+    private OnnxModel(Func<SessionOptions, InferenceSession> open)
     {
         // The models are small, so one thread is fast enough and saves energy.
         using var options = new SessionOptions { IntraOpNumThreads = 1, InterOpNumThreads = 1 };
         try
         {
-            _session = new InferenceSession(path, options);
+            _session = open(options);
         }
         catch (OnnxRuntimeException error)
         {

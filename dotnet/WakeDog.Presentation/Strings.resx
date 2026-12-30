@@ -38,7 +38,6 @@
   <data name="download_failed"><value>Download failed: {0}</value></data>
   <data name="import_file"><value>Import an .onnx file…</value></data>
   <data name="import_filter"><value>Wake word models</value></data>
-  <data name="import_needs_download"><value>Download any wake word first. That also gets the two shared models that every word needs.</value></data>
   <data name="importing"><value>Checking the model…</value></data>
   <data name="import_done"><value>Added “{0}”</value></data>
   <data name="import_failed"><value>Import failed: {0}</value></data>
@@ -48,7 +47,6 @@
   <data name="license_title"><value>License of “{0}”</value></data>
   <data name="license_non_commercial"><value>You may only use this model for non-commercial purposes. If you share it, credit the author and keep the same license.</value></data>
   <data name="license_attribution"><value>Author: {0}</value></data>
-  <data name="license_common"><value>The two shared models that every word needs are downloaded too, under the same terms. Author: {0}</value></data>
   <data name="license_text"><value>License text</value></data>
   <data name="license_source"><value>Source</value></data>
   <data name="license_accept"><value>Accept and download</value></data>

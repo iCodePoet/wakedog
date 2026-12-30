@@ -41,25 +41,33 @@ public sealed class ModelStoreTests : IDisposable
     }
 
     [Fact]
+    public void RemovesTheSharedModelsThatOldVersionsDownloaded()
+    {
+        var old = Directory.CreateDirectory(_folder.File("old/models/common"));
+        File.WriteAllText(Path.Combine(old.FullName, "melspectrogram.onnx"), "old");
+        _ = new ModelStore(_folder.File("old"), TestFiles.Catalog, cleanUp: false);
+        Assert.True(Directory.Exists(old.FullName));
+        _ = new ModelStore(_folder.File("old"), TestFiles.Catalog);
+        Assert.False(Directory.Exists(old.FullName));
+    }
+
+    [Fact]
     public async Task ADamagedDownloadIsNotInstalled()
     {
         TestFiles.RequireModels(); // Means that this computer may use the network for tests.
         var word = TestFiles.Word("hey_rhasspy");
         word = word with { File = word.File with { Sha256 = new string('0', 64) } };
-        var catalog = TestFiles.Catalog with { Common = TestFiles.Catalog.Common with { Files = [] } };
-        var store = new ModelStore(_folder.File("other"), catalog);
+        var store = new ModelStore(_folder.File("other"), TestFiles.Catalog);
         await Assert.ThrowsAsync<ModelStoreException>(() =>
             store.DownloadAsync(word, cancel: TestContext.Current.CancellationToken));
         Assert.Empty(Directory.GetFiles(_folder.File("other"), "*", SearchOption.AllDirectories));
     }
 
     [Fact]
-    public async Task DownloadsAWordWithTheSharedModels()
+    public async Task DownloadsAWord()
     {
         TestFiles.RequireModels();
-        Assert.False(_store.IsCommonReady);
         await _store.DownloadAsync(TestFiles.Word("hey_rhasspy"), cancel: TestContext.Current.CancellationToken);
-        Assert.True(_store.IsCommonReady);
         Assert.Equal([TestFiles.Word("hey_rhasspy")], _store.Words());
     }
 
@@ -67,8 +75,15 @@ public sealed class ModelStoreTests : IDisposable
     public async Task ADownloadThatIsNotAWakeWordIsNotInstalled()
     {
         TestFiles.RequireModels();
-        // A real download with the right SHA-256, but it is one of the shared models.
-        var word = TestFiles.Word("hey_rhasspy") with { Id = "not_a_word", File = TestFiles.Catalog.Common.Files[0].File };
+        // A real download with the right SHA-256, but it is another kind of model.
+        var file = new ModelFile
+        {
+            Name = "embedding_model.onnx",
+            Url = "https://github.com/dscripka/openWakeWord/releases/download/v0.5.1/embedding_model.onnx",
+            Sha256 = "70d164290c1d095d1d4ee149bc5e00543250a7316b59f31d056cff7bd3075c1f",
+            SizeBytes = 1326578,
+        };
+        var word = TestFiles.Word("hey_rhasspy") with { Id = "not_a_word", File = file };
         await Assert.ThrowsAsync<InvalidModelException>(() =>
             _store.DownloadAsync(word, cancel: TestContext.Current.CancellationToken));
         Assert.Empty(_store.Words());

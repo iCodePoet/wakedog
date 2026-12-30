@@ -1,6 +1,5 @@
 package io.github.icodepoet.wakedog.engine
 
-import io.github.icodepoet.wakedog.spec.CommonModels
 import io.github.icodepoet.wakedog.spec.Spec
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -34,8 +33,6 @@ class WakeWordEngineTest {
     private fun path(name: String) = modelsDir.resolve(name).path
 
     private fun engine(vararg ids: String) = WakeWordEngine(
-        path(catalog.common.file(CommonModels.MELSPECTROGRAM).name),
-        path(catalog.common.file(CommonModels.EMBEDDING).name),
         ids.associateWith { id -> path(catalog.words.first { it.id == id }.file.name) },
     )
 
@@ -77,7 +74,7 @@ class WakeWordEngineTest {
         val text = File.createTempFile("not-a-model", ".onnx").apply { writeText("hello"); deleteOnExit() }
         assertThrows(InvalidModelException::class.java) { WakeWordEngine.validateWordModel(text.path) }
         assertThrows(InvalidModelException::class.java) {
-            WakeWordEngine.validateWordModel(path("embedding_model.onnx"))
+            WakeWordEngine.validateWordModel(specDir.resolve("models/embedding_model.onnx").path)
         }
     }
 }

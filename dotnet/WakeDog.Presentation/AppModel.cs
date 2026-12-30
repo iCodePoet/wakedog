@@ -297,14 +297,14 @@ public sealed class AppModel : Observable, IDisposable
         {
             if (Highlighted is { } detection) return Text.Get("score", detection.Score);
             if (!IsStopped || CanStart) return "";
-            return Text.Get(IsCommonReady && Words.Count > 0 ? "enable_a_word" : "download_first");
+            return Text.Get(Words.Count > 0 ? "enable_a_word" : "download_first");
         }
     }
 
     public bool IsStopped => Phase == Phase.Stopped;
     public bool IsRunning => !IsStopped;
     public bool IsListening => Phase == Phase.Listening;
-    public bool CanStart => IsCommonReady && EnabledWords.Count > 0;
+    public bool CanStart => EnabledWords.Count > 0;
 
     /// <summary>Loudness from 0 to 1.</summary>
     public double Level { get => _level; private set => Set(ref _level, value); }
@@ -418,8 +418,6 @@ public sealed class AppModel : Observable, IDisposable
 
     // Words
 
-    public bool IsCommonReady => _store.IsCommonReady;
-
     /// <summary>A download or an import is running.</summary>
     public bool IsBusy
     {
@@ -427,14 +425,11 @@ public sealed class AppModel : Observable, IDisposable
         private set
         {
             Set(ref _isBusy, value);
-            Changed(nameof(CanDownload));
-            Changed(nameof(CanImport));
+            Changed(nameof(IsIdle));
         }
     }
 
-    public bool CanDownload => !IsBusy;
-    public bool CanImport => !IsBusy && IsCommonReady;
-    public bool NeedsDownload => !IsCommonReady;
+    public bool IsIdle => !IsBusy;
     public bool IsImporting { get => _isImporting; private set => Set(ref _isImporting, value); }
 
     /// <summary>The list of shared words is only fetched when the user asks for it.</summary>
@@ -525,14 +520,11 @@ public sealed class AppModel : Observable, IDisposable
         catch (InvalidModelException error)
         {
             Message = Text.Get("download_failed", Text.Get("not_a_word_model", error.Message));
-            RefreshWords();
         }
         catch (Exception error) when (error is HttpRequestException or OperationCanceledException or IOException
             or UnauthorizedAccessException or ModelStoreException)
         {
             Message = Text.Get("download_failed", error.Message);
-            // The shared models can be here even though the word is not.
-            RefreshWords();
         }
         finally
         {
@@ -544,11 +536,6 @@ public sealed class AppModel : Observable, IDisposable
     public async Task ImportAsync(string path)
     {
         if (IsBusy) return;
-        if (!IsCommonReady)
-        {
-            Message = Text.Get("import_needs_download");
-            return;
-        }
         IsBusy = IsImporting = true;
         try
         {
@@ -596,13 +583,11 @@ public sealed class AppModel : Observable, IDisposable
     private void RefreshWords()
     {
         Replace(Words, _store.Words(), item => item.Word, word => new WordItem(this, word));
-        var ready = IsCommonReady;
         Replace(
             Available,
-            [.. Catalog.Words.Concat(_shared ?? []).Where(word => !ready || Words.All(item => item.Word.Id != word.Id))],
+            [.. Catalog.Words.Concat(_shared ?? []).Where(word => Words.All(item => item.Word.Id != word.Id))],
             item => item.Word,
             word => new AvailableItem(word));
-        foreach (var name in new[] { nameof(IsCommonReady), nameof(NeedsDownload), nameof(CanImport) }) Changed(name);
         StatusChanged();
     }
 

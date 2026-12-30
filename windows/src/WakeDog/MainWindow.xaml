@@ -73,7 +73,7 @@
                                             Value="{Binding Sensitivity}" AutomationProperties.Name="{Binding SensitivityText}" />
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right" Margin="12,0,0,0" Content="{local:Tr delete}" Click="OnDelete"
-                                                IsEnabled="{Binding DataContext.CanDownload, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                                IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=Window}}" />
                                         <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="{local:Tr sensitivity_hint}" />
                                     </DockPanel>
                                 </StackPanel>
@@ -91,7 +91,7 @@
                                     <DockPanel Margin="0,0,0,12">
                                         <Grid DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center">
                                             <Button Content="{local:Tr download}" Click="OnDownload"
-                                                    IsEnabled="{Binding DataContext.CanDownload, RelativeSource={RelativeSource AncestorType=Window}}">
+                                                    IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=Window}}">
                                                 <Button.Style>
                                                     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                                         <Style.Triggers>
@@ -119,9 +119,7 @@
                                 Visibility="{Binding CanLoadShared, Converter={StaticResource VisibleWhen}}" />
                         <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8" Text="{local:Tr shared_loading}"
                                    Visibility="{Binding IsLoadingShared, Converter={StaticResource VisibleWhen}}" />
-                        <Button Content="{local:Tr import_file}" Click="OnImport" IsEnabled="{Binding CanImport}" />
-                        <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="{local:Tr import_needs_download}"
-                                   Visibility="{Binding NeedsDownload, Converter={StaticResource VisibleWhen}}" />
+                        <Button Content="{local:Tr import_file}" Click="OnImport" IsEnabled="{Binding IsIdle}" />
                         <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="{local:Tr importing}"
                                    Visibility="{Binding IsImporting, Converter={StaticResource VisibleWhen}}" />
                     </StackPanel>

@@ -134,12 +134,12 @@ public sealed class AppTests : IDisposable
     public async Task DownloadsAndImports()
     {
         var (model, window) = Open(new RecordingSource("weather_synth.wav"));
-        Assert.False(_ui.Run(() => model.CanStart || model.CanImport));
+        Assert.False(_ui.Run(() => model.CanStart));
         _ui.Screenshot(window, "new");
 
         await _ui.RunAsync(() => model.DownloadAsync(model.Available.Single(item => item.Word.Id == "hey_rhasspy")));
         Assert.Null(_ui.Run(() => model.Message));
-        Assert.True(_ui.Run(() => model.CanStart && model.CanImport));
+        Assert.True(_ui.Run(() => model.CanStart));
         Assert.DoesNotContain("hey_rhasspy", _ui.Run(() => model.Available.Select(item => item.Word.Id).ToArray()));
 
         var file = _folder.File("My Word.onnx");
@@ -174,7 +174,7 @@ public sealed class AppTests : IDisposable
         _ui.UseLanguage(language);
         var license = _ui.Run(() =>
         {
-            var window = new LicenseWindow(TestFiles.Word("hey_jarvis"), TestFiles.Catalog.Common, includesCommon: true);
+            var window = new LicenseWindow(TestFiles.Word("hey_jarvis"));
             window.Show();
             return window;
         });

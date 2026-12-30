@@ -51,8 +51,7 @@ The tool also learns from English speech, so that the model ignores both languag
 ## Put it on your phone or computer
 
 1. Copy the `.onnx` file to the device. The training tool puts it in the `output/` folder.
-2. In WakeDog, download any ready-made word. That also gets the two shared models that every word needs.
-3. Import the file (on Linux you can also use `wakedog import`), and set the sensitivity to the recommended threshold (`recommendedThreshold`) in the `.json` file next to it.
+2. Import the file in WakeDog (on Linux you can also use `wakedog import`), and set the sensitivity to the recommended threshold (`recommendedThreshold`) in the `.json` file next to it.
 
 ## How well does it work?
 
@@ -83,4 +82,6 @@ If your word works well for you, others may want it too. The [contribution guide
 
 ## Can I use my word commercially?
 
-Treat it as non-commercial. Every word also needs two shared openWakeWord models, which WakeDog treats as licensed under CC BY-NC-SA 4.0. The [license notes]({{ site.repo }}/blob/main/spec/README.md#model-licenses) have the details.
+The training tool marks your word as Apache 2.0, a license that allows commercial use. The voice that speaks the training examples forbids some uses, such as impersonation, and two of the data sets ask for attribution, which the tool writes into the model's `.json` file. The [license notes]({{ site.repo }}/blob/main/training/README.md#licenses) list everything a model is made from. They are not legal advice.
+
+Words from openWakeWord, such as "hey jarvis", are for non-commercial use only.

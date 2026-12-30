@@ -29,6 +29,7 @@ for texts in ../apple/Resources/*.lproj; do
 done
 cp ../LICENSE ../NOTICE "$frameworks"/licenses/* "$app/Contents/Resources/licenses/"
 cp ../spec/catalog.json "$app/Contents/Resources/"
+cp -R "$(dirname "$binary")/WakeDogKit_WakeDogCore.bundle" "$app/Contents/Resources/"
 plutil -lint -s "$app/Contents/Info.plist" "$app"/Contents/Resources/*.lproj/*.strings
 
 if [ -n "${SIGN_IDENTITY:-}" ]; then

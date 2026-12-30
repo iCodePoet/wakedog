@@ -89,10 +89,7 @@ public sealed class ListeningSession : IDisposable
         try
         {
             using var listener = new WordListener(
-                new WakeWordEngine(
-                    _store.CommonModel(CommonRole.Melspectrogram),
-                    _store.CommonModel(CommonRole.Embedding),
-                    _words.ToDictionary(word => word.Id, word => _store.WordModel(word.Id))),
+                new WakeWordEngine(_words.ToDictionary(word => word.Id, word => _store.WordModel(word.Id))),
                 _words, _settings);
             Listen(listener);
         }

@@ -10,7 +10,6 @@
         <TextBlock x:Name="NonCommercial" Text="{local:Tr license_non_commercial}" />
         <TextBlock x:Name="Tested" />
         <TextBlock x:Name="Attribution" />
-        <TextBlock x:Name="Common" />
         <StackPanel Orientation="Horizontal">
             <HyperlinkButton x:Name="LicenseLink" Content="{local:Tr license_text}" />
             <HyperlinkButton x:Name="SourceLink" Content="{local:Tr license_source}" />

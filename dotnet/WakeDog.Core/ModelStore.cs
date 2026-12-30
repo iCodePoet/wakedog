@@ -14,7 +14,6 @@ public sealed class ModelStore
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(5) };
     private static readonly HttpClient ListHttp = new() { Timeout = TimeSpan.FromSeconds(30), MaxResponseContentBufferSize = 5 * 1024 * 1024 };
 
-    private readonly string _commonFolder;
     private readonly string _wordsFolder;
     private readonly string _settingsFile;
 
@@ -27,29 +26,13 @@ public sealed class ModelStore
     public ModelStore(string folder, Catalog catalog, bool cleanUp = true)
     {
         Catalog = catalog;
-        _commonFolder = Path.Combine(folder, "models", "common");
         _wordsFolder = Path.Combine(folder, "models", "words");
         _settingsFile = Path.Combine(folder, "settings.json");
-        Directory.CreateDirectory(_commonFolder);
         Directory.CreateDirectory(_wordsFolder);
         if (!cleanUp) return;
-        foreach (var file in new[] { _commonFolder, _wordsFolder }.SelectMany(path => Directory.GetFiles(path, "*.tmp")))
-        {
-            TryDelete(file);
-        }
+        foreach (var file in Directory.GetFiles(_wordsFolder, "*.tmp")) TryDelete(file);
+        DeleteOldSharedModels(Path.Combine(folder, "models", "common"));
     }
-
-    /// <summary>Whether the two models that every word needs are here.</summary>
-    public bool IsCommonReady => !MissingCommonFiles.Any();
-
-    private IEnumerable<ModelFile> MissingCommonFiles =>
-        Catalog.Common.Files.Select(entry => entry.File).Where(file => !File.Exists(CommonPath(file)));
-
-    private string CommonPath(ModelFile file) => Path.Combine(_commonFolder, file.Name);
-
-    public string CommonModel(CommonRole role) => CommonPath(
-        Catalog.Common.Files.FirstOrDefault(entry => entry.Role == role)?.File
-        ?? throw new ModelStoreException($"The catalog has no {role} model"));
 
     public string WordModel(string id) => Path.Combine(_wordsFolder, $"{id}.onnx");
 
@@ -80,24 +63,17 @@ public sealed class ModelStore
         return [.. words.ExceptBy(Catalog.Words.Select(word => word.Id), word => word.Id)];
     }
 
-    /// <summary>Downloads the word, and the common models when they are missing. The progress goes from 0 to 1.</summary>
+    /// <summary>Downloads the word. The progress goes from 0 to 1.</summary>
     /// <exception cref="InvalidModelException">What was downloaded is not a wake word model.</exception>
     public async Task DownloadAsync(ModelManifest word, IProgress<double>? progress = null, CancellationToken cancel = default)
     {
-        List<(ModelFile File, string Target)> jobs = [.. MissingCommonFiles.Select(file => (file, CommonPath(file)))];
-        jobs.Add((word.File, WordModel(word.Id)));
-        var total = Math.Max(1, jobs.Sum(job => job.File.SizeBytes));
-        long done = 0;
-        foreach (var (file, target) in jobs)
-        {
-            await FetchAsync(file, target, isWord: file == word.File, bytes => progress?.Report(Math.Min(1, (double)(done + bytes) / total)), cancel)
-                .ConfigureAwait(false);
-            done += file.SizeBytes;
-        }
+        var file = word.File;
+        var total = Math.Max(1, file.SizeBytes);
+        await FetchAsync(file, WordModel(word.Id), bytes => progress?.Report(Math.Min(1, (double)bytes / total)), cancel).ConfigureAwait(false);
         Save(word);
     }
 
-    private static async Task FetchAsync(ModelFile file, string target, bool isWord, Action<long> onBytes, CancellationToken cancel)
+    private static async Task FetchAsync(ModelFile file, string target, Action<long> onBytes, CancellationToken cancel)
     {
         if (!Uri.TryCreate(file.Url, UriKind.Absolute, out var url) || url.Scheme != Uri.UriSchemeHttps)
             throw new ModelStoreException($"{file.Name} has no download address");
@@ -123,7 +99,7 @@ public sealed class ModelStore
             }
             if (Sha256(temporary) != file.Sha256) throw new ModelStoreException($"{file.Name}: the downloaded file is damaged");
             // Anyone can share a word, so it gets the same check as an imported file.
-            if (isWord) WakeWordEngine.ValidateWordModel(temporary);
+            WakeWordEngine.ValidateWordModel(temporary);
             File.Move(temporary, target, overwrite: true);
         }
         finally
@@ -201,6 +177,18 @@ public sealed class ModelStore
     {
         using var stream = File.OpenRead(path);
         return Convert.ToHexStringLower(SHA256.HashData(stream));
+    }
+
+    /// <summary>Up to version 0.1.1, the models that every word needs were downloaded. Now they are built in.</summary>
+    private static void DeleteOldSharedModels(string folder)
+    {
+        try
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+        }
     }
 
     private static void TryDelete(string path)

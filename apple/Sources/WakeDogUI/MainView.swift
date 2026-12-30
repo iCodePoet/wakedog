@@ -29,8 +29,7 @@ public struct MainView: View {
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Button(L("import_file"), systemImage: "square.and.arrow.down") { choosingFile = true }
-                        .disabled(!model.isCommonReady || model.task != nil)
-                    if !model.isCommonReady { Hint(L("import_needs_download")) }
+                        .disabled(model.task != nil)
                     if let task = model.task, task.wordId == nil { Hint(L("importing")) }
                 }
             }
@@ -65,7 +64,7 @@ public struct MainView: View {
             return true
         }
         .sheet(item: $licenseFor) { word in
-            LicenseSheet(word: word, common: model.catalog.common, includesCommon: !model.isCommonReady) {
+            LicenseSheet(word: word) {
                 model.download(word)
             }
         }
@@ -100,7 +99,7 @@ private struct ListeningPanel: View {
                 if let detection = model.highlighted {
                     Text(L("score", detection.score))
                 } else if model.phase == .stopped, !model.canStart {
-                    Text(L(model.words.isEmpty || !model.isCommonReady ? "download_first" : "enable_a_word"))
+                    Text(L(model.words.isEmpty ? "download_first" : "enable_a_word"))
                 }
             }
             .frame(minHeight: 64)
@@ -184,7 +183,7 @@ private struct AvailableRow: View {
             }
             Spacer()
             if let task, task.wordId == word.id {
-                ProgressView(value: task.progress).frame(width: 100)
+                ProgressView().controlSize(.small)
             } else {
                 Button(L("download"), action: onDownload).fixedSize().disabled(task != nil)
             }
@@ -194,8 +193,6 @@ private struct AvailableRow: View {
 
 private struct LicenseSheet: View {
     let word: ModelManifest
-    let common: CommonModels
-    let includesCommon: Bool
     let onAccept: () -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -238,17 +235,17 @@ private struct LicenseSheet: View {
     }
 
     private var details: some View {
-        let license = word.license ?? common.license
-        return VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 12) {
             Text(L("license_title", word.displayName)).font(.title3.bold())
-            Text(verbatim: "\(license.name) (\(license.id))").foregroundStyle(.secondary)
-            if license.nonCommercial { Text(L("license_non_commercial")) }
+            if let license = word.license {
+                Text(verbatim: "\(license.name) (\(license.id))").foregroundStyle(.secondary)
+                if license.nonCommercial { Text(L("license_non_commercial")) }
+            }
             if let quality = word.quality { Text(quality.summary(sharedBy: word.contributor)) }
-            Text(L("license_attribution", word.attribution ?? common.attribution))
-            if includesCommon { Text(L("license_common", common.attribution)) }
+            if let attribution = word.attribution { Text(L("license_attribution", attribution)) }
             HStack(spacing: 16) {
-                if let url = license.url.flatMap(URL.init(string:)) { WebLink(L("license_text"), url) }
-                if let url = URL(string: word.source ?? common.source) { WebLink(L("license_source"), url) }
+                if let url = word.license?.url.flatMap(URL.init(string:)) { WebLink(L("license_text"), url) }
+                if let url = word.source.flatMap(URL.init(string:)) { WebLink(L("license_source"), url) }
             }
         }
     }

@@ -7,7 +7,6 @@ public sealed class SpecTests
     [Fact]
     public void ReadsTheSharedCatalog()
     {
-        Assert.Equal([CommonRole.Melspectrogram, CommonRole.Embedding], TestFiles.Catalog.Common.Files.Select(entry => entry.Role));
         Assert.Contains(TestFiles.Catalog.Words, word => word.Id == "hey_jarvis");
         Assert.All(TestFiles.Catalog.Words, word => Assert.True(word.License?.NonCommercial));
     }

@@ -18,7 +18,6 @@ object Spec {
 
     fun parseCatalog(text: String): Catalog = json.decodeFromString<Catalog>(text).also {
         requireVersion(it.schemaVersion)
-        requirePipeline(it.common.pipeline)
         it.words.forEach(::check)
     }
 
@@ -127,26 +126,7 @@ data class RealVoices(val people: Int, val said: Int, val heard: Int)
 internal data class SharedList(val schemaVersion: Int, val words: List<JsonElement>)
 
 @Serializable
-data class CommonFile(val role: String, val file: ModelFile)
-
-@Serializable
-data class CommonModels(
-    val pipeline: String,
-    val files: List<CommonFile>,
-    val license: License,
-    val attribution: String,
-    val source: String,
-) {
-    fun file(role: String): ModelFile = files.first { it.role == role }.file
-
-    companion object {
-        const val MELSPECTROGRAM = "melspectrogram"
-        const val EMBEDDING = "embedding"
-    }
-}
-
-@Serializable
-data class Catalog(val schemaVersion: Int, val common: CommonModels, val words: List<ModelManifest>)
+data class Catalog(val schemaVersion: Int, val words: List<ModelManifest>)
 
 @Serializable
 data class WordSetting(val modelId: String, val enabled: Boolean = true, val threshold: Float = 0.5f)

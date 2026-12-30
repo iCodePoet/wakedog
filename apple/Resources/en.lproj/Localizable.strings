@@ -26,7 +26,6 @@
 "download" = "Download";
 "download_failed" = "Download failed: %@";
 "import_file" = "Import an .onnx file…";
-"import_needs_download" = "Download any wake word first. That also gets the two shared models that every word needs.";
 "importing" = "Checking the model…";
 "import_done" = "Added “%@”";
 "import_failed" = "Import failed: %@";
@@ -36,7 +35,6 @@
 "license_title" = "License of “%@”";
 "license_non_commercial" = "You may only use this model for non-commercial purposes. If you share it, credit the author and keep the same license.";
 "license_attribution" = "Author: %@";
-"license_common" = "The two shared models that every word needs are downloaded too, under the same terms. Author: %@";
 "license_text" = "License text";
 "license_source" = "Source";
 "license_accept" = "Accept and download";

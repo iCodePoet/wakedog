@@ -14,7 +14,6 @@ public enum Spec {
     public static func parseCatalog(_ data: Data) throws -> Catalog {
         let catalog = try JSONDecoder().decode(Catalog.self, from: data)
         try requireVersion(catalog.schemaVersion)
-        try requirePipeline(catalog.common.pipeline)
         try catalog.words.forEach(check)
         return catalog
     }
@@ -180,24 +179,8 @@ public struct Quality: Codable, Hashable, Sendable {
     public var realVoices: RealVoices?
 }
 
-public struct CommonModels: Codable, Hashable, Sendable {
-    public enum Role: String, Codable, Sendable { case melspectrogram, embedding }
-
-    public struct Entry: Codable, Hashable, Sendable {
-        public var role: Role
-        public var file: ModelFile
-    }
-
-    public var pipeline: String
-    public var files: [Entry]
-    public var license: License
-    public var attribution: String
-    public var source: String
-}
-
 public struct Catalog: Codable, Hashable, Sendable {
     public var schemaVersion: Int
-    public var common: CommonModels
     public var words: [ModelManifest]
 }
 

@@ -27,6 +27,6 @@ Don't attach recordings of other people without their permission.
 
 To share a wake word, add it to [WakeDog models](https://github.com/iCodePoet/wakedog-models/blob/main/CONTRIBUTING.md) instead of this repository.
 
-Don't add model files or recordings to the repository unless their license clearly allows it. The openWakeWord models are for non-commercial use only and must stay out of the repository and the app packages.
+Don't add model files or recordings to the repository unless their license clearly allows it. openWakeWord's models are for non-commercial use only and must stay out of the repository and the app packages. The two in [`spec/models/`](spec/models/) are built without them.
 
 By contributing, you agree that your contribution is licensed under the [Apache License 2.0](LICENSE).

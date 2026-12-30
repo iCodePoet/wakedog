@@ -12,35 +12,19 @@ public final class ModelStore: Sendable {
     private static let sharedList = URL(string: "https://raw.githubusercontent.com/iCodePoet/wakedog-models/main/index.json")!
 
     public let catalog: Catalog
-    private let commonDirectory: URL
     private let wordsDirectory: URL
     private let settingsFile: URL
 
     public init(directory: URL, catalog: Catalog) throws {
         self.catalog = catalog
-        commonDirectory = directory.appendingPathComponent("models/common", isDirectory: true)
         wordsDirectory = directory.appendingPathComponent("models/words", isDirectory: true)
         settingsFile = directory.appendingPathComponent("settings.json")
-        for folder in [commonDirectory, wordsDirectory] {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        }
+        try FileManager.default.createDirectory(at: wordsDirectory, withIntermediateDirectories: true)
+        // Up to version 0.1.1, the models that every word needs were downloaded. Now they are built in.
+        try? FileManager.default.removeItem(at: directory.appendingPathComponent("models/common"))
     }
 
     // MARK: Models
-
-    /// Whether the two models that every word needs are here.
-    public var isCommonReady: Bool { missingCommonFiles.isEmpty }
-
-    private var missingCommonFiles: [ModelFile] {
-        catalog.common.files.map(\.file).filter { !exists(commonDirectory.appendingPathComponent($0.name)) }
-    }
-
-    public func commonModel(_ role: CommonModels.Role) throws -> URL {
-        guard let entry = catalog.common.files.first(where: { $0.role == role }) else {
-            throw StoreError(reason: "The catalog has no \(role.rawValue) model")
-        }
-        return commonDirectory.appendingPathComponent(entry.file.name)
-    }
 
     public func wordModel(_ id: String) -> URL { wordsDirectory.appendingPathComponent("\(id).onnx") }
 
@@ -62,21 +46,13 @@ public final class ModelStore: Sendable {
         return try Spec.parseSharedList(data).filter { word in !catalog.words.contains { $0.id == word.id } }
     }
 
-    /// Downloads `word`, and the common models when they are missing. `progress` gets 0...1.
-    public func download(_ word: ModelManifest, progress: @Sendable (Double) -> Void) async throws {
-        var jobs = missingCommonFiles.map { ($0, commonDirectory.appendingPathComponent($0.name)) }
-        jobs.append((word.file, wordModel(word.id)))
-        let total = max(1, jobs.reduce(0) { $0 + $1.0.sizeBytes })
-        var done = 0
-        for (file, target) in jobs {
-            try await fetch(file, to: target, isWord: file == word.file)
-            done += file.sizeBytes
-            progress(Double(done) / Double(total))
-        }
+    /// Downloads `word`.
+    public func download(_ word: ModelManifest) async throws {
+        try await fetch(word.file, to: wordModel(word.id))
         try save(word)
     }
 
-    private func fetch(_ file: ModelFile, to target: URL, isWord: Bool) async throws {
+    private func fetch(_ file: ModelFile, to target: URL) async throws {
         guard let url = file.url.flatMap(URL.init(string:)), url.scheme == "https" else {
             throw StoreError(reason: "\(file.name) has no download address")
         }
@@ -89,7 +65,7 @@ public final class ModelStore: Sendable {
             throw StoreError(reason: "\(file.name): the downloaded file is damaged")
         }
         // Anyone can share a word, so it gets the same check as an imported file.
-        if isWord { try WakeWordEngine.validateWordModel(at: temporary) }
+        try WakeWordEngine.validateWordModel(at: temporary)
         try replace(target, with: temporary)
     }
 

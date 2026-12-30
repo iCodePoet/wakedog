@@ -26,7 +26,7 @@ internal static class TestFiles
     /// <summary>Skips the test when the models are missing, except in CI, where that is an error.</summary>
     public static void RequireModels()
     {
-        var present = File.Exists(Path.Combine(Models, "melspectrogram.onnx"));
+        var present = File.Exists(WordModel("hey_jarvis"));
         if (Environment.GetEnvironmentVariable("CI") is { Length: > 0 }) Assert.True(present, $"Models are missing in {Models}");
         Assert.SkipUnless(present, "Run scripts/fetch-models.sh first");
     }
@@ -35,17 +35,12 @@ internal static class TestFiles
 
     public static string WordModel(string id) => Path.Combine(Models, Word(id).File.Name);
 
-    public static WakeWordEngine Engine(params string[] ids) => new(
-        Path.Combine(Models, "melspectrogram.onnx"),
-        Path.Combine(Models, "embedding_model.onnx"),
-        ids.ToDictionary(id => id, WordModel));
+    public static WakeWordEngine Engine(params string[] ids) => new(ids.ToDictionary(id => id, WordModel));
 
-    /// <summary>A store in a new folder that already has the shared models and these words.</summary>
+    /// <summary>A store in a new folder that already has these words.</summary>
     public static ModelStore Store(string folder, params string[] ids)
     {
         var store = new ModelStore(folder, Catalog);
-        foreach (var entry in Catalog.Common.Files)
-            File.Copy(Path.Combine(Models, entry.File.Name), store.CommonModel(entry.Role));
         foreach (var id in ids)
         {
             File.Copy(WordModel(id), store.WordModel(id));

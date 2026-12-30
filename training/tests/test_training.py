@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from wakedog_train import augment, cli, data, features, model, phrases, sources, voices
 
 TESTDATA = sources.REPO / "spec" / "testdata"
+CATALOG = TESTDATA.parent / "catalog.json"
 
 
 @pytest.fixture(scope="session")
@@ -24,7 +25,7 @@ def base_models():
 def test_matches_the_reference_scores(base_models):
     """The same check that spec/README.md asks of every implementation."""
     golden = json.loads((TESTDATA / "golden_scores.json").read_text())
-    catalog = json.loads(sources.CATALOG.read_text(encoding="utf-8"))
+    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
     word = next(w["file"] for w in catalog["words"] if w["file"]["name"] == golden["model"])
     path = sources.download(word["url"], sources.cache_dir() / "models" / word["name"], word["sha256"])
     opened, extract = features.session(path), features.Features(base_models)
@@ -135,7 +136,7 @@ def test_training_and_export(tmp_path):
     written = cli.manifest("test_word", SimpleNamespace(phrase="test word", language="en", contributor="octocat"), path, threshold)
     assert written["contributor"] == "octocat"
     assert written["file"]["sha256"] == sources.sha256(path)
-    assert written["pipeline"] == json.loads(sources.CATALOG.read_text(encoding="utf-8"))["common"]["pipeline"]
+    assert written["pipeline"] == json.loads(CATALOG.read_text(encoding="utf-8"))["words"][0]["pipeline"]
 
 
 def test_longer_words_get_a_longer_input():

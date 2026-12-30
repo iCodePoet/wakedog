@@ -22,9 +22,7 @@ class InvalidModelException(message: String, cause: Throwable? = null) : Excepti
  * Not thread-safe: use one instance from one thread.
  */
 class WakeWordEngine(
-    melspectrogramPath: String,
-    embeddingPath: String,
-    /** Word id to the path of its .onnx file. */
+    /** Word id to the path of its .onnx file. The two models that every word needs are built in. */
     words: Map<String, String>,
 ) : Closeable {
     private val resources = ArrayDeque<AutoCloseable>()
@@ -45,8 +43,8 @@ class WakeWordEngine(
 
     init {
         try {
-            melspectrogram = openSession(melspectrogramPath).also(resources::add)
-            embedding = openSession(embeddingPath).also(resources::add)
+            melspectrogram = openBuiltIn("melspectrogram.onnx").also(resources::add)
+            embedding = openBuiltIn("embedding_model.onnx").also(resources::add)
             wordModels = words.mapValues { (_, path) -> WordModel(path).also(resources::add) }
         } catch (e: Throwable) {
             close()
@@ -201,12 +199,20 @@ private class WordModel(path: String) : AutoCloseable {
     }
 }
 
-private fun openSession(path: String): OrtSession =
+private fun openSession(path: String) = openSession { options -> createSession(path, options) }
+
+/** Opens one of the files in spec/models/. The full path keeps working when an app's build renames classes. */
+private fun openBuiltIn(name: String): OrtSession {
+    val model = WakeWordEngine::class.java.getResourceAsStream("/io/github/icodepoet/wakedog/engine/$name")!!.use { it.readBytes() }
+    return openSession { options -> createSession(model, options) }
+}
+
+private fun openSession(create: OrtEnvironment.(OrtSession.SessionOptions) -> OrtSession): OrtSession =
     OrtSession.SessionOptions().use { options ->
         // The models are small, so one thread is fast enough and saves battery.
         options.setIntraOpNumThreads(1)
         options.setInterOpNumThreads(1)
-        OrtEnvironment.getEnvironment().createSession(path, options)
+        OrtEnvironment.getEnvironment().create(options)
     }
 
 private inline fun run(session: OrtSession, input: FloatBuffer, shape: LongArray, read: (FloatBuffer) -> Unit) {

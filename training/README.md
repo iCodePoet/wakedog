@@ -98,12 +98,16 @@ The code in this folder is under Apache 2.0. A trained model also depends on wha
 
 | Ingredient | License | Notes |
 | --- | --- | --- |
-| Mel and embedding models (openWakeWord) | treated as CC BY-NC-SA 4.0 | See the [shared spec](../spec/README.md#model-licenses) |
+| [Mel and embedding models](../spec/models/README.md) | Apache 2.0 | The embedding model is converted from Google's |
 | Supertonic 3 voice (Supertone) | code MIT, model OpenRAIL-M | Claims no rights in the generated audio, but forbids some uses, such as impersonation and breaking the law |
 | FLEURS speech (Google) | CC BY 4.0 | Attribution |
 | Speech Commands noise (Google) | CC BY 4.0 | Attribution |
 
-The manifest therefore uses the strictest of these, **CC BY-NC-SA 4.0 (non-commercial use only)**. How far the terms of the ingredients carry over to a trained model is legally unsettled, and this is not legal advice. The English voices of Piper are not used, because they started from the Lessac recordings, which are licensed for research only.
+None of these is limited to non-commercial use, so the manifest says **Apache 2.0** and names them in `attribution`. Keep that text when you share the model, and don't use it for what the license of the voice forbids. It is your model, so you can choose another license by editing the manifest.
+
+How far the terms of the ingredients carry over to a trained model is legally unsettled, and this is not legal advice. The English voices of Piper are not used, because they started from the Lessac recordings, which are licensed for research only.
+
+Models that this tool made before it used these mel and embedding models are marked CC BY-NC-SA 4.0. Train again to get one marked Apache 2.0.
 
 ## Tests
 

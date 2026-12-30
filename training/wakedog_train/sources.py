@@ -15,7 +15,6 @@ import numpy as np
 import soundfile as sf
 
 REPO = Path(__file__).resolve().parents[2]
-CATALOG = REPO / "spec" / "catalog.json"
 
 TTS_NAME = "sherpa-onnx-supertonic-3-tts-int8-2026-05-11"
 TTS_URL = f"https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/{TTS_NAME}.tar.bz2"
@@ -61,12 +60,9 @@ def download(url: str, path: Path, digest: str) -> Path:
 
 
 def base_models() -> dict[str, Path]:
-    """The shared melspectrogram and embedding models, from the same catalog the app uses."""
-    common = json.loads(CATALOG.read_text(encoding="utf-8"))["common"]
-    return {
-        f["role"]: download(f["file"]["url"], cache_dir() / "models" / f["file"]["name"], f["file"]["sha256"])
-        for f in common["files"]
-    }
+    """The two models that every word needs, from the same files that the apps use."""
+    folder = REPO / "spec" / "models"
+    return {"melspectrogram": folder / "melspectrogram.onnx", "embedding": folder / "embedding_model.onnx"}
 
 
 def tts_dir() -> Path:

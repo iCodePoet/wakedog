@@ -33,7 +33,16 @@ jobs:
         run: swift test
       - name: Build the app
         working-directory: macos
-        run: scripts/build-app.sh
+        run: |
+          scripts/build-app.sh
+          # Where WakeWordEngine.builtIn looks for the models that every word needs.
+          swift - <<'EOF'
+          import Foundation
+          let resources = Bundle(path: "dist/WakeDog.app")!.url(forResource: "WakeDogKit_WakeDogCore", withExtension: "bundle")!
+          for name in ["melspectrogram", "embedding_model"] {
+              print(Bundle(url: resources)!.url(forResource: name, withExtension: "onnx", subdirectory: "Models")!)
+          }
+          EOF
       - name: Check that the app starts and stays open
         run: |
           open macos/dist/WakeDog.app

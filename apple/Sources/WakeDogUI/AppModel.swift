@@ -19,14 +19,12 @@ public final class AppModel {
     /// A download or an import that is running. An import has no word yet.
     struct ModelTask: Equatable {
         var wordId: String?
-        var progress = 0.0
     }
 
     private static let maxDetections = 50
 
     let catalog: Catalog
     private(set) var words: [ModelManifest]
-    private(set) var isCommonReady: Bool
     private(set) var settings: WakeSettings
     private(set) var task: ModelTask?
     /// The words that people shared, or nil until the user asks for them.
@@ -65,7 +63,6 @@ public final class AppModel {
         catalog = try Spec.parseCatalog(Data(contentsOf: file))
         store = try ModelStore(directory: support.appendingPathComponent("WakeDog", isDirectory: true), catalog: catalog)
         words = store.words()
-        isCommonReady = store.isCommonReady
         settings = store.loadSettings()
     }
 
@@ -73,7 +70,7 @@ public final class AppModel {
 
     private var enabledWords: [ModelManifest] { words.filter { settings.word($0.id)?.enabled == true } }
 
-    public var canStart: Bool { isCommonReady && !enabledWords.isEmpty }
+    public var canStart: Bool { !enabledWords.isEmpty }
 
     public func start() {
         guard phase == .stopped, canStart else { return }
@@ -114,7 +111,7 @@ public final class AppModel {
         session?.stop()
         scores = [:]
         let words = enabledWords
-        guard isCommonReady, !words.isEmpty else {
+        guard !words.isEmpty else {
             stop()
             return
         }
@@ -204,7 +201,7 @@ public final class AppModel {
 
     /// The words that can be downloaded, from the catalog or shared by someone.
     var available: [ModelManifest] {
-        (catalog.words + (shared ?? [])).filter { word in !isCommonReady || !words.contains { $0.id == word.id } }
+        (catalog.words + (shared ?? [])).filter { word in !words.contains { $0.id == word.id } }
     }
 
     func loadShared() {
@@ -228,9 +225,7 @@ public final class AppModel {
         Task {
             defer { task = nil }
             do {
-                try await store.download(word) { progress in
-                    Task { @MainActor in if self.task != nil { self.task?.progress = progress } }
-                }
+                try await store.download(word)
                 add(word)
             } catch let error as InvalidModelError {
                 message = L("download_failed", L("not_a_word_model", error.reason))
@@ -242,10 +237,6 @@ public final class AppModel {
 
     func importWord(from url: URL) {
         guard task == nil else { return }
-        guard isCommonReady else {
-            message = L("import_needs_download")
-            return
-        }
         task = ModelTask()
         Task {
             defer { task = nil }
@@ -262,7 +253,6 @@ public final class AppModel {
     }
 
     private func add(_ word: ModelManifest) {
-        isCommonReady = store.isCommonReady
         words = store.words()
         update { $0.set(WordSetting(modelId: word.id, threshold: word.recommendedThreshold)) }
     }

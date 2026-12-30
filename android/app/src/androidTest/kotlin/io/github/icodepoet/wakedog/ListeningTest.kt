@@ -69,7 +69,6 @@ class ListeningTest {
         val word = app.models.catalog.words.first { it.id == "hey_jarvis" }
         if (app.models.words.value.none { it.id == word.id }) retryNetwork { app.models.download(word) {} }
         app.settings.update { it.with(WordSetting(word.id)) }
-        assertTrue(app.models.commonReady.value)
     }
 
     @After
@@ -243,14 +242,16 @@ class ListeningTest {
         val screen = app.resources.displayMetrics
         val middle = screen.widthPixels / 2
         var last = Rect()
-        repeat(12) {
+        repeat(24) { turn ->
             closeErrorDialog()
             val bounds = Rect()
             find(text)?.getBoundsInScreen(bounds)
             // Not at the very bottom, where the system's navigation bar is, unless the page ends there.
             if (!bounds.isEmpty && (bounds.bottom < screen.heightPixels * 0.85 || bounds == last)) return bounds
             last = bounds
-            shell("input swipe $middle ${screen.heightPixels * 7 / 10} $middle ${screen.heightPixels * 4 / 10} 300")
+            // A swipe can carry the text past the screen, so look for it again on the way back up.
+            val (from, to) = if (turn < 12) 7 to 4 else 4 to 7
+            shell("input swipe $middle ${screen.heightPixels * from / 10} $middle ${screen.heightPixels * to / 10} 600")
             SystemClock.sleep(1000)
         }
         screenshot("not-found")

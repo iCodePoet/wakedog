@@ -46,7 +46,7 @@ public partial class MainWindow : Window
     private async void OnDownload(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: AvailableItem item }) return;
-        var license = new LicenseWindow(item.Word, _model.Catalog.Common, includesCommon: _model.NeedsDownload) { Owner = this };
+        var license = new LicenseWindow(item.Word) { Owner = this };
         if (license.ShowDialog() == true) await _model.DownloadAsync(item);
     }
 

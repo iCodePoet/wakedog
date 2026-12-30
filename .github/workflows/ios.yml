@@ -42,6 +42,7 @@ jobs:
           app=build/Build/Products/Release-iphoneos/WakeDog.app
           du -sh "$app"
           find "$app" -type f | sort
+          test -f "$app/WakeDogKit_WakeDogCore.bundle/Models/embedding_model.onnx"
           test -f "$app/catalog.json" && test -f "$app/onnxruntime-LICENSE.txt" && test -f "$app/ko.lproj/Localizable.strings"
       - name: Use the app in the simulator
         working-directory: ios

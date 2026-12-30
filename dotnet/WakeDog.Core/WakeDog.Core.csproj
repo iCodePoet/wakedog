@@ -2,6 +2,7 @@
   <ItemGroup>
     <!-- Only the C# part. Each app brings the library itself. -->
     <PackageReference Include="Microsoft.ML.OnnxRuntime.Managed" Version="$(OnnxRuntimeVersion)" />
+    <EmbeddedResource Include="../../spec/models/*.onnx" LogicalName="%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="WakeDog.Core.Tests" />
   </ItemGroup>
 </Project>

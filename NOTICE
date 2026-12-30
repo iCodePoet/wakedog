@@ -8,6 +8,12 @@ Copyright David Scripka. Licensed under the Apache License, Version 2.0.
 WakeDog is an unofficial port of openWakeWord. Its detection engines are rewritten in
 other languages and follow openWakeWord's streaming detection pipeline.
 
+speech_embedding (https://www.kaggle.com/models/google/speech-embedding)
+Google. Licensed under the Apache License, Version 2.0.
+The embedding model in spec/models/, which is included in all of the apps, is converted from it.
+spec/models/README.md lists the changes. The mel spectrogram model next to it is made for WakeDog.
+Both follow the design of openWakeWord's models.
+
 ONNX Runtime (https://github.com/microsoft/onnxruntime)
 Copyright (c) Microsoft Corporation. Licensed under the MIT License.
 Included in all of the apps. All but the Android app also
@@ -40,11 +46,9 @@ Microsoft Visual C++ Runtime
 Copyright (c) Microsoft Corporation. Included in the Windows app as redistributable
 files under the Microsoft Visual Studio license terms.
 
-Not included in this repository or in the app packages: the openWakeWord models.
-The apps download them from the openWakeWord project after showing their license,
-Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
-The speech embedding model is derived from Google's speech_embedding, which Google
-published under the Apache License, Version 2.0.
+Not included in this repository or in the app packages: openWakeWord's word models,
+such as "hey jarvis". The apps download them from the openWakeWord project after showing
+their license, Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
 
 The training tool in training/ is not part of the apps. It downloads these when it runs:
 Supertonic 3 (https://github.com/supertone-inc/supertonic), Copyright (c) 2025 Supertone Inc.

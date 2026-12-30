@@ -28,7 +28,7 @@ Every word has a live score from 0 to 1 and a slider. If WakeDog misses you, mov
 
 ## Use your own wake word
 
-Copy an openWakeWord word model (an `.onnx` file) to the phone and tap **Import an .onnx file**. You can [train one from a word that you type]({{ '/custom-wake-word/' | relative_url }}). Download any ready-made word first, because that also gets the two shared models that every word needs.
+Copy an openWakeWord word model (an `.onnx` file) to the phone and tap **Import an .onnx file**. You can [train one from a word that you type]({{ '/custom-wake-word/' | relative_url }}).
 
 ## What Android allows
 

@@ -6,7 +6,6 @@ import android.provider.OpenableColumns
 import android.util.Log
 import io.github.icodepoet.wakedog.engine.WakeWordEngine
 import io.github.icodepoet.wakedog.spec.Catalog
-import io.github.icodepoet.wakedog.spec.CommonModels
 import io.github.icodepoet.wakedog.spec.ModelFile
 import io.github.icodepoet.wakedog.spec.ModelManifest
 import io.github.icodepoet.wakedog.spec.Spec
@@ -34,24 +33,18 @@ class ModelStore(private val context: Context) {
         context.assets.open("catalog.json").bufferedReader().use { it.readText() },
     )
 
-    private val commonDir = context.filesDir.resolve("models/common").apply { mkdirs() }
     private val wordsDir = context.filesDir.resolve("models/words").apply { mkdirs() }
     private val mutex = Mutex()
-
-    private val _commonReady = MutableStateFlow(isCommonReady())
-    /** Whether the two models that every word needs are here. */
-    val commonReady: StateFlow<Boolean> = _commonReady.asStateFlow()
 
     private val _words = MutableStateFlow(readWords())
     val words: StateFlow<List<ModelManifest>> = _words.asStateFlow()
 
-    val melspectrogramPath get() = commonFile(CommonModels.MELSPECTROGRAM).path
-    val embeddingPath get() = commonFile(CommonModels.EMBEDDING).path
+    init {
+        // Up to version 0.1.1, the models that every word needs were downloaded. Now they are built in.
+        context.filesDir.resolve("models/common").deleteRecursively()
+    }
+
     fun wordPath(id: String): String = wordsDir.resolve("$id.onnx").path
-
-    private fun commonFile(role: String) = commonDir.resolve(catalog.common.file(role).name)
-
-    private fun isCommonReady() = catalog.common.files.all { commonDir.resolve(it.file.name).exists() }
 
     private fun readWords(): List<ModelManifest> =
         wordsDir.listFiles { file -> file.extension == "json" }.orEmpty().mapNotNull { file ->
@@ -79,19 +72,12 @@ class ModelStore(private val context: Context) {
         Spec.parseSharedList(text).filter { shared -> catalog.words.none { it.id == shared.id } }
     }
 
-    /** Downloads [word], and the common models when they are missing. [onProgress] gets 0..1. */
+    /** Downloads [word]. [onProgress] gets 0..1. */
     suspend fun download(word: ModelManifest, onProgress: (Float) -> Unit) = withContext(Dispatchers.IO) {
         mutex.withLock {
-            val missing = catalog.common.files.map { it.file }.filterNot { commonDir.resolve(it.name).exists() }
-            val jobs = missing.map { it to commonDir.resolve(it.name) } + (word.file to File(wordPath(word.id)))
-            val total = jobs.sumOf { it.first.sizeBytes }.coerceAtLeast(1)
-            var done = 0L
-            for ((file, target) in jobs) {
-                fetch(file, target, isWord = file == word.file) { onProgress((done + it).toFloat() / total) }
-                done += file.sizeBytes
-            }
+            val total = word.file.sizeBytes.coerceAtLeast(1)
+            fetch(word.file, File(wordPath(word.id))) { onProgress(it.toFloat() / total) }
             saveManifest(word)
-            _commonReady.value = isCommonReady()
             _words.value = readWords()
         }
     }
@@ -144,7 +130,7 @@ class ModelStore(private val context: Context) {
         return name ?: uri.lastPathSegment?.substringAfterLast('/') ?: "model.onnx"
     }
 
-    private suspend fun fetch(file: ModelFile, target: File, isWord: Boolean, onBytes: (Long) -> Unit) {
+    private suspend fun fetch(file: ModelFile, target: File, onBytes: (Long) -> Unit) {
         val url = file.url?.takeIf { it.startsWith("https://") }
             ?: throw IOException("${file.name} has no download address")
         val temp = File(target.path + ".part")
@@ -158,7 +144,7 @@ class ModelStore(private val context: Context) {
             val sha256 = connection.inputStream.use { copy(it, temp.outputStream(), file.sizeBytes, onBytes) }
             if (sha256 != file.sha256) throw IOException("${file.name}: the downloaded file is damaged")
             // Anyone can share a word, so it gets the same check as an imported file.
-            if (isWord) WakeWordEngine.validateWordModel(temp.path)
+            WakeWordEngine.validateWordModel(temp.path)
             move(temp, target)
         } finally {
             connection.disconnect()

@@ -4,7 +4,8 @@ The contract that the Android, Mac, iPhone, Windows and Linux apps, the training
 
 | File | Contents |
 | --- | --- |
-| `catalog.json` | Models that the app can download directly |
+| `catalog.json` | Word models that the app can download directly |
+| [`models/`](models/) | The mel and embedding models, which every word needs |
 | `testdata/` | Synthetic speech, and reference scores computed in Python |
 
 ## Terms
@@ -23,7 +24,7 @@ The input is 16 kHz, mono, 16-bit audio, processed in chunks of 80 ms (1,280 sam
 4. Feed the latest N embeddings to the word model as `[1, N, 96]` to get one score. Read N from the word model's input shape. Until there are N embeddings, the score is 0.
 5. The word is detected when `triggerFrames` chunks in a row score `threshold` or higher. The same word is then not detected again for `cooldownMs`.
 
-Steps 1 to 3 are shared by all words, so compute them only once.
+Steps 1 to 3 are shared by all words, so compute them only once. The mel and embedding models are the two files in [`models/`](models/). Ship them with the app or library.
 
 Given the audio in `testdata/`, a new implementation must match every per-chunk score in `golden_scores.json` to within 0.001. The test audio was made with espeak-ng.
 
@@ -89,7 +90,9 @@ A lower `threshold` is more sensitive.
 
 ## Model licenses
 
-- **Word models** (hey jarvis and others): the openWakeWord README lists them as CC BY-NC-SA 4.0. It explains that this is because the training data includes data with unclear licensing.
-- **Mel and embedding models**: the README says that Google's speech_embedding, which the embedding model comes from, is Apache 2.0, but it also describes all included models as CC BY-NC-SA 4.0. It gives no separate license for the mel model. Because this is unclear, WakeDog treats both under the stricter CC BY-NC-SA 4.0 and keeps them out of the repository and the app packages.
+- **Mel and embedding models**: Apache 2.0. WakeDog builds them itself, from a formula and from Google's speech_embedding. [`models/README.md`](models/README.md) has the details.
+- **openWakeWord's word models** (hey jarvis and the others in `catalog.json`): the openWakeWord README lists them as CC BY-NC-SA 4.0, for non-commercial use only. It explains that this is because the training data includes data with unclear licensing. They stay out of the repository and the app packages, and an app shows the license before it downloads one.
+- **Words made with the [training tool](../training/README.md#licenses)**: the tool marks them as Apache 2.0.
+- **Words that others shared**: each has its own license, in its manifest.
 
-As a result, **even a word model that you trained yourself is hard to use commercially for now.** Its own license may be permissive, but it still needs the mel and embedding models. For commercial use, ask the original authors, or convert the models directly from Google's original.
+This describes the licenses that the authors state. It is not legal advice.

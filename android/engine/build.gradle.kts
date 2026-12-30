@@ -28,6 +28,14 @@ val specDir = rootDir.resolve("../spec").canonicalFile
 val modelsDir = providers.environmentVariable("WAKEDOG_MODELS_DIR")
     .orElse(rootDir.resolve("../.models").canonicalPath)
 
+// The two models that every word needs are part of the engine.
+tasks.processResources {
+    from(specDir.resolve("models")) {
+        include("*.onnx")
+        into("io/github/icodepoet/wakedog/engine")
+    }
+}
+
 tasks.test {
     inputs.dir(specDir)
     inputs.files(fileTree(modelsDir.get()))
