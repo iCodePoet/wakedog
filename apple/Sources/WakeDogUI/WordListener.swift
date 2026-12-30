@@ -34,7 +34,7 @@ public final class WordListener {
     private var pending: [Int16] = []
     private var chunks = 0
 
-    public init(engine: WakeWordEngine, words: [ModelManifest], settings: WakeSettings) {
+    init(engine: WakeWordEngine, words: [ModelManifest], settings: WakeSettings) {
         self.engine = engine
         self.settings = settings
         self.words = Dictionary(uniqueKeysWithValues: words.map {

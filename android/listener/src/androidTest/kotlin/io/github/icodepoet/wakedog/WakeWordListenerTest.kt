@@ -36,7 +36,9 @@ class WakeWordListenerTest {
     private var listener: WakeWordListener? = null
 
     @After
-    fun close() = onMain { listener?.close() }
+    fun close() {
+        onMain { listener?.close() }
+    }
 
     private fun <T> onMain(action: () -> T): T {
         var result: Result<T>? = null
