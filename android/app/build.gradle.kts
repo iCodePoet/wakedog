@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
-val appVersion = "0.1.1"
+val appVersion = "0.2.0"
 
 android {
     namespace = "io.github.icodepoet.wakedog"
@@ -13,7 +13,7 @@ android {
         applicationId = "io.github.icodepoet.wakedog"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
+        versionCode = 3
         versionName = appVersion
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {

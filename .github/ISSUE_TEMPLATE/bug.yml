@@ -20,7 +20,7 @@ body:
     id: version
     attributes:
       label: Device, system and WakeDog version
-      placeholder: Galaxy S24, Android 16, WakeDog 0.1.1
+      placeholder: Galaxy S24, Android 16, WakeDog 0.2.0
     validations:
       required: true
   - type: textarea
