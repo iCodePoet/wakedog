@@ -3,8 +3,10 @@ name: iOS
 on:
   push:
     branches: [main, 'claude/**']
+    # GitHub has few free Macs, so a change that cannot affect this app does not wait for one.
+    paths: &paths [apple/**, ios/**, Package.swift, VERSION, examples/apple/**, scripts/pack-onnxruntime-apple.sh, spec/**, scripts/fetch-models.sh, scripts/fetch-onnxruntime-apple.sh, .github/workflows/ios.yml]
   pull_request:
-    paths: [apple/**, ios/**, Package.swift, VERSION, examples/apple/**, scripts/pack-onnxruntime-apple.sh, spec/**, scripts/fetch-models.sh, scripts/fetch-onnxruntime-apple.sh, .github/workflows/ios.yml]
+    paths: *paths
 
 permissions:
   contents: read

@@ -12,6 +12,7 @@
   <a href="https://github.com/iCodePoet/wakedog/actions/workflows/macos.yml?query=branch%3Amain"><img src="https://github.com/iCodePoet/wakedog/actions/workflows/macos.yml/badge.svg?branch=main" alt="macOS build status"></a>
   <a href="https://github.com/iCodePoet/wakedog/actions/workflows/windows.yml?query=branch%3Amain"><img src="https://github.com/iCodePoet/wakedog/actions/workflows/windows.yml/badge.svg?branch=main" alt="Windows build status"></a>
   <a href="https://github.com/iCodePoet/wakedog/actions/workflows/linux.yml?query=branch%3Amain"><img src="https://github.com/iCodePoet/wakedog/actions/workflows/linux.yml/badge.svg?branch=main" alt="Linux build status"></a>
+  <a href="https://github.com/iCodePoet/wakedog/actions/workflows/ios.yml?query=branch%3Amain"><img src="https://github.com/iCodePoet/wakedog/actions/workflows/ios.yml/badge.svg?branch=main" alt="iOS build status"></a>
   <br>
   <a href="https://github.com/iCodePoet/wakedog/releases"><img src="https://img.shields.io/github/v/release/iCodePoet/wakedog?include_prereleases&amp;label=release" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-Apache_2.0-blue" alt="Code license: Apache 2.0"></a>
