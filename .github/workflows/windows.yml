@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: windows-${{ github.ref }}
+  # Every commit on main gets its own result, since a skipped run turns the badge in the README red.
+  group: windows-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 defaults:

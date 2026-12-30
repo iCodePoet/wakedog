@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: macos-${{ github.ref }}
+  # Every commit on main gets its own result, since a skipped run turns the badge in the README red.
+  group: macos-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
