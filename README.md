@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/mascot/wakedog.svg" width="200" alt="WakeDog, a brown puppy lifting one ear at a sound">
+</p>
+
 # WakeDog
 
 WakeDog listens for a wake word on your phone, using [openWakeWord](https://github.com/dscripka/openWakeWord) models. You choose the word: download a ready-made one, or type your own and train a model for it. Audio never leaves the phone, and the internet is only used to download models.
@@ -28,6 +32,7 @@ To make your own word, follow the [training guide](training/README.md), then imp
 | [`android/`](android/) | The Android app and the detection engine, with build and release instructions |
 | [`spec/`](spec/) | The model and settings formats, model catalog and reference test scores shared by every platform |
 | [`training/`](training/) | The tool that builds a model from a word you type |
+| [`assets/mascot/`](assets/mascot/) | The WakeDog mascot and icons |
 
 ## Contributing
 
