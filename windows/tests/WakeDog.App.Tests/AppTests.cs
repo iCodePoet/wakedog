@@ -121,7 +121,8 @@ public sealed class AppTests : IDisposable
         Assert.Null(_ui.Run(() => model.Message));
         Assert.False(_ui.Run(() => model.CanLoadShared || model.IsLoadingShared));
         var item = _ui.Run(() => model.Available.First(item => item.IsShared));
-        Assert.StartsWith("Shared by", item.QualityText);
+        Assert.StartsWith("Shared by", item.SharedByText);
+        Assert.DoesNotContain('\n', item.SharedByText);
         _ui.Screenshot(window, "shared");
 
         await _ui.RunAsync(() => model.DownloadAsync(item));

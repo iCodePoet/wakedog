@@ -107,7 +107,7 @@
                                         </Grid>
                                         <StackPanel>
                                             <TextBlock Style="{StaticResource Body}" Text="{Binding DisplayName}" />
-                                            <TextBlock Style="{StaticResource Hint}" Text="{Binding QualityText}"
+                                            <TextBlock Style="{StaticResource Hint}" Text="{Binding SharedByText}"
                                                        Visibility="{Binding IsShared, Converter={StaticResource VisibleWhen}}" />
                                             <TextBlock Style="{StaticResource Hint}" Text="{Binding LicenseLabel}" />
                                         </StackPanel>

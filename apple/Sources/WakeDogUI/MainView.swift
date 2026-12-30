@@ -178,7 +178,7 @@ private struct AvailableRow: View {
         HStack {
             VStack(alignment: .leading) {
                 Text(word.displayName)
-                if let quality = word.quality { Hint(quality.summary(sharedBy: word.contributor)) }
+                if let quality = word.quality { Hint(quality.sharedBy(word.contributor)) }
                 if let license = word.license { Hint(license.label) }
             }
             Spacer()
@@ -264,15 +264,20 @@ private struct LicenseSheet: View {
 }
 
 private extension Quality {
-    /// Helps to decide whether to try a shared word.
-    func summary(sharedBy contributor: String?) -> String {
+    /// Who shared a word, and its grade.
+    func sharedBy(_ contributor: String?) -> String {
         let gradeName = switch grade {
         case "good": L("grade_good")
         case "fair": L("grade_fair")
         case "experimental": L("grade_experimental")
         default: L("grade_unmeasured")
         }
-        var lines = [contributor.map { L("shared_by", $0, gradeName) } ?? L("shared_by_others", gradeName)]
+        return contributor.map { L("shared_by", $0, gradeName) } ?? L("shared_by_others", gradeName)
+    }
+
+    /// Helps to decide whether to try a shared word: who shared it, and all test results.
+    func summary(sharedBy contributor: String?) -> String {
+        var lines = [sharedBy(contributor)]
         if let quiet, let noisy { lines.append(L("quality_heard", quiet * 100, noisy * 100)) }
         lines.append(L("quality_alarms", falseAlarms, speechHours))
         lines.append(realVoices.map { L("quality_real_voices", $0.heard, $0.said, $0.people) } ?? L("quality_no_real_voices"))

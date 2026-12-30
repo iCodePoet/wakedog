@@ -97,7 +97,7 @@
                                         </Panel>
                                         <StackPanel>
                                             <TextBlock Text="{Binding DisplayName}" />
-                                            <TextBlock Classes="hint" Text="{Binding QualityText}" IsVisible="{Binding IsShared}" />
+                                            <TextBlock Classes="hint" Text="{Binding SharedByText}" IsVisible="{Binding IsShared}" />
                                             <TextBlock Classes="hint" Text="{Binding LicenseLabel}" />
                                         </StackPanel>
                                     </DockPanel>

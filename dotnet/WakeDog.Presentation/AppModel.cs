@@ -96,7 +96,7 @@ public sealed class AvailableItem(ModelManifest word) : Observable
     public string DisplayName => word.DisplayName;
     public string LicenseLabel => word.License is { } license ? AppModel.LicenseLabel(license) : "";
     public bool IsShared => word.Quality is not null;
-    public string QualityText => word.Quality is { } quality ? AppModel.Describe(word, quality) : "";
+    public string SharedByText => word.Quality is { } quality ? AppModel.SharedBy(word, quality) : "";
 
     /// <summary>From 0 to 1, or null when it is not being downloaded.</summary>
     public double? Progress
@@ -196,8 +196,8 @@ public sealed class AppModel : Observable, IDisposable
     public static string LicenseLabel(License license) =>
         license.NonCommercial ? Text.Get("non_commercial", license.Id) : license.Id;
 
-    /// <summary>Helps to decide whether to try a shared word.</summary>
-    public static string Describe(ModelManifest word, Quality quality)
+    /// <summary>Who shared a word, and its grade.</summary>
+    public static string SharedBy(ModelManifest word, Quality quality)
     {
         var grade = Text.Get(quality.Grade switch
         {
@@ -206,7 +206,13 @@ public sealed class AppModel : Observable, IDisposable
             "experimental" => "grade_experimental",
             _ => "grade_unmeasured",
         });
-        List<string> parts = [word.Contributor is { } name ? Text.Get("shared_by", name, grade) : Text.Get("shared_by_others", grade)];
+        return word.Contributor is { } name ? Text.Get("shared_by", name, grade) : Text.Get("shared_by_others", grade);
+    }
+
+    /// <summary>Helps to decide whether to try a shared word: who shared it, and all test results.</summary>
+    public static string Describe(ModelManifest word, Quality quality)
+    {
+        List<string> parts = [SharedBy(word, quality)];
         if (quality is { Quiet: { } quiet, Noisy: { } noisy }) parts.Add(Text.Get("quality_heard", quiet * 100, noisy * 100));
         parts.Add(Text.Get("quality_alarms", quality.FalseAlarms, quality.SpeechHours));
         parts.Add(quality.RealVoices is { } real

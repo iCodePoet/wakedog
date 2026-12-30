@@ -373,7 +373,7 @@ private fun AvailableRow(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(word.displayName, style = MaterialTheme.typography.titleMedium)
-                word.quality?.let { Hint(describe(word, it)) }
+                word.quality?.let { Hint(sharedBy(word, it)) }
                 word.license?.let { Hint(licenseLabel(it)) }
             }
             if (running) CircularProgressIndicator()
@@ -390,9 +390,9 @@ private fun AvailableRow(
 private fun licenseLabel(license: License): String =
     if (license.nonCommercial) stringResource(R.string.non_commercial, license.id) else license.id
 
-/** Helps to decide whether to try a shared word. */
+/** Who shared a word, and its grade. */
 @Composable
-private fun describe(word: ModelManifest, quality: Quality): String {
+private fun sharedBy(word: ModelManifest, quality: Quality): String {
     val grade = stringResource(
         when (quality.grade) {
             "good" -> R.string.grade_good
@@ -401,11 +401,17 @@ private fun describe(word: ModelManifest, quality: Quality): String {
             else -> R.string.grade_unmeasured
         },
     )
+    return word.contributor?.let { stringResource(R.string.shared_by, it, grade) } ?: stringResource(R.string.shared_by_others, grade)
+}
+
+/** Helps to decide whether to try a shared word: who shared it, and all test results. */
+@Composable
+private fun describe(word: ModelManifest, quality: Quality): String {
     val quiet = quality.quiet
     val noisy = quality.noisy
     val real = quality.realVoices
     return listOfNotNull(
-        word.contributor?.let { stringResource(R.string.shared_by, it, grade) } ?: stringResource(R.string.shared_by_others, grade),
+        sharedBy(word, quality),
         if (quiet != null && noisy != null) stringResource(R.string.quality_heard, quiet * 100, noisy * 100) else null,
         stringResource(R.string.quality_alarms, quality.falseAlarms, quality.speechHours),
         if (real != null) stringResource(R.string.quality_real_voices, real.heard, real.said, real.people)

@@ -181,7 +181,8 @@ public sealed class AppTests : IDisposable
         Assert.Null(model.Message);
         Assert.False(model.CanLoadShared || model.IsLoadingShared);
         var item = model.Available.First(item => item.IsShared);
-        Assert.StartsWith("Shared by", item.QualityText);
+        Assert.StartsWith("Shared by", item.SharedByText);
+        Assert.DoesNotContain('\n', item.SharedByText);
         Screenshot(window, "shared");
         var license = new LicenseWindow(item.Word);
         license.Show();
