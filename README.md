@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>An unofficial port of <a href="https://github.com/dscripka/openWakeWord">openWakeWord</a> to Android and Windows, with macOS, iOS and Linux on the way</b><br>
+  <b>An unofficial port of <a href="https://github.com/dscripka/openWakeWord">openWakeWord</a> to Android, macOS and Windows, with iOS and Linux on the way</b><br>
   It listens for your word on the device, not in the cloud.
 </p>
 
@@ -29,8 +29,8 @@ The detection comes from [openWakeWord](https://github.com/dscripka/openWakeWord
 | Platform | Status | You need | How to get it | Keeps listening |
 | --- | --- | --- | --- | --- |
 | **Android** | ✅ Preview | Android 8.0 or later | [Download the APK](https://github.com/iCodePoet/wakedog/releases) | With the screen off |
+| **macOS** | 🧪 Early version | Apple silicon, macOS 14 or later | [Build it yourself](macos/README.md#build-and-test) | With the window closed or the display off, but not while the Mac sleeps |
 | **Windows** | 🧪 Early version | 64-bit Windows 10 (22H2) or 11, Intel or AMD | [Build it yourself](windows/README.md#build-and-test) | With the window closed or the display off, but not while the PC sleeps |
-| **macOS** | 🚧 In progress | Apple silicon, macOS 14 or later | Not available yet | Planned: with the window closed |
 | **iOS** | 🚧 In progress | iPhone with iOS 17 or later | Not available yet | Planned: with the screen off, within the limits of iOS |
 | **Linux** | 🚧 In progress | To be decided | Not available yet | To be decided |
 
@@ -44,7 +44,7 @@ The detection comes from [openWakeWord](https://github.com/dscripka/openWakeWord
   </tr>
   <tr>
     <td align="center" valign="top"><b>1. Give it a word</b><br>Download one, or train your own</td>
-    <td align="center" valign="top"><b>2. It dozes and listens</b><br>Even with the screen off</td>
+    <td align="center" valign="top"><b>2. It dozes and listens</b><br>Even with the screen off, or the window closed on a computer</td>
     <td align="center" valign="top"><b>3. It perks up</b><br>You get a notification</td>
   </tr>
 </table>
@@ -62,16 +62,16 @@ The detection comes from [openWakeWord](https://github.com/dscripka/openWakeWord
 - **Tuning**: a live score and adjustable sensitivity for each word
 
 > [!NOTE]
-> This is an early preview. The automated tests use synthetic speech. Accuracy with real voices through a real microphone, and battery usage, have not been measured yet.
+> This is an early preview. The automated tests use synthetic speech. Accuracy with real voices through a real microphone, and battery usage, have not been measured yet. The macOS and Windows apps are the newest. Only automated tests have run them so far, and they have not been tried with a real microphone.
 
 ## Built on openWakeWord
 
 | | From openWakeWord | Made for WakeDog |
 | --- | --- | --- |
-| **Detection** | The method: sound becomes a spectrogram, then embeddings, then a score for each word | Engines that follow it, written in Kotlin and C#. Tests compare both with the same reference scores |
+| **Detection** | The method: sound becomes a spectrogram, then embeddings, then a score for each word | Engines that follow it, written in Kotlin, Swift and C#. Tests compare all three with the same reference scores |
 | **Models** | The two models that every word shares, and the ready-made words. The shared embedding model is based on Google's speech_embedding ([paper](https://arxiv.org/abs/2002.01322)) | None of the ready-made ones |
 | **Your own words** | The idea of training only a small word model, from synthetic speech | A [training tool](training/README.md) with its own code and voices, which also handles Korean |
-| **Apps** | | The Android and Windows apps |
+| **Apps** | | The Android, macOS and Windows apps |
 
 WakeDog is an independent project. It is not affiliated with or endorsed by openWakeWord or its author, so please report problems with WakeDog [here](https://github.com/iCodePoet/wakedog/issues) and not to them. To detect wake words in a Python program, use openWakeWord itself.
 
@@ -85,7 +85,7 @@ On a phone with Android 8.0 or later:
 2. In the app, download a wake word.
 3. Tap **Start listening** and say the word.
 
-On Windows, there is no download yet. Follow the [build instructions](windows/README.md#build-and-test), then download a word and start listening in the same way.
+On a Mac or a Windows PC, there is no download yet. Follow the build instructions for [macOS](macos/README.md#build-and-test) or [Windows](windows/README.md#build-and-test), then download a word and start listening in the same way.
 
 ## Make your own word
 
@@ -98,13 +98,14 @@ pip install -r requirements.txt
 python -m wakedog_train "hey claude" --language en
 ```
 
-Copy the `.onnx` file from `output/` to your phone or PC and import it in the app. The [training guide](training/README.md) covers Korean words, download size, training time and test results.
+Copy the `.onnx` file from `output/` to your phone or computer and import it in the app. The [training guide](training/README.md) covers Korean words, download size, training time and test results.
 
 ## What's in this repository
 
 | Folder | Contents |
 | --- | --- |
 | [`android/`](android/) | The Android app and the detection engine, with build and release instructions |
+| [`macos/`](macos/) | The Mac app and the same detection engine in Swift, with build instructions |
 | [`windows/`](windows/) | The Windows app and the same detection engine in C#, with build instructions |
 | [`training/`](training/) | The tool that builds a model from a word you type |
 | [`spec/`](spec/) | The model and settings formats, model catalog and reference test scores shared by every platform |
@@ -112,7 +113,7 @@ Copy the `.onnx` file from `output/` to your phone or PC and import it in the ap
 
 ## Contributing
 
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Reports of how well WakeDog works on real phones with real voices are especially useful.
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Reports of how well WakeDog works on real phones and computers with real voices are especially useful.
 
 ## License
 
