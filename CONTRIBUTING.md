@@ -13,7 +13,7 @@ Thank you for helping with WakeDog. Please write issues, pull requests, comments
 
 Your GitHub picture then appears [in the README](README.md#contributors). For a report, that happens only if you tick the box in the form. If you would rather not be shown, say so in an issue.
 
-Don't attach recordings of other people without their permission.
+Don't attach recordings of other people without their permission. Report security problems [privately](SECURITY.md). Everyone here follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Making a change
 
