@@ -9,6 +9,10 @@ repo: https://github.com/iCodePoet/wakedog
 lang: en
 logo: /images/icon.svg
 
+# Proves to Google Search Console who runs the site. It has to stay.
+webmaster_verifications:
+  google: uV8XKDlxHouTV8eIWGH9vYoht5frSibNCg5v8lYZOO8
+
 # No GitHub Pages theme: the layout and styles are in this folder
 theme: null
 
