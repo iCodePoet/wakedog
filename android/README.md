@@ -2,7 +2,11 @@
 
 Runs on Android 8.0 (API 26) and later.
 
-- `engine/`: the detection engine. It is plain Kotlin with no Android dependency, so you can test it directly on a computer.
+**Do you want a wake word in your own app?** Use [the library](listener/README.md).
+
+- `engine/`: the detection engine, and the library `wakedog-core`. It is plain Kotlin with no Android dependency, so you can test it directly on a computer.
+- `listener/`: adds the microphone, and is the library `wakedog`.
+- `spec/`: reads the catalog and the settings that all WakeDog apps have in common.
 - `app/`: the screen, model downloads and imports, and the microphone service.
 
 ## Build and test
@@ -10,9 +14,11 @@ Runs on Android 8.0 (API 26) and later.
 ```sh
 scripts/fetch-models.sh                  # download the models for the tests (non-commercial license, not in this repository)
 cd android
-./gradlew :engine:test                   # engine tests
+./gradlew :engine:test :spec:test        # engine and catalog tests
 ./gradlew :app:assemblePreview           # APK: app/build/outputs/apk/preview/
 ./gradlew :app:connectedPreviewAndroidTest -Pwakedog.abis=x86_64   # emulator tests
+./gradlew :listener:connectedDebugAndroidTest                      # the same for the library
+./check-packages.sh                      # packs the libraries and builds examples/android with them
 ```
 
 The `preview` build is signed with a test key that is public in this repository (`app/preview.keystore`), so that a new APK installs straight over the previous one. Anyone can sign with the same key, so it must not be used for a production release. Create a separate key for that and keep it outside the repository. The preview app ID also ends in `.preview` to keep it apart from a production app.

@@ -36,7 +36,7 @@ jobs:
         run: scripts/fetch-models.sh
       - name: Test, lint and build
         working-directory: android
-        run: ./gradlew --stacktrace :engine:test :app:lintPreview :app:assemblePreview
+        run: ./gradlew --stacktrace :engine:test :spec:test :listener:lintRelease :app:lintPreview :app:assemblePreview
       - name: Name the APK
         id: apk
         working-directory: android
@@ -53,7 +53,7 @@ jobs:
           if-no-files-found: error
 
   emulator:
-    name: App on an emulator
+    name: App and library on an emulator
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -76,6 +76,13 @@ jobs:
       - name: Build before the emulator starts
         working-directory: android
         run: ./gradlew :app:assemblePreview :app:assemblePreviewAndroidTest -Pwakedog.abis=x86_64
+      - name: Check the packages and build the example with them
+        run: |
+          scripts/fetch-models.sh
+          android/check-packages.sh dist/example.apk
+      - name: Build the library tests
+        working-directory: android
+        run: ./gradlew :listener:assembleDebugAndroidTest
       - uses: reactivecircus/android-emulator-runner@v2
         timeout-minutes: 20
         with:
@@ -84,7 +91,7 @@ jobs:
           target: google_apis
           emulator-boot-timeout: 300
           working-directory: android
-          script: bash ../scripts/emulator-test.sh
+          script: bash ../scripts/emulator-test.sh dist/example.apk
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -92,6 +99,7 @@ jobs:
           path: |
             screenshots
             android/app/build/reports/androidTests
+            android/listener/build/reports/androidTests
 
   # Publishes the app version from build.gradle.kts once it reaches main, if it has no release yet.
   release:

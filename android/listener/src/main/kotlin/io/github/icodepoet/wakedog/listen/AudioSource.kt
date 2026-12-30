@@ -8,11 +8,13 @@ import android.media.AudioRecord
 import android.media.AudioRecordingConfiguration
 import android.media.MediaRecorder
 import android.os.Build
+import io.github.icodepoet.wakedog.InternalWakeDogApi
 import io.github.icodepoet.wakedog.engine.WakeWordEngine
 import java.io.Closeable
 import java.io.IOException
 
 /** 16 kHz mono 16-bit audio. */
+@InternalWakeDogApi
 interface AudioSource : Closeable {
     /** Whether the system is giving us silence because something else is using the microphone. */
     val isSilenced: Boolean
@@ -22,8 +24,9 @@ interface AudioSource : Closeable {
     fun read(buffer: ShortArray)
 }
 
-/** The service checks RECORD_AUDIO before it creates this. */
+/** Check RECORD_AUDIO before you create this. */
 @SuppressLint("MissingPermission")
+@InternalWakeDogApi
 class MicrophoneSource(context: Context) : AudioSource {
     private val record: AudioRecord
     private val audioManager = context.getSystemService(AudioManager::class.java)

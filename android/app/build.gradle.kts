@@ -59,6 +59,12 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        optIn.add("io.github.icodepoet.wakedog.InternalWakeDogApi")
+    }
+}
+
 abstract class CopyAssets : DefaultTask() {
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.NAME_ONLY)
@@ -85,7 +91,8 @@ tasks.register("printVersion") {
 }
 
 dependencies {
-    implementation(project(":engine"))
+    implementation(project(":listener"))
+    implementation(project(":spec"))
     implementation(libs.onnxruntime.android)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))

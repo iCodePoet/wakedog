@@ -1,9 +1,12 @@
 package io.github.icodepoet.wakedog.engine
 
+import io.github.icodepoet.wakedog.InternalWakeDogApi
+
 /**
  * Turns a stream of scores for one word into separate detections. One spoken word stays above the
  * threshold for several chunks, so after a detection the word is ignored for [cooldownMs].
  */
+@InternalWakeDogApi
 class DetectionPolicy(private val triggerFrames: Int, private val cooldownMs: Long) {
     private var above = 0
     private var quietUntilMs = Long.MIN_VALUE

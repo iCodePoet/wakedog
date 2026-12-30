@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "wakedog-android"
-include(":engine", ":app")
+include(":engine", ":listener", ":spec", ":app")

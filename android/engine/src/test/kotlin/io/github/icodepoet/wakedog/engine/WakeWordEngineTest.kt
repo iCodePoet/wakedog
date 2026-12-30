@@ -1,5 +1,6 @@
 package io.github.icodepoet.wakedog.engine
 
+import io.github.icodepoet.wakedog.InvalidModelException
 import io.github.icodepoet.wakedog.spec.Spec
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json

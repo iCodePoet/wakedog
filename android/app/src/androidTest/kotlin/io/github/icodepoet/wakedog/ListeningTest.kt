@@ -18,7 +18,6 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
-import io.github.icodepoet.wakedog.engine.InvalidModelException
 import io.github.icodepoet.wakedog.engine.WakeWordEngine
 import io.github.icodepoet.wakedog.listen.AudioSource
 import io.github.icodepoet.wakedog.listen.ListeningPhase

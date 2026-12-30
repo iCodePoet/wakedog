@@ -5,12 +5,12 @@ import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import ai.onnxruntime.TensorInfo
+import io.github.icodepoet.wakedog.InternalWakeDogApi
+import io.github.icodepoet.wakedog.InvalidModelException
 import java.io.Closeable
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
-
-class InvalidModelException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 /**
  * Streaming wake word detection with openWakeWord models.
@@ -21,10 +21,8 @@ class InvalidModelException(message: String, cause: Throwable? = null) : Excepti
  *
  * Not thread-safe: use one instance from one thread.
  */
-class WakeWordEngine(
-    /** Word id to the path of its .onnx file. The two models that every word needs are built in. */
-    words: Map<String, String>,
-) : Closeable {
+@InternalWakeDogApi
+class WakeWordEngine private constructor(words: Collection<Pair<String, () -> OrtSession>>) : Closeable {
     private val resources = ArrayDeque<AutoCloseable>()
     private val melspectrogram: OrtSession
     private val embedding: OrtSession
@@ -45,7 +43,7 @@ class WakeWordEngine(
         try {
             melspectrogram = openBuiltIn("melspectrogram.onnx").also(resources::add)
             embedding = openBuiltIn("embedding_model.onnx").also(resources::add)
-            wordModels = words.mapValues { (_, path) -> WordModel(path).also(resources::add) }
+            wordModels = words.associate { (id, open) -> id to WordModel(open).also(resources::add) }
         } catch (e: Throwable) {
             close()
             throw e
@@ -54,6 +52,9 @@ class WakeWordEngine(
         history = FloatArray(historyFrames * EMBEDDING_SIZE)
         reset()
     }
+
+    /** [words] maps a word id to the path of its .onnx file. The two models that every word needs are built in. */
+    constructor(words: Map<String, String>) : this(words.map { (id, path) -> id to { openSession(path) } })
 
     /** Forgets all audio heard so far. */
     fun reset() {
@@ -121,12 +122,16 @@ class WakeWordEngine(
         private const val MEL_FRAMES = 76
         private const val MEL_BINS = 32
 
+        /** Like the constructor, but with the contents of the .onnx files. */
+        fun ofModels(words: Map<String, ByteArray>) =
+            WakeWordEngine(words.map { (id, model) -> id to { openSession(model) } })
+
         /**
          * Opens [path], checks that it is a word model this engine can run, and runs it once.
          * @throws InvalidModelException with a readable reason when it is not.
          */
         fun validateWordModel(path: String) {
-            WordModel(path).use { model ->
+            WordModel { openSession(path) }.use { model ->
                 val score = try {
                     model.score(FloatArray(model.frames * EMBEDDING_SIZE), 0)
                 } catch (e: Exception) {
@@ -141,9 +146,9 @@ class WakeWordEngine(
 }
 
 /** A per-word model: the latest [frames] embeddings in, one score out. */
-private class WordModel(path: String) : AutoCloseable {
+private class WordModel(open: () -> OrtSession) : AutoCloseable {
     private val session = try {
-        openSession(path)
+        open()
     } catch (e: Exception) {
         throw InvalidModelException("Not a readable ONNX model: ${e.message}", e)
     }
@@ -201,11 +206,11 @@ private class WordModel(path: String) : AutoCloseable {
 
 private fun openSession(path: String) = openSession { options -> createSession(path, options) }
 
+private fun openSession(model: ByteArray) = openSession { options -> createSession(model, options) }
+
 /** Opens one of the files in spec/models/. The full path keeps working when an app's build renames classes. */
-private fun openBuiltIn(name: String): OrtSession {
-    val model = WakeWordEngine::class.java.getResourceAsStream("/io/github/icodepoet/wakedog/engine/$name")!!.use { it.readBytes() }
-    return openSession { options -> createSession(model, options) }
-}
+private fun openBuiltIn(name: String): OrtSession =
+    openSession(WakeWordEngine::class.java.getResourceAsStream("/io/github/icodepoet/wakedog/engine/$name")!!.use { it.readBytes() })
 
 private fun openSession(create: OrtEnvironment.(OrtSession.SessionOptions) -> OrtSession): OrtSession =
     OrtSession.SessionOptions().use { options ->

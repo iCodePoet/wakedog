@@ -8,7 +8,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.icodepoet.wakedog.AppLanguage
 import io.github.icodepoet.wakedog.R
-import io.github.icodepoet.wakedog.engine.InvalidModelException
+import io.github.icodepoet.wakedog.InvalidModelException
 import io.github.icodepoet.wakedog.spec.ModelManifest
 import io.github.icodepoet.wakedog.spec.WordSetting
 import io.github.icodepoet.wakedog.wakeDog

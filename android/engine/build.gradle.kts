@@ -1,6 +1,11 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    // For the reference scores in the tests.
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.maven.publish)
 }
 
 java {
@@ -9,19 +14,32 @@ java {
 }
 
 kotlin {
+    // So that apps with an older Kotlin version can use the library too.
+    coreLibrariesVersion = "2.1.0"
     compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        jvmTarget = JvmTarget.JVM_17
+        languageVersion = KotlinVersion.KOTLIN_2_1
+        apiVersion = KotlinVersion.KOTLIN_2_1
+        optIn.add("io.github.icodepoet.wakedog.InternalWakeDogApi")
     }
 }
 
 dependencies {
-    // Both ONNX Runtime artifacts share the same Java API. The app brings the Android one,
+    // Both ONNX Runtime artifacts share the same Java API. The listener or the app brings the Android one,
     // and the tests here run on a computer with the desktop one.
     compileOnly(libs.onnxruntime.jvm)
-    api(libs.kotlinx.serialization.json)
 
+    testImplementation(project(":spec"))
     testImplementation(libs.onnxruntime.jvm)
     testImplementation(libs.junit)
+}
+
+mavenPublishing {
+    coordinates(artifactId = "wakedog-core")
+    pom {
+        name = "WakeDog Core"
+        description = "Finds wake words in audio that your app already has, on the device and offline, with openWakeWord models."
+    }
 }
 
 val specDir = rootDir.resolve("../spec").canonicalFile
