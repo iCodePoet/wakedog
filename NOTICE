@@ -5,7 +5,8 @@ This product includes software and designs from the following projects.
 
 openWakeWord (https://github.com/dscripka/openWakeWord)
 Copyright David Scripka. Licensed under the Apache License, Version 2.0.
-The streaming detection pipeline follows openWakeWord's implementation.
+WakeDog is an unofficial port of openWakeWord. Its detection engines are rewritten in
+other languages and follow openWakeWord's streaming detection pipeline.
 
 ONNX Runtime (https://github.com/microsoft/onnxruntime)
 Copyright (c) Microsoft Corporation. Licensed under the MIT License.
