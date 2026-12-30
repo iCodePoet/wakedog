@@ -148,7 +148,8 @@ private struct WordCard: View {
                     .disabled(model.task != nil)
             }
         }
-        .confirmationDialog(L("delete_question", word.displayName), isPresented: $confirmingDelete) {
+        // On an iPhone, a confirmation dialog is a small bubble that shows neither the question nor a way to cancel.
+        .alert(L("delete_question", word.displayName), isPresented: $confirmingDelete) {
             Button(L("delete"), role: .destructive) { model.delete(word) }
             Button(L("cancel"), role: .cancel) {}
         }
