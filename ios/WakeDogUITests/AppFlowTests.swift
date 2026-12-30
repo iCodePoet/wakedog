@@ -46,6 +46,17 @@ final class AppFlowTests: XCTestCase {
         XCTAssertTrue(app.switches.firstMatch.waitForExistence(timeout: 120), "The download did not finish")
         keepScreenshot("3-downloaded")
 
+        let slider = app.sliders.firstMatch
+        for _ in 0 ..< 5 where !slider.isHittable { app.swipeUp() }
+        slider.adjust(toNormalizedSliderPosition: 0.7)
+        for _ in 0 ..< 5 where !start.isHittable { app.swipeDown() }
+        // The middle of the row is its text, which does not turn the word on or off.
+        let onOff = app.switches.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5))
+        onOff.tap()
+        wait(for: [expectation(for: NSPredicate(format: "isEnabled == false"), evaluatedWith: start)], timeout: 10)
+        onOff.tap()
+        wait(for: [expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: start)], timeout: 10)
+
         start.tap()
         // iOS asks about the microphone and then about notifications.
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"].firstMatch

@@ -198,7 +198,10 @@ public final class AppModel {
     /// Changes and saves the settings, and restarts listening when other words are enabled now.
     private func update(_ change: (inout WakeSettings) -> Void) {
         let before = enabledWords
-        change(&settings)
+        // On a copy: `change` may read the settings, and Swift stops an app that reads a property while it is being changed.
+        var changed = settings
+        change(&changed)
+        settings = changed
         do { try store.save(settings) } catch { message = error.localizedDescription }
         guard session != nil else { return }
         if enabledWords == before { session?.update(settings) } else { openSession() }
