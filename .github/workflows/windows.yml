@@ -57,6 +57,21 @@ jobs:
           $second = Start-Process dist/WakeDog/WakeDog.exe -PassThru
           if (-not $second.WaitForExit(20000)) { throw 'A second copy kept running' }
           Stop-Process $app
+      - name: Use the app in a terminal
+        # The runner has no microphone, so this only checks that it would listen.
+        working-directory: windows/dist/WakeDog
+        run: |
+          fail() { echo "FAILED: $1"; cat listen.err; exit 1; }
+          ./WakeDog.exe --version | grep '^WakeDog [0-9]'
+          ./WakeDog.exe listen 2> listen.err && fail "it listens without a word"
+          grep "No wake word is turned on" listen.err
+          ./WakeDog.exe download hey_jarvis --accept-license
+          ./WakeDog.exe words | grep "hey_jarvis .*0.50"
+          ./WakeDog.exe listen > listen.out 2> listen.err &
+          for _ in $(seq 30); do grep -q "Waiting for a microphone" listen.err && break; sleep 1; done
+          grep "Waiting for a microphone" listen.err || fail "it does not wait for a microphone"
+          kill %1
+          rm listen.*
       - uses: actions/upload-artifact@v7
         with:
           name: WakeDog-windows-x64

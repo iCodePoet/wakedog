@@ -5,8 +5,6 @@ namespace WakeDog;
 
 public partial class App : Application
 {
-    private const string InstanceName = "WakeDog.SingleInstance";
-
     private Mutex? _instance;
     private EventWaitHandle? _openRequest;
     private AppModel? _model;
@@ -16,8 +14,8 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        _instance = new Mutex(initiallyOwned: true, InstanceName, out var isFirst);
-        _openRequest = new EventWaitHandle(false, EventResetMode.AutoReset, $"{InstanceName}.Open");
+        _instance = new Mutex(initiallyOwned: true, Program.InstanceName, out var isFirst);
+        _openRequest = new EventWaitHandle(false, EventResetMode.AutoReset, $"{Program.InstanceName}.Open");
         if (!isFirst)
         {
             // WakeDog is already running, maybe only in the notification area. Show that one.
@@ -25,10 +23,9 @@ public partial class App : Application
             Shutdown();
             return;
         }
-        var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WakeDog");
         try
         {
-            _model = new AppModel(folder, new WasapiMicrophoneSource(), action => Dispatcher.BeginInvoke(action));
+            _model = new AppModel(Program.Folder, new WasapiMicrophoneSource(), action => Dispatcher.BeginInvoke(action));
         }
         catch (Exception error)
         {

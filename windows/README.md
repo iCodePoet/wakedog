@@ -34,6 +34,23 @@ The app uses the language of Windows if it is translated to it, and English othe
 
 Models and settings are in `%LOCALAPPDATA%\WakeDog`. To remove WakeDog, quit it and delete that folder and the app's folder.
 
+## In a terminal and in scripts
+
+`WakeDog.exe listen` runs without a window and prints the time, the word and the score of every detection. Everything else goes to the error output, so a script can read the detections. In PowerShell:
+
+```powershell
+.\WakeDog.exe listen | ForEach-Object {
+    $time, $word, $score = $_ -split ' '
+    "$word at $time"
+}
+```
+
+To only look at the detections, use `.\WakeDog.exe listen | Out-Host`. Without the `|`, PowerShell does not wait for an app that has a window, and its prompt gets in between.
+
+You choose the words in the window, or with [the same commands as on Linux](../linux/README.md#in-a-terminal), such as `.\WakeDog.exe download hey_jarvis`. A change applies the next time it starts to listen.
+
+To react to a word inside your own program instead, use [the library](../dotnet/README.md).
+
 ## ONNX Runtime
 
 ONNX Runtime is the library that runs the models. Microsoft's own Windows builds register its events with Windows' usage data collection, and Windows may send them to Microsoft, depending on its privacy settings ([details](https://github.com/microsoft/onnxruntime/blob/main/docs/Privacy.md)). The library's switch for this is not enough, because Windows can turn the events on again while the app runs.

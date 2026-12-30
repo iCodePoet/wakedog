@@ -5,6 +5,8 @@
     <!-- Only for the icon in the notification area, which WPF does not have. -->
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>WakeDog</RootNamespace>
+    <!-- Instead of the one that WPF makes. -->
+    <StartupObject>WakeDog.Program</StartupObject>
     <!-- Windows shows this name in notifications and in Task Manager. -->
     <AssemblyTitle>WakeDog</AssemblyTitle>
     <Product>WakeDog</Product>

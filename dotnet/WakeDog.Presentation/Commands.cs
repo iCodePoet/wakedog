@@ -1,13 +1,21 @@
 using System.Globalization;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
-using WakeDog.Audio;
 
 namespace WakeDog;
 
+/// <summary>What is different on Windows and Linux.</summary>
+/// <param name="TryTakeFolder">Null when an open window has the models and settings.</param>
+/// <param name="OpenMicrophones">Finds the microphone of this system.</param>
+/// <param name="MicrophoneDenied">What to do when the system does not allow the microphone.</param>
+/// <param name="Output">The handle of the standard output.</param>
+internal sealed record CommandSystem(
+    Func<IDisposable?> TryTakeFolder, Func<IMicrophoneSource> OpenMicrophones, string MicrophoneDenied, nint Output);
+
 /// <summary>What `wakedog` does in a terminal, for computers without a display and for scripts.</summary>
-internal sealed class Commands(string folder)
+internal sealed class Commands(string folder, CommandSystem system)
 {
     private const int Done = 0, Failed = 1, WrongUsage = 2;
 
@@ -28,7 +36,7 @@ internal sealed class Commands(string folder)
                 ["delete", var word] => Change(store => Delete(store, word)),
                 ["language"] => ListLanguages(),
                 ["language", var language] => Change(_ => SetLanguage(language)),
-                ["--version"] => Say($"WakeDog {typeof(Commands).Assembly.GetName().Version?.ToString(3)}"),
+                ["--version"] => Say($"WakeDog {Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3)}"),
                 ["--help" or "-h" or "help"] => Say(Text.Get("cli_usage")),
                 _ => Complain(Text.Get("cli_usage"), WrongUsage),
             };
@@ -62,7 +70,7 @@ internal sealed class Commands(string folder)
     /// <summary>An open window would overwrite the change, so it has to be made there.</summary>
     private int Change(Func<ModelStore, int> change)
     {
-        using var instance = SingleInstance.TryTake(folder);
+        using var instance = system.TryTakeFolder();
         return instance is null ? Complain(Text.Get("cli_in_use")) : change(new ModelStore(folder, AppModel.BuiltInCatalog));
     }
 
@@ -194,8 +202,9 @@ internal sealed class Commands(string folder)
         using var terminated = PosixSignalRegistration.Create(PosixSignal.SIGTERM, Interrupt);
 
         // Console.Out hides that the program that reads the output has ended.
-        using var output = new FileStream(new SafeFileHandle(1, ownsHandle: false), FileAccess.Write, bufferSize: 0);
-        using var microphones = new LinuxMicrophoneSource();
+        using var output = new FileStream(new SafeFileHandle(system.Output, ownsHandle: false), FileAccess.Write, bufferSize: 0);
+        var microphones = system.OpenMicrophones();
+        using var microphonesEnd = microphones as IDisposable;
         var waiting = false;
         using var session = new ListeningSession(store, words, settings, microphones, happened =>
         {
@@ -207,7 +216,7 @@ internal sealed class Commands(string folder)
                     break;
                 case ListeningEvent.WaitingForMicrophone waitingFor:
                     // It tries again every few seconds. Say it once.
-                    if (!waiting) Console.Error.WriteLine(Text.Get(waitingFor.Denied ? "microphone_needed_linux" : "phase_waiting"));
+                    if (!waiting) Console.Error.WriteLine(waitingFor.Denied ? system.MicrophoneDenied : Text.Get("phase_waiting"));
                     waiting = true;
                     break;
                 case ListeningEvent.Heard { Result: var result }:

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using WakeDog.Audio;
 
 namespace WakeDog;
 
@@ -9,12 +10,18 @@ internal static class Program
     private static readonly string Folder = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify), "wakedog");
 
+    private static CommandSystem Linux => new(
+        TryTakeFolder: () => SingleInstance.TryTake(Folder),
+        OpenMicrophones: () => new LinuxMicrophoneSource(),
+        MicrophoneDenied: Text.Get("microphone_needed_linux"),
+        Output: 1);
+
     [STAThread]
     private static int Main(string[] arguments)
     {
         SystemLanguage.Use();
         LanguageChoice.Load(Folder);
-        return arguments.Length > 0 ? new Commands(Folder).Run(arguments) : OpenWindow();
+        return arguments.Length > 0 ? new Commands(Folder, Linux).Run(arguments) : OpenWindow();
     }
 
     private static int OpenWindow()
