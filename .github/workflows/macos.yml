@@ -33,6 +33,12 @@ jobs:
       - name: Build the app
         working-directory: macos
         run: scripts/build-app.sh
+      - name: Check that the app starts and stays open
+        run: |
+          open macos/dist/WakeDog.app
+          sleep 10
+          pgrep -x WakeDog
+          test -d "$HOME/Library/Application Support/WakeDog/models"
       - name: Zip the app
         # upload-artifact would drop the executable bit and break the signature.
         run: ditto -c -k --keepParent macos/dist/WakeDog.app WakeDog.zip
