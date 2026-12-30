@@ -31,10 +31,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 private struct MenuBarIcon: View {
+    private static let listening = template("MenuBarListening")
+    private static let idle = template("MenuBarIdle")
+
     let model: AppModel
 
+    /// A one-color picture that macOS tints to match the menu bar.
+    private static func template(_ name: String) -> NSImage {
+        let image = NSImage(named: name) ?? NSImage()
+        image.isTemplate = true
+        return image
+    }
+
     var body: some View {
-        Image(systemName: model.phase == .listening ? "pawprint.fill" : "pawprint")
+        // The dog lifts an ear while it listens.
+        Image(nsImage: model.phase == .listening ? Self.listening : Self.idle)
             .accessibilityLabel(model.phase.title)
     }
 }

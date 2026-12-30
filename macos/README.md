@@ -24,7 +24,7 @@ open dist/WakeDog.app
 ## Listening
 
 - WakeDog uses the default microphone from System Settings and follows it when it changes.
-- It keeps listening when you close the window or the display turns off. The paw in the menu bar is filled while it listens, and you can stop it there.
+- It keeps listening when you close the window or the display turns off. The dog in the menu bar lifts an ear while it listens, and you can stop it there.
 - It does not keep the Mac awake, and it cannot hear anything while the Mac is asleep. It continues after the Mac wakes up.
 - It does not start by itself when you log in.
 

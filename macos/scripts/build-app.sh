@@ -20,7 +20,7 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resourc
 cp "$binary" "$app/Contents/MacOS/"
 cp "$onnxruntime/macos-arm64/libonnxruntime.1.dylib" "$app/Contents/Frameworks/"
 cp Resources/Info.plist "$app/Contents/"
-cp -R Resources/AppIcon.icns Resources/en.lproj Resources/ko.lproj "$app/Contents/Resources/"
+cp -R Resources/AppIcon.icns Resources/MenuBar*.png Resources/en.lproj Resources/ko.lproj "$app/Contents/Resources/"
 cp ../LICENSE ../NOTICE "$app/Contents/Resources/licenses/"
 cp "$onnxruntime/LICENSE" "$app/Contents/Resources/licenses/onnxruntime-LICENSE.txt"
 cp "$onnxruntime/ThirdPartyNotices.txt" "$app/Contents/Resources/licenses/onnxruntime-ThirdPartyNotices.txt"
