@@ -13,9 +13,9 @@ nav, main, footer { max-width: 50rem; margin: 0 auto; padding: 0 1.25rem; }
 nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1.5rem; padding-block: .75rem; }
 .brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.15rem; color: var(--text); text-decoration: none; }
 .brand img { border-radius: 8px; }
-.links { display: flex; flex-wrap: wrap; gap: 0 .95rem; font-size: .97rem; }
-.links a { color: var(--soft); text-decoration: none; padding: .35rem 0; }
-.links a:hover, .links a[aria-current] { color: var(--text); text-decoration: underline; text-decoration-color: #1f9e94; text-decoration-thickness: 2px; text-underline-offset: .35em; }
+.links { display: flex; flex-wrap: wrap; width: 100%; gap: 0 .95rem; font-size: .97rem; }
+.links a, .source { color: var(--soft); text-decoration: none; padding: .35rem 0; }
+.links a:hover, .source:hover, .links a[aria-current] { color: var(--text); text-decoration: underline; text-decoration-color: #1f9e94; text-decoration-thickness: 2px; text-underline-offset: .35em; }
 main { padding-block: 2rem 3rem; }
 h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
 h1 { font-size: clamp(1.8rem, 5vw, 2.5rem); margin: .5rem 0 1rem; }

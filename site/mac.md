@@ -36,6 +36,18 @@ The build has no developer certificate, so it is meant for the Mac that built it
 
 You can also import an openWakeWord word model as an `.onnx` file, including [one that you train yourself]({{ '/custom-wake-word/' | relative_url }}).
 
+## React to a wake word in a script
+
+`WakeDog listen` runs without a window and prints the time, the word and the score of every detection:
+
+```sh
+dist/WakeDog.app/Contents/MacOS/WakeDog listen | while read -r time word score; do
+  echo "$word at $time"
+done
+```
+
+You choose the words in the window first. macOS asks for the microphone permission for your terminal app, not for WakeDog. For a program of your own, there is also [a Swift library]({{ '/library/' | relative_url }}).
+
 ## Good to know
 
 - WakeDog follows the default microphone in System Settings.

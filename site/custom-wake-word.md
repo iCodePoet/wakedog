@@ -12,7 +12,7 @@ Type a word, and WakeDog's training tool speaks it in many synthetic voices and 
 
 ## Use a word that someone shared
 
-You may not have to train anything. [WakeDog models](https://github.com/iCodePoet/wakedog-models#words) is a collection of wake words that people made and shared. It measures every word in the same way and gives it a grade, so you can compare them before you download one. Open the word's folder, download the `.onnx` file and [import it](#put-it-on-your-phone-or-computer).
+You may not have to train anything. [WakeDog models](https://github.com/iCodePoet/wakedog-models#words) is a collection of wake words that people made and shared. It measures every word in the same way and gives it a grade, so you can compare them before you download one. In the app, choose **Show words that others shared** to see the list and download from it. Version 0.1.1 for Android does not have that list yet. There, open the word's folder on GitHub, download the `.onnx` file and [import it](#put-it-on-your-phone-or-computer).
 
 ## Choose a word
 
@@ -51,7 +51,8 @@ The tool also learns from English speech, so that the model ignores both languag
 ## Put it on your phone or computer
 
 1. Copy the `.onnx` file to the device. The training tool puts it in the `output/` folder.
-2. Import the file in WakeDog (on Linux you can also use `wakedog import`), and set the sensitivity to the recommended threshold (`recommendedThreshold`) in the `.json` file next to it.
+2. Import the file in WakeDog (on Linux you can also use `wakedog import`). In version 0.1.1 for Android, download any ready-made word first.
+3. Set the sensitivity to the recommended threshold (`recommendedThreshold`) in the `.json` file next to it.
 
 ## How well does it work?
 
@@ -75,6 +76,10 @@ They are not a forecast for real people. In a check with recordings of real peop
 - **It mispronounces your word**: give another spelling with `--say "hey clawed"`.
 - **A similar phrase sets it off**: add that phrase with `--negative "hey cloud"` and train again.
 - **It misses you**: raise the sensitivity in the app.
+
+## Use it in your own app
+
+The same `.onnx` file works in [WakeDog's libraries]({{ '/library/' | relative_url }}) for Kotlin, Swift and C#.
 
 ## Share your word
 

@@ -27,12 +27,15 @@ It is an unofficial port of [openWakeWord](https://github.com/dscripka/openWakeW
 ## What it does
 
 - **Ready-made wake words**: "hey jarvis", "alexa", "hey mycroft" and "hey rhasspy".
-- **Shared wake words**: pick one from [a collection that anyone can add to](https://github.com/iCodePoet/wakedog-models), with test results for each word.
+- **Shared wake words**: pick one from [a collection that anyone can add to](https://github.com/iCodePoet/wakedog-models), with test results for each word. The app shows the list.
 - **Custom wake words**: [type a word and train a model for it]({{ '/custom-wake-word/' | relative_url }}), in English or Korean, without recording anything. You can also import openWakeWord word models as `.onnx` files.
 - **Listening in the background**: with the screen off on a phone, and with the window closed on a computer.
 - **Tuning**: a live score and adjustable sensitivity for each word.
+- **Languages**: the app is in English and Korean, and you can switch in the app.
 
-When WakeDog hears a word, it shows a notification. It does not start another app or a voice assistant yet. On Linux, the `wakedog listen` command prints every detection, so [a script can react to it]({{ '/linux/' | relative_url }}#react-to-a-wake-word-in-a-script).
+When WakeDog hears a word, it shows a notification. It does not start another app or a voice assistant yet. To do something else, use [the library in your own app]({{ '/library/' | relative_url }}), or let a script react to the `listen` command on a [Mac]({{ '/mac/' | relative_url }}#react-to-a-wake-word-in-a-script), on [Windows]({{ '/windows/' | relative_url }}#react-to-a-wake-word-in-a-script) or on [Linux]({{ '/linux/' | relative_url }}#react-to-a-wake-word-in-a-script).
+
+The Android app on the download page is version 0.1.1, which does not have the list of shared words, the language choice or the other latest changes yet.
 
 This is an early preview. The automated tests use synthetic speech. Accuracy with real voices through a real microphone, and battery usage, have not been measured yet. The iPhone, Mac, Windows and Linux apps are the newest and have not been tried with a real microphone.
 {: .note}
@@ -71,4 +74,4 @@ You can train a model for any English or Korean phrase. Two words, or at least t
 
 ### Can I use it in my own app?
 
-Yes, also in a commercial one. There are libraries for Android (Kotlin), iOS and macOS (Swift), and Windows and Linux (C#), and a command that prints every detection for scripts in any language. See [Use it in your own app]({{ site.repo }}#use-it-in-your-own-app). If you want a different kind of engine, see the [comparison]({{ '/compare/' | relative_url }}).
+Yes, also in a commercial one. There are libraries for Android (Kotlin), iOS and macOS (Swift), and Windows and Linux (C#), and a command that prints every detection for scripts in any language. The packages are not published yet. See [how to add a wake word to your own app]({{ '/library/' | relative_url }}). If you want a different kind of engine, see the [comparison]({{ '/compare/' | relative_url }}).

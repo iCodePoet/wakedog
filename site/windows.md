@@ -40,6 +40,19 @@ The `dist/WakeDog` folder is the whole app and includes .NET, so you can copy it
 
 You can also import an openWakeWord word model as an `.onnx` file, including [one that you train yourself]({{ '/custom-wake-word/' | relative_url }}).
 
+## React to a wake word in a script
+
+`WakeDog.exe listen` runs without a window and prints the time, the word and the score of every detection. In PowerShell, in the folder of the app:
+
+```powershell
+.\WakeDog.exe listen | ForEach-Object {
+    $time, $word, $score = $_ -split ' '
+    "$word at $time"
+}
+```
+
+You choose the words in the window first. For a program of your own, there is also [a C# library]({{ '/library/' | relative_url }}).
+
 ## Good to know
 
 - WakeDog follows the default input device in the Windows sound settings.

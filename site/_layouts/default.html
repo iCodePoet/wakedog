@@ -11,10 +11,11 @@
   <header class="top">
     <nav aria-label="Main">
       <a class="brand" href="{{ '/' | relative_url }}"><img src="{{ '/images/icon.svg' | relative_url }}" width="32" height="32" alt="">WakeDog</a>
+      <a class="source" href="{{ site.repo }}">GitHub</a>
       <div class="links">
         {% assign items = site.html_pages | where_exp: "p", "p.nav" | sort: "nav_order" %}
         {% for p in items %}<a href="{{ p.url | relative_url }}"{% if p.url == page.url %} aria-current="page"{% endif %}>{{ p.nav }}</a>
-        {% endfor %}<a href="{{ site.repo }}">GitHub</a>
+        {% endfor %}
       </div>
     </nav>
   </header>

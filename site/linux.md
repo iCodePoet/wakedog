@@ -52,7 +52,7 @@ wakedog listen | while read -r time word score; do
 done
 ```
 
-There is also a systemd service that keeps it running in the background. The [full instructions]({{ site.repo }}/blob/main/linux/README.md#in-a-terminal) show how to turn it on.
+There is also a systemd service that keeps it running in the background. The [full instructions]({{ site.repo }}/blob/main/linux/README.md#in-a-terminal) show how to turn it on. For a program of your own, there is also [a C# library]({{ '/library/' | relative_url }}).
 
 ## Good to know
 

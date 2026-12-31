@@ -28,7 +28,9 @@ Every word has a live score from 0 to 1 and a slider. If WakeDog misses you, mov
 
 ## Use your own wake word
 
-Copy an openWakeWord word model (an `.onnx` file) to the phone and tap **Import an .onnx file**. You can [train one from a word that you type]({{ '/custom-wake-word/' | relative_url }}).
+Copy an openWakeWord word model (an `.onnx` file) to the phone and tap **Import an .onnx file**. You can [train one from a word that you type]({{ '/custom-wake-word/' | relative_url }}), or [take one that someone shared]({{ '/custom-wake-word/' | relative_url }}#use-a-word-that-someone-shared).
+
+In version 0.1.1, download any ready-made word first. That also gets the two shared models that every word needs. In that version they are openWakeWord's own files, which are for non-commercial use only.
 
 ## What Android allows
 
@@ -43,4 +45,6 @@ WakeDog keeps the processor awake while it listens, so it uses battery. How much
 
 ## Build it from source
 
-The app and its Kotlin detection engine are in [`android/`]({{ site.repo }}/tree/main/android), with build instructions. The engine has no Android dependency, so you can test it on a computer.
+The source code is in [`android/`]({{ site.repo }}/tree/main/android), with build instructions. It is newer than version 0.1.1: it can also show the words that others shared and lets you choose the language.
+
+To use a wake word in an Android app of your own, see [the library]({{ '/library/' | relative_url }}).

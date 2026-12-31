@@ -3,7 +3,7 @@ title: "openWakeWord on Android, iPhone, Mac, Windows and Linux, without Python"
 description: "WakeDog is an unofficial port of openWakeWord to Android, iOS, macOS, Windows and Linux. How it relates to the original, and how to use your .onnx models."
 permalink: /openwakeword/
 nav: openWakeWord
-nav_order: 7
+nav_order: 8
 ---
 # openWakeWord on Android, iPhone, Mac, Windows and Linux
 
@@ -35,7 +35,7 @@ WakeDog imports openWakeWord word models in ONNX format. The model has to be a s
 ## Which one should I use?
 
 - **Use openWakeWord** to detect wake words in a Python program, for example on a Raspberry Pi. It is the original, and WakeDog has no Python library.
-- **Use WakeDog** when you want an app on Android, iOS, macOS, Windows or Linux, a Linux command that needs no Python, or Kotlin, Swift or C# source code that follows the same method.
+- **Use WakeDog** when you want an app on Android, iOS, macOS, Windows or Linux, a command for scripts that needs no Python, or [a library]({{ '/library/' | relative_url }}) for Kotlin, Swift or C#.
 
 If neither fits, the [comparison]({{ '/compare/' | relative_url }}) lists other engines.
 
