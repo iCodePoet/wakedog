@@ -14,7 +14,7 @@ Neither Maven Central nor NuGet lets anyone change or delete a version afterward
 
 2. Describe the changes in `docs/releases/v<version>.md`.
 3. If ONNX Runtime for Mac and iPhone changed, update the addresses and SHA-256 in [`Package.swift`](../Package.swift) with what `scripts/pack-onnxruntime-apple.sh` prints, and start the workflow [ONNX Runtime for the Swift package](https://github.com/iCodePoet/wakedog/actions/workflows/onnxruntime-apple.yml).
-4. When the commit is on `main` and the tests passed, the Android workflow creates the tag and the GitHub release. From then on, Xcode finds the new version of the Swift package.
+4. When the commit is on `main` and the tests passed, the Android workflow waits for your approval, and then signs the app and creates the tag and the GitHub release. From then on, Xcode finds the new version of the Swift package.
 5. Start [Publish the libraries](https://github.com/iCodePoet/wakedog/actions/workflows/publish-libraries.yml) on the new tag. Do it once without **Publish for real**, which builds and checks everything, and then with it.
 6. Approve the run on GitHub. NuGet then has the packages after a few minutes. Maven Central checks them and waits: press **Publish** under [Deployments](https://central.sonatype.com/publishing/deployments).
 

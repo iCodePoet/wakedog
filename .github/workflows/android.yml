@@ -36,7 +36,7 @@ jobs:
         run: scripts/fetch-models.sh
       - name: Test, lint and build
         working-directory: android
-        run: ./gradlew --stacktrace :engine:test :spec:test :listener:lintRelease :app:lintPreview :app:assemblePreview
+        run: ./gradlew --stacktrace :engine:test :spec:test :listener:lintRelease :app:lintPreview :app:assemblePreview :app:assembleRelease
       - name: Name the APK
         id: apk
         working-directory: android
@@ -45,13 +45,20 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           mkdir -p ../dist
           cp app/build/outputs/apk/preview/app-preview.apk "../dist/wakedog-$version-preview.apk"
-          cd ../dist && sha256sum ./*.apk | tee SHA256SUMS.txt && ls -l
+          mkdir -p ../release
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "../release/wakedog-$version.apk"
+          ls -l ../dist ../release
       - name: Check that the APK contains nothing private
-        run: scripts/check-private.sh dist/*.apk
+        run: scripts/check-private.sh dist/*.apk release/*.apk
       - uses: actions/upload-artifact@v7
         with:
           name: apk
           path: dist
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-release
+          path: release
           if-no-files-found: error
 
   emulator:
@@ -77,7 +84,9 @@ jobs:
           df -h /home/runner
       - name: Build before the emulator starts
         working-directory: android
-        run: ./gradlew :app:assemblePreview :app:assemblePreviewAndroidTest -Pwakedog.abis=x86_64
+        run: ./gradlew :app:assemblePreview :app:assemblePreviewAndroidTest :app:assembleRelease -Pwakedog.abis=x86_64
+      - name: Sign the release build with a key for this test
+        run: scripts/sign-apk.sh --trial android/app/build/outputs/apk/release/app-release-unsigned.apk release.apk
       - name: Check the packages and build the example with them
         run: |
           scripts/fetch-models.sh
@@ -93,7 +102,7 @@ jobs:
           target: google_apis
           emulator-boot-timeout: 300
           working-directory: android
-          script: bash ../scripts/emulator-test.sh dist/example.apk
+          script: bash ../scripts/emulator-test.sh dist/example.apk release.apk
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -103,39 +112,62 @@ jobs:
             android/app/build/reports/androidTests
             android/listener/build/reports/androidTests
 
-  # Publishes the app version from build.gradle.kts once it reaches main, if it has no release yet.
-  release:
-    name: GitHub release
+  check:
+    name: Is this a new version?
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [build, emulator]
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     env:
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
       TAG: v${{ needs.build.outputs.version }}
+    outputs:
+      new: ${{ steps.check.outputs.new }}
     steps:
-      - uses: actions/checkout@v7
       - name: Check whether this version is already released
         id: check
         run: |
-          if gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -Fxq "$TAG"; then
+          releases="$(gh release list --limit 200 --json tagName --jq '.[].tagName')"
+          if grep -Fxq "$TAG" <<< "$releases"; then
             echo "$TAG is already released"
           else
             echo "new=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/download-artifact@v8
-        if: steps.check.outputs.new
+
+  # Publishes the app version from build.gradle.kts once it reaches main, if it has no release yet.
+  # The environment has the signing key, and waits until the owner approves the release.
+  release:
+    name: GitHub release
+    if: needs.check.outputs.new
+    needs: [build, check]
+    runs-on: ubuntu-latest
+    environment: app-release
+    permissions:
+      contents: write
+    env:
+      TAG: v${{ needs.build.outputs.version }}
+    # Pinned to a commit, because they run next to the signing key.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: apk
-          path: dist
-      - uses: actions/download-artifact@v8
-        if: steps.check.outputs.new
+          name: unsigned-release
+          path: release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: emulator
           path: emulator
+      - name: Sign the APK
+        env:
+          APP_SIGNING_KEYSTORE: ${{ secrets.APP_SIGNING_KEYSTORE }}
+          APP_SIGNING_PASSWORD: ${{ secrets.APP_SIGNING_PASSWORD }}
+        run: |
+          mkdir dist
+          scripts/sign-apk.sh "release/wakedog-${TAG#v}.apk" "dist/wakedog-${TAG#v}.apk"
+          cd dist && sha256sum ./*.apk | tee SHA256SUMS.txt
       - name: Publish
-        if: steps.check.outputs.new
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$TAG" dist/* emulator/screenshots/*.png --target "$GITHUB_SHA" --prerelease \
             --title "WakeDog $TAG" --notes-file "docs/releases/$TAG.md"

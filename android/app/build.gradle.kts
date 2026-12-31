@@ -26,7 +26,7 @@ android {
 
     signingConfigs {
         // A public test key, so that each preview APK installs over the previous one.
-        // Never use it for a store release. See android/README.md.
+        // Releases have another key, which is not in this repository. See android/README.md.
         create("preview") {
             storeFile = file("preview.keystore")
             storePassword = "wakedog"
@@ -44,7 +44,7 @@ android {
             matchingFallbacks += "release"
         }
     }
-    // Test the same build that people install.
+    // Test the same code that people install. A release only has another app ID and key.
     testBuildType = "preview"
 
     compileOptions {

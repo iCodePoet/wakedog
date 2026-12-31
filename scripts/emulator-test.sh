@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs the tests of the library and the app on the connected emulator, and collects the app's screenshots.
-# With an APK from android/check-packages.sh as its argument, it also opens the example.
+# Usage: emulator-test.sh [example.apk [release.apk]]
+# It also opens the example from android/check-packages.sh and a signed release build of the app.
 set -uo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root/android"
@@ -25,6 +26,24 @@ if [ -n "${1:-}" ]; then
     echo "The example listens"
   else
     echo "FAILED: the example does not listen: $screen"
+    status=1
+  fi
+fi
+if [ -n "${2:-}" ]; then
+  app=io.github.icodepoet.wakedog
+  adb install -g "$(cd "$root" && realpath "$2")"
+  adb shell am start -W -n "$app/.ui.MainActivity"
+  screen=
+  for _ in $(seq 15); do
+    adb shell uiautomator dump /sdcard/release.xml > /dev/null
+    screen="$(adb shell cat /sdcard/release.xml)"
+    if grep -q "package=\"$app\"" <<< "$screen" && grep -q "hey jarvis" <<< "$screen"; then break; fi
+    sleep 1
+  done
+  if grep -q "package=\"$app\"" <<< "$screen" && grep -q "hey jarvis" <<< "$screen"; then
+    echo "The release build opens"
+  else
+    echo "FAILED: the release build does not open: $screen"
     status=1
   fi
 fi

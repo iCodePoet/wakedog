@@ -21,13 +21,23 @@ cd android
 ./check-packages.sh                      # packs the libraries and builds examples/android with them
 ```
 
-The `preview` build is signed with a test key that is public in this repository (`app/preview.keystore`), so that a new APK installs straight over the previous one. Anyone can sign with the same key, so it must not be used for a production release. Create a separate key for that and keep it outside the repository. The preview app ID also ends in `.preview` to keep it apart from a production app.
+The `preview` build is for tests. It is signed with a test key that is public in this repository (`app/preview.keystore`), so that a new APK installs straight over the previous one. Anyone can sign with the same key, so do not install a preview that somebody sends you. Its app ID ends in `.preview`, so it can be on a phone next to the released app.
+
+Releases are signed with a key that only the owner of this repository has. To check that an APK is a real release, compare the SHA-256 of its certificate with [`app/release-certificate.txt`](app/release-certificate.txt):
+
+```sh
+apksigner verify --print-certs wakedog-<version>.apk
+```
+
+Version 0.1.1 was still a preview build, so later versions do not install over it. Remove it after you install a newer one, or both will listen.
 
 ## Releases
 
 1. Raise `appVersion` and `versionCode` in `app/build.gradle.kts`.
 2. Describe the changes in `docs/releases/v<version>.md`.
-3. Merge to main. If that version has no release yet, the workflow runs the tests, then creates the tag and the GitHub release and uploads the APK.
+3. Merge to main. If that version has no release yet, the workflow runs the tests and then waits for the owner to approve it on GitHub. After that it signs the APK and creates the tag and the GitHub release.
+
+The key and its password are in the GitHub environment `app-release`, as `APP_SIGNING_KEYSTORE` (a PKCS12 file with the key `wakedog`, as base64) and `APP_SIGNING_PASSWORD`. If the key is lost, nobody can install updates over their app anymore.
 
 ## Listening with the screen off
 
