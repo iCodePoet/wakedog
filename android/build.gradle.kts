@@ -17,7 +17,8 @@ subprojects {
         group = "io.github.icodepoet"
         version = libraryVersion
         configure<MavenPublishBaseExtension> {
-            publishToMavenCentral(automaticRelease = true)
+            // A version on Maven Central is final, so somebody looks at it there and presses Publish. See docs/releasing.md.
+            publishToMavenCentral(automaticRelease = false)
             // Maven Central needs signatures. Trying the library out with publishToMavenLocal does not.
             if (providers.gradleProperty("signingInMemoryKey").isPresent) signAllPublications()
             pom {
