@@ -27,11 +27,12 @@ tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | ta
   --ks-pass env:APP_SIGNING_PASSWORD --out "$2" "$1"
 rm -f "$2.idsig"
 "$tools/zipalign" -c -P 16 4 "$2"
-"$tools/apksigner" verify --verbose --print-certs "$2" | grep -E '^Verified using v[23] scheme|certificate (DN|SHA-256)'
+signature="$("$tools/apksigner" verify --verbose --print-certs "$2")"
+grep -E '^Verified using v[23] scheme|certificate (DN|SHA-256)' <<< "$signature"
 
 # Phones only accept an update that has the same key, so another one must never get out.
 if [ -z "$trial" ]; then
   expected="$(cat "$(dirname "$0")/../android/app/release-certificate.txt")"
-  "$tools/apksigner" verify --print-certs "$2" | grep -q "certificate SHA-256 digest: $expected\$" ||
+  grep -q "certificate SHA-256 digest: $expected\$" <<< "$signature" ||
     { echo "This is not the key in android/app/release-certificate.txt" >&2; rm -f "$2"; exit 1; }
 fi
