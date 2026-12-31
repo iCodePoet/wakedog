@@ -30,4 +30,5 @@ Checks fail when a package has something else than expected:
 - the license and notice of WakeDog, and those of ONNX Runtime where it is included
 - the two [shared models](../spec/models/README.md), which are under the Apache License 2.0
 - no word models, because they have other licenses
+- no names, email addresses, folders of the computer that built it, or keys ([`scripts/check-private.sh`](../scripts/check-private.sh))
 - no build of ONNX Runtime that sends usage data

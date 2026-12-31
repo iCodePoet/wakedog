@@ -46,6 +46,8 @@ jobs:
           mkdir -p ../dist
           cp app/build/outputs/apk/preview/app-preview.apk "../dist/wakedog-$version-preview.apk"
           cd ../dist && sha256sum ./*.apk | tee SHA256SUMS.txt && ls -l
+      - name: Check that the APK contains nothing private
+        run: scripts/check-private.sh dist/*.apk
       - uses: actions/upload-artifact@v7
         with:
           name: apk

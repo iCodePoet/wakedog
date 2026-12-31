@@ -42,6 +42,7 @@ if grep -E '\.onnx$|^assets/' <<< "$library"; then fail "wakedog has models or a
 unzip -p "$group/wakedog/$version/wakedog-$version.aar" AndroidManifest.xml > "$temp/manifest.xml"
 [ "$(grep -o 'android.permission.[A-Z_]*' "$temp/manifest.xml")" = android.permission.RECORD_AUDIO ] || fail "wakedog has other permissions"
 echo "The packages have the expected files"
+"$repository/scripts/check-private.sh" "$group"
 
 # A copy outside the repository. Only these two packages come from the folder above.
 cp -R "$repository/examples/android" "$temp/example"

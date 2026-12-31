@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, 'claude/**']
   pull_request:
-    paths: [linux/**, dotnet/**, windows/src/WakeDog/WasapiMicrophoneSource.cs, examples/dotnet/**, spec/**, VERSION, scripts/fetch-models.sh, scripts/fetch-onnxruntime-windows.sh, .github/workflows/linux.yml]
+    paths: [linux/**, dotnet/**, windows/src/WakeDog/WasapiMicrophoneSource.cs, examples/dotnet/**, spec/**, VERSION, scripts/fetch-models.sh, scripts/check-private.sh, scripts/fetch-onnxruntime-windows.sh, .github/workflows/linux.yml]
 
 permissions:
   contents: read

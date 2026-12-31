@@ -53,6 +53,7 @@ END
 unzip -q "$packages/WakeDog.$version.nupkg" 'runtimes/*' -d "$temp"
 if LC_ALL=C grep -raq 'events\.data\.microsoft\.com' "$temp/runtimes"; then fail "ONNX Runtime can send usage data"; fi
 echo "The packages have the expected files"
+"$repository/scripts/check-private.sh" "$packages"/*."$version".nupkg
 
 # A copy outside the repository, with only the packages from above and nuget.org.
 cp -R "$repository/examples/dotnet" "$temp/example"
